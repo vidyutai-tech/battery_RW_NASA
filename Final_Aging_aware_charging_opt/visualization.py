@@ -18,14 +18,24 @@ import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.patches import Patch
 
+import config
 from config import (
-    DEGRADATION, OptimizationSpec, Paths, RESULTS_DIR, RewardSpec,
+    DEGRADATION, OptimizationSpec, Paths, REFERENCE_BASELINE, RewardSpec,
     ensure_matplotlib_cache, family_result_name, provenance, read_json,
     result_path, set_results_dir, write_json,
 )
 from optimization import (
-    evaluate_params, get_family, load_anchors, load_degradation_model, make_simulator,
+    FAMILY_TEXT, case_session, case_spec, distinct_feasible, evaluate_params, get_family,
+    load_degradation_model, make_simulator, params_from_dict, profile_text,
 )
+
+REF = REFERENCE_BASELINE                 # "CCCV 1.0 A" (0.45C)
+REF_NO_LIMIT = f"{REFERENCE_BASELINE}, no time limit"
+MID = "CCCV 2.0 A"                       # 0.91C
+HIGH = "CCCV 4.5 A"                      # 2.05C
+INDEX_LABEL = "Relative capacity index [%]"
+INDEX_NOTE = (f"Index: cumulative session Q_loss, scaled so {REF} reaches 80% at 600 cycles "
+              "(an assumed anchor, not a fitted capacity fade)")
 
 """Paper figure style (palette / DPI / fonts aligned with the previous study)."""
 
@@ -42,7 +52,10 @@ PAPER_PROFILE_COLORS = (PAPER_ACCENT, PAPER_ORANGE, PAPER_GREEN, PAPER_RED)
 PAPER_DPI = 200
 
 FAMILY_ORDER = ("cccv", "two_step", "three_step", "pulsed")
+# Families a simulated current can actually follow (see optimization.effective_family).
+EFFECTIVE_ORDER = FAMILY_ORDER
 FAMILY_LABELS = {
+    "cc": "CC",
     "cccv": "CCCV",
     "two_step": "Two-step",
     "three_step": "Three-step",
@@ -50,10 +63,10 @@ FAMILY_LABELS = {
 }
 
 GROUP_COLORS = {
-    "CCCV 0.5C": "#64748b",
-    "CCCV ½C": "#64748b",
-    "CCCV 1C": "#2563eb",
-    "CCCV 2C": "#1e40af",
+    "CCCV 1.0 A": "#64748b",
+    "CCCV 1.0 A, no time limit": "#64748b",
+    "CCCV 2.0 A": "#2563eb",
+    "CCCV 4.5 A": "#1e40af",
     "Random": "#f59e0b",
     "GP-BO": "#16a34a",
     "GP-BO (min Q)": "#16a34a",
@@ -61,10 +74,10 @@ GROUP_COLORS = {
 }
 
 POLICY_STYLE = {
-    "CCCV 0.5C": {"color": "#64748b", "ls": "-", "lw": 2.2},
-    "CCCV ½C": {"color": "#64748b", "ls": "-", "lw": 2.2},
-    "CCCV 1C": {"color": "#2563eb", "ls": "--", "lw": 1.6},
-    "CCCV 2C": {"color": "#1e3a8a", "ls": ":", "lw": 1.6},
+    "CCCV 1.0 A": {"color": "#64748b", "ls": "-", "lw": 2.2},
+    "CCCV 1.0 A, no time limit": {"color": "#64748b", "ls": "-", "lw": 2.2},
+    "CCCV 2.0 A": {"color": "#2563eb", "ls": "--", "lw": 1.6},
+    "CCCV 4.5 A": {"color": "#1e3a8a", "ls": ":", "lw": 1.6},
     "Random": {"color": "#f59e0b", "ls": "-", "lw": 2.4},
     "GP-BO": {"color": "#16a34a", "ls": "-", "lw": 2.6},
     "GP-BO (min Q)": {"color": "#16a34a", "ls": "-", "lw": 2.6},
@@ -348,9 +361,9 @@ def plot_metric_bars(
         pad = max(0.15, 0.35 * (hi - lo) if hi > lo else 0.2)
         ax.set_ylim(lo - pad, hi + pad)
     legend_items = [
-        Patch(facecolor="#64748b", label="CCCV 0.5C"),
-        Patch(facecolor="#2563eb", label="CCCV 1C"),
-        Patch(facecolor="#1e40af", label="CCCV 2C"),
+        Patch(facecolor="#64748b", label=REF),
+        Patch(facecolor="#2563eb", label=MID),
+        Patch(facecolor="#1e40af", label=HIGH),
         Patch(facecolor="#f59e0b", label="Random best"),
         Patch(facecolor="#16a34a", label="GP-BO best"),
     ]
@@ -386,14 +399,14 @@ def plot_qloss_bars(
             f"{q:.3e}",
             ha="center", va="bottom", fontsize=10, color="#0f172a",
         )
-    base = next((r for r in rows if r["label"] in ("CCCV 0.5C", "CCCV ½C") and r.get("feasible")), None)
+    base = next((r for r in rows if r["label"] in (REF, REF_NO_LIMIT) and r.get("feasible")), None)
     if base is not None and float(base["q_total"]) > 0:
         bq = float(base["q_total"])
         for i, (row, q) in enumerate(zip(rows, q_tot)):
             if row["label"] in ("Random", "GP-BO", "GP-BO (min Q)") and row.get("feasible"):
                 red = 100.0 * (bq - q) / bq
                 ax.annotate(
-                    f"{red:+.1f}% vs 0.5C",
+                    f"{red:+.1f}% vs {REF}",
                     xy=(i, q), xytext=(0, 22), textcoords="offset points",
                     ha="center", fontsize=11, fontweight="bold",
                     color="#166534" if red > 0 else "#9a3412",
@@ -548,7 +561,7 @@ def plot_lifetime_vs_cycles(
         )
     ax.axhline(soh_ref, color="#94a3b8", ls="--", lw=1.2, alpha=0.85)
     ax.set_xlabel("Equivalent charge cycles (one 40% energy session each)", fontsize=18)
-    ax.set_ylabel("Projected remaining capacity [%]", fontsize=18)
+    ax.set_ylabel(INDEX_LABEL, fontsize=18)
     ax.tick_params(axis="both", labelsize=16)
     ax.set_xlim(0, n_cycles)
     ax.set_ylim(60.0, 100.0)
@@ -585,7 +598,7 @@ def plot_lifetime_delta(
             label=name,
         )
     ax.set_xlabel("Equivalent charge cycles", fontsize=18)
-    ax.set_ylabel(f"Δ remaining capacity vs {baseline} [%-points]", fontsize=17)
+    ax.set_ylabel(f"Δ capacity index vs {baseline} [%-points]", fontsize=17)
     ax.tick_params(axis="both", labelsize=16)
     ax.grid(True, linestyle="--", alpha=0.35)
     ax.legend(fontsize=15, loc="best")
@@ -618,14 +631,14 @@ def plot_lifetime_vs_ah(
         ax.plot(d["cum_ah"], d["retention_pct"], color=style["color"], ls=style["ls"], lw=lw, label=name)
         ax_zoom.plot(d["cum_ah"], d["retention_pct"], color=style["color"], ls=style["ls"], lw=lw, label=name)
     ax.set_xlabel("Cumulative ampere-hour throughput [Ah]", fontsize=17)
-    ax.set_ylabel("Projected remaining capacity [%]", fontsize=17)
+    ax.set_ylabel(INDEX_LABEL, fontsize=17)
     ax.tick_params(axis="both", labelsize=15)
     ax.set_ylim(60.0, 100.0)
     ax.grid(True, linestyle="--", alpha=0.35)
     ax.legend(fontsize=14, loc="best", framealpha=0.95)
     ax.set_ylim(60.0, 100.0)
     ax_zoom.set_xlabel("Cumulative Ah", fontsize=17)
-    ax_zoom.set_ylabel("Projected remaining capacity [%]", fontsize=17)
+    ax_zoom.set_ylabel(INDEX_LABEL, fontsize=17)
     ax_zoom.tick_params(axis="both", labelsize=15)
     ax_zoom.set_ylim(60.0, 100.0)
     ax_zoom.grid(True, linestyle="--", alpha=0.35)
@@ -670,10 +683,10 @@ def plot_consolidated_comparison(
     *,
     out_path: Path,
 ) -> None:
-    """Three-panel: time, peak T, reward for CCCV 0.5C / 1C / Random / GP-BO."""
+    """Three-panel: time, peak T, reward for CCCV 1.0 A / 2.0 A / Random / GP-BO."""
     apply_paper_style()
     cells = list(per_cell.keys())
-    series = ("CCCV 0.5C", "CCCV 1C", "Random", "GP-BO")
+    series = (REF, MID, "Random", "GP-BO")
     colors = [GROUP_COLORS[s] for s in series]
     metrics = [
         ("duration_min", "Charging time (min)", "(a) Charging time"),
@@ -742,7 +755,7 @@ def plot_lifetime_grid(
         ax.set_ylim(60.0, 100.0)
         ax.set_title(cell, fontsize=16, fontweight="bold")
         ax.set_xlabel("Equivalent charge cycles (one equal-energy session each)", fontsize=14)
-        ax.set_ylabel("Projected remaining capacity [%]", fontsize=14)
+        ax.set_ylabel(INDEX_LABEL, fontsize=14)
         ax.tick_params(axis="both", labelsize=13)
         ax.grid(True, linestyle="--", alpha=0.35)
         ax.legend(fontsize=12, loc="best")
@@ -803,7 +816,7 @@ def _best_so_far_trace(rows: Sequence[Dict[str, Any]]) -> Dict[str, np.ndarray]:
 
 
 def _retention_at_600(q_session: np.ndarray, q_halfc: float) -> np.ndarray:
-    """Paper ranking projection: CCCV 0.5C → 80% at 600 equal-energy cycles."""
+    """Relative capacity index: the reference baseline maps to 80% at 600 equal-energy cycles."""
     q_h = max(float(q_halfc), 1e-18)
     return np.clip(100.0 - 20.0 * (q_session / q_h), 0.0, 100.0)
 
@@ -842,7 +855,7 @@ def plot_gpbo_overall_fig10(
     ax_t.set_ylabel("Charging time $t_d$ [min]")
     ax_cal.set_ylabel(r"$Q_{\mathrm{calendar}}$")
     ax_cyc.set_ylabel(r"$Q_{\mathrm{cyclic}}$")
-    ax_ret.set_ylabel("Capacity retention $C_r$ [%]")
+    ax_ret.set_ylabel(INDEX_LABEL)
     ax_t.set_xlabel("GP-BO evaluation")
     ax_cyc.set_xlabel("GP-BO evaluation")
     ax_ret.set_xlabel("GP-BO evaluation")
@@ -892,7 +905,7 @@ def plot_gpbo_vs_random_fig11(
         )
         ax_t.set_title(cell, fontsize=13, fontweight="bold")
         ax_t.set_ylabel("Charging time $t_d$ [min]" if col == 0 else "")
-        ax_r.set_ylabel("Capacity retention $C_r$ [%]" if col == 0 else "")
+        ax_r.set_ylabel(INDEX_LABEL if col == 0 else "")
         ax_r.set_xlabel("Evaluation")
         ax_t.grid(True, linestyle="--", alpha=0.35)
         ax_r.grid(True, linestyle="--", alpha=0.35)
@@ -940,8 +953,8 @@ def plot_family_reward_bars(
 def plot_paper_table_image(rows: List[Dict[str, Any]], *, out_path: Path) -> None:
     apply_paper_style()
     cols = [
-        "Cell", "GP-BO family", "Time (min)", "Time ↓ vs 0.5C",
-        "Deg. ↓ vs 0.5C", "Time ↓ vs Random", "Deg. ↓ vs Random", "Reward",
+        "Cell", "GP-BO profile", "Time (min)", f"Time ↓ vs {REF}",
+        f"Deg. ↓ vs {REF}", "Time ↓ vs Random", "Deg. ↓ vs Random", "Reward",
     ]
     cell_text = []
     for r in rows:
@@ -953,7 +966,7 @@ def plot_paper_table_image(rows: List[Dict[str, Any]], *, out_path: Path) -> Non
             f"{r['deg_vs_halfc']:+.1f}%",
             f"{r['time_vs_random']:+.1f}%",
             f"{r['deg_vs_random']:+.1f}%",
-            f"{r['reward']:.4f}",
+            f"{r['reward']:.1f}",
         ])
     fig, ax = plt.subplots(figsize=(14.0, 2.2 + 0.45 * len(rows)), facecolor=PAPER_LIGHT_BG)
     ax.axis("off")
@@ -991,11 +1004,6 @@ import numpy as np
 
 
 
-BASELINE_RENAME = {
-    "CCCV 0.5C": "CCCV 0.5C",
-    "CCCV 1C": "CCCV 1C",
-    "CCCV 2C": "CCCV 2C",
-}
 
 
 def _pct(num: float, den: float) -> float:
@@ -1016,7 +1024,7 @@ class _Flat:
 
     def mkdir(self, *args, **kwargs) -> None:
         del args, kwargs
-        RESULTS_DIR.mkdir(parents=True, exist_ok=True)
+        config.RESULTS_DIR.mkdir(parents=True, exist_ok=True)
 
 
 def load_families(stage: str, cell: str) -> Dict[str, Dict[str, Any]]:
@@ -1027,7 +1035,7 @@ def load_families(stage: str, cell: str) -> Dict[str, Dict[str, Any]]:
         if path.is_file():
             out[fid] = read_json(path)
     if not out:
-        raise FileNotFoundError(f"no {method} JSON for {cell} in {RESULTS_DIR}")
+        raise FileNotFoundError(f"no {method} JSON for {cell} in {config.RESULTS_DIR}")
     return out
 
 
@@ -1085,7 +1093,8 @@ def baseline_row(item: Dict[str, Any]) -> Dict[str, Any]:
     m = item.get("metrics") or item
     name = item.get("name") or "CCCV"
     return {
-        "label": BASELINE_RENAME.get(name, name),
+        "label": name,
+        "profile": profile_text(m),
         "reward": float(m["reward"]),
         "q_total": float(m["q_total"]),
         "q_calendar": float(m.get("q_calendar") or 0.0),
@@ -1105,10 +1114,12 @@ def baseline_row(item: Dict[str, Any]) -> Dict[str, Any]:
 
 def winner_row(label: str, fid: str, blob: Dict[str, Any]) -> Dict[str, Any]:
     m = blob["best_metrics"]
+    eff = m.get("effective_family", fid)
     return {
         "label": label,
-        "family": fid,
-        "family_label": FAMILY_LABELS.get(fid, fid),
+        "family": eff,
+        "family_label": FAMILY_LABELS.get(eff, eff),
+        "profile": profile_text(m),
         "reward": float(m["reward"]),
         "q_total": float(m["q_total"]),
         "q_calendar": float(m.get("q_calendar") or 0.0),
@@ -1145,7 +1156,9 @@ def collect_cloud(method: str, families: Dict[str, Dict[str, Any]]) -> List[Dict
 def project_session_index(row: Dict[str, Any], n_cycles: int) -> Dict[str, np.ndarray]:
     """Paper lifetime construction: accumulate the session Q_loss index.
 
-    remaining(N) is filled later by anchoring CCCV 0.5C to 80% at 600 cycles.
+    The index is filled later by anchoring the reference baseline to 80% at 600
+    cycles. Session Q is accumulated linearly, which is a ranking device and not
+    the degradation model's own power-law accumulation.
     Ranking is exactly the session-health ranking (lower Q_session is better).
     """
     n = np.arange(0, int(n_cycles) + 1, dtype=np.float64)
@@ -1163,7 +1176,7 @@ def project_session_index(row: Dict[str, Any], n_cycles: int) -> Dict[str, np.nd
 def anchor_retention(
     curves: Dict[str, Dict[str, np.ndarray]],
     *,
-    anchor: str = "CCCV 0.5C",
+    anchor: str = REF,
     soh_ref: float = 80.0,
     n_cycles: int = 600,
 ) -> float:
@@ -1192,16 +1205,16 @@ def write_cell_table(path: Path, cell: str, rows: List[Dict[str, Any]]) -> None:
 
 def write_md_table(path: Path, cell: str, rows: List[Dict[str, Any]]) -> None:
     lines = [
-        f"# {cell} comparison (calibrated $Q_{{loss}}$, paper Eq. 10)",
+        f"# {cell} comparison (main search: {100 * OptimizationSpec.load().session.energy_fraction:.0f}% energy, no extra time limit)",
         "",
-        "| Method | Family | Time (min) | $T_{max}$ (°C) | Reward | $Q_{loss}$ | Feasible |",
+        "| Method | Profile (levels used) | Time (min) | $T_{max}$ (°C) | Reward | $Q_{loss}$ | Feasible |",
         "|---|---|---|---|---|---|---|",
     ]
     for r in rows:
         lines.append(
-            f"| {r['label']} | {r.get('family_label', r.get('family', ''))} | "
+            f"| {r['label']} | {r.get('profile', r.get('family', ''))} | "
             f"{float(r['duration_min']):.2f} | {float(r['peak_t']):.2f} | "
-            f"{float(r['reward']):.4f} | {float(r['q_total']):.4e} | "
+            f"{float(r['reward']):.1f} | {float(r['q_total']):.4e} | "
             f"{'yes' if r.get('feasible') else 'no'} |"
         )
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
@@ -1287,7 +1300,7 @@ def process_cell(
     policies = []
     curves = {}
     policy_specs = [
-        *[br for br in baseline_rows if br.get("feasible") and br["label"] != "CCCV 2C"],
+        *[br for br in baseline_rows if br.get("feasible")],
         rs_row,
         health_row,
         speed_row,
@@ -1300,7 +1313,7 @@ def process_cell(
         seen.add(name)
         policies.append({"name": name, "feasible": bool(row.get("feasible", True)), **row})
         curves[name] = project_session_index(row, n_cycles)
-    scale = anchor_retention(curves, anchor="CCCV 0.5C", soh_ref=soh_ref, n_cycles=n_cycles)
+    scale = anchor_retention(curves, anchor=REF, soh_ref=soh_ref, n_cycles=n_cycles)
 
     plot_lifetime_vs_cycles(
         policies, curves, cell_id=cell, n_cycles=n_cycles, soh_ref=soh_ref,
@@ -1315,7 +1328,7 @@ def process_cell(
         out_path=out_dir / "fig9c_lifetime_capacity_vs_cycle_index.png",
     )
     plot_lifetime_delta(
-        policies, curves, cell_id=cell, baseline="CCCV 0.5C",
+        policies, curves, cell_id=cell, baseline=REF,
         out_path=out_dir / "fig9d_lifetime_delta_vs_halfC.png",
     )
 
@@ -1337,7 +1350,8 @@ def process_cell(
         "retention_pct_at_600": ret600,
         "n_cycles": n_cycles,
         "lifetime_mode": "session_Q_index_affine",
-        "lifetime_anchor": "CCCV 0.5C",
+        "lifetime_anchor": REF,
+        "lifetime_note": INDEX_NOTE,
         "lifetime_scale": float(scale),
     }
     write_json(out_dir / "lifetime_fade_projection_meta.json", meta)
@@ -1347,8 +1361,8 @@ def process_cell(
         "rs_row": rs_row,
         "bo_row": opt_row,
         "health_row": health_row,
-        "halfc": next(r for r in baseline_rows if r["label"] == "CCCV 0.5C"),
-        "onec": next(r for r in baseline_rows if r["label"] == "CCCV 1C"),
+        "halfc": next(r for r in baseline_rows if r["label"] == REF),
+        "onec": next(r for r in baseline_rows if r["label"] == MID),
         "policies": policies,
         "curves": curves,
         "family_bo": family_summary(bo),
@@ -1374,7 +1388,7 @@ def make_figures(cells=None) -> int:
     soh_ref = float(opt.lifetime.get("engineering_reference_retention_pct", 80.0))
     q_rated_ah = float(model.p.q_nominal_ah)
 
-    out_root = RESULTS_DIR / "12_figures"
+    out_root = config.RESULTS_DIR / "12_figures"
     out_root.mkdir(parents=True, exist_ok=True)
     per_cell_pack = {}
     paper_rows = []
@@ -1398,20 +1412,21 @@ def make_figures(cells=None) -> int:
         )
         health = pack["health_row"]
         consolidated[cell] = {
-            "CCCV 0.5C": halfc,
-            "CCCV 1C": onec,
+            REF: halfc,
+            MID: onec,
             "Random": rs_row,
             "GP-BO": bo_row,
         }
         paper_rows.append({
             "cell": cell,
-            "family": FAMILY_LABELS.get(health["family"], health["family"]),
+            # Every column describes the same profile: the GP-BO reward maximiser.
+            "family": bo_row["profile"],
             "duration_min": bo_row["duration_min"],
             "reward": bo_row["reward"],
             "time_vs_halfc": _pct(halfc["duration_min"] - bo_row["duration_min"], halfc["duration_min"]),
-            "deg_vs_halfc": _pct(halfc["q_total"] - health["q_total"], halfc["q_total"]),
+            "deg_vs_halfc": _pct(halfc["q_total"] - bo_row["q_total"], halfc["q_total"]),
             "time_vs_random": _pct(rs_row["duration_min"] - bo_row["duration_min"], rs_row["duration_min"]),
-            "deg_vs_random": _pct(rs_row["q_total"] - health["q_total"], rs_row["q_total"]),
+            "deg_vs_random": _pct(rs_row["q_total"] - bo_row["q_total"], rs_row["q_total"]),
         })
         print(
             f"  GP-BO (max R) ({bo_row['family_label']}): t={bo_row['duration_min']:.2f} min  "
@@ -1464,12 +1479,13 @@ def make_figures(cells=None) -> int:
     plot_paper_table_image(paper_rows, out_path=out_root / "fig10_paper_comparison_table.png")
 
     md = [
-        "# GP-BO comparison table (calibrated coefficients, paper Eq. 10)",
+        "# GP-BO comparison table (main search)",
         "",
-        "Percent columns use **CCCV 0.5C** as the reference. "
+        f"Every column describes the GP-BO reward maximiser (the profile the search selects). "
+        f"Percent columns use **{REF}** (0.45C) as the reference. "
         "Positive Time ↓ / Deg. ↓ means GP-BO is faster / lower $Q_{loss}$.",
         "",
-        "| Cell | GP-BO family | Time (min) | Time ↓ vs 0.5C | Deg. ↓ vs 0.5C | Time ↓ vs Random | Deg. ↓ vs Random | Reward |",
+        f"| Cell | GP-BO profile | Time (min) | Time ↓ vs {REF} | Deg. ↓ vs {REF} | Time ↓ vs Random | Deg. ↓ vs Random | Reward |",
         "|---|---|---|---|---|---|---|---|",
     ]
     for r in paper_rows:
@@ -1477,14 +1493,14 @@ def make_figures(cells=None) -> int:
             f"| {r['cell']} | {r['family']} | {r['duration_min']:.2f} | "
             f"{r['time_vs_halfc']:+.1f}% | {r['deg_vs_halfc']:+.1f}% | "
             f"{r['time_vs_random']:+.1f}% | {r['deg_vs_random']:+.1f}% | "
-            f"{r['reward']:.4f} |"
+            f"{r['reward']:.1f} |"
         )
     md.append("")
     md.append(
-        "Lifetime curves accumulate the session $Q_{\\mathrm{loss}}$ index and "
-        "anchor CCCV 0.5C to 80% remaining capacity at 600 cycles (paper ranking projection). "
-        "GP-BO (min Q) is the lowest-Q feasible GP-BO trial (health-first). "
-        "GP-BO (max R) is the Eq.~10 reward maximiser (the profile the proposed algorithm selects)."
+        "Lifetime figures show a relative capacity index: the session $Q_{\\mathrm{loss}}$ "
+        f"accumulated linearly over cycles and scaled so {REF} reaches 80% at 600 cycles. "
+        "This is an assumed anchor for ranking, not a fitted capacity fade. "
+        "GP-BO (min Q) is the lowest-Q feasible GP-BO trial; GP-BO (max R) is the reward maximiser."
     )
     (out_root / "paper_comparison_table.md").write_text("\n".join(md) + "\n", encoding="utf-8")
 
@@ -1536,11 +1552,6 @@ N_GRID = 100
 CELL_COLORS = {"RW9": "#2563eb", "RW10": "#16a34a", "RW11": "#ea580c", "RW12": "#7c3aed"}
 
 
-def _params_from_dict(raw: Dict[str, Any]):
-    blob = dict(raw)
-    fid = str(blob.pop("family_id"))
-    cls = type(get_family(fid))
-    return cls.from_dict(blob)
 
 
 def _charge_i(session: Dict[str, Any]) -> Tuple[np.ndarray, np.ndarray]:
@@ -1598,7 +1609,15 @@ def load_elite(gpbo_dir: Path, cells: List[str], k: int) -> List[Dict[str, Any]]
                                        if kk not in ("weights", "anchors")},
                 })
         rows.sort(key=lambda r: r["loss"])
-        for rank, row in enumerate(rows[:k], start=1):
+        distinct, seen = [], set()
+        for row in rows:
+            m = row["native_metrics"]
+            key = (tuple(m["levels_used"]), int(m["duration_s"]), round(float(m["q_total"]), 10))
+            if key not in seen:
+                seen.add(key)
+                row["family_id"] = m["effective_family"]
+                distinct.append(row)
+        for rank, row in enumerate(distinct[:k], start=1):
             row["rank"] = rank
             row["profile_id"] = f"{cell}-P{rank}"
             elite.append(row)
@@ -1606,7 +1625,7 @@ def load_elite(gpbo_dir: Path, cells: List[str], k: int) -> List[Dict[str, Any]]
 
 
 def _flat_params(p: Dict[str, Any]) -> Dict[str, Any]:
-    keys = ("i_cc", "v_cv", "i_cutoff", "i1", "i2", "i3", "soc_switch", "soc1", "soc2",
+    keys = ("i_cc", "v_cv", "i1", "i2", "i3", "soc_switch", "soc1", "soc2",
             "i_charge", "pulse_on_min", "pulse_rest_min", "rest_fraction", "i_floor")
     return {k: p.get(k) for k in keys}
 
@@ -1625,9 +1644,9 @@ def plot_family_counts(counts: Dict[str, Counter], out: Path) -> None:
     fig, ax = plt.subplots(figsize=(8.4, 4.8))
     x = np.arange(len(CELLS))
     bottom = np.zeros(len(CELLS))
-    palette = {"cccv": "#2563eb", "two_step": "#16a34a",
+    palette = {"cc": "#64748b", "cccv": "#2563eb", "two_step": "#16a34a",
                "three_step": "#ea580c", "pulsed": "#7c3aed"}
-    for fid in FAMILY_ORDER:
+    for fid in EFFECTIVE_ORDER:
         h = np.array([counts[c][fid] for c in CELLS], dtype=float)
         ax.bar(x, h, bottom=bottom, color=palette[fid], label=FAMILY_LABELS[fid], width=0.62)
         bottom += h
@@ -1729,7 +1748,7 @@ def build_report(
     twin_rmse: Dict[str, Dict[str, float]],
 ) -> str:
     fam_rows = []
-    for fid in FAMILY_ORDER:
+    for fid in EFFECTIVE_ORDER:
         fam_rows.append(
             [FAMILY_LABELS[fid]] + [str(family_counts[c][fid]) for c in CELLS]
         )
@@ -1763,12 +1782,25 @@ def build_report(
             c, f"{h['peak_v_1c']:.3f}", f"{h['headroom_1c_mv']:.0f}",
             f"{h['cccv_2c_feasible']}", f"{rmse.get('v_rmse_mv', float('nan')):.1f}",
         ])
+    opt = OptimizationSpec.load()
+    sess = opt.session
+    levels = ", ".join(f"{x:.1f}" for x in config.CURRENT_LEVELS_A)
+    in_all = [FAMILY_LABELS[f] for f in EFFECTIVE_ORDER if all(family_counts[c][f] > 0 for c in CELLS)]
+    only = []
+    for f in EFFECTIVE_ORDER:
+        where = [c for c in CELLS if family_counts[c][f] > 0]
+        if 0 < len(where) < len(CELLS):
+            only.append(f"{FAMILY_LABELS[f]} appears only for {', '.join(where)}")
+    family_text = ("Families in every cell's Top-6: " + (", ".join(in_all) or "none") + ". "
+                   + ("; ".join(only) + "." if only else ""))
     return f"""# Top-6 cross-cell litmus test
 
-Frozen per-cell digital twins. Frozen stage-8 GP-BO (80 evals / family / cell).
-Identical operating box for every cell: SOC₀ = 20 %, T₀ = 24 °C, energy target = 40 % of
-nominal pack energy, V_max = 4.20 V, I ∈ [0.75, 6.00] A, same reward, same GP-BO budget.
-The only factor that changes is the cell twin.
+Frozen per-cell digital twins and the saved main GP-BO search ({opt.n_evals_per_family} evaluations
+per family per cell). Same operating box for every cell: SOC₀ = {100 * sess.soc_start:.0f} %,
+T₀ = T_env = {sess.ambient_t0_c:.0f} °C, energy target = {100 * sess.energy_fraction:.0f} % of nominal
+energy, V_max = {sess.v_max:.2f} V, current levels {levels} A, same reward. Only the cell twin changes.
+Each cell contributes its {N_ELITE} best **distinct** feasible profiles (trials with identical current,
+duration and Q_loss are counted once), labelled by the family the current actually followed.
 
 This analysis does **not** force the four elite sets to match. It measures whether they do.
 
@@ -1776,17 +1808,16 @@ This analysis does **not** force the four elite sets to match. It measures wheth
 
 {_md_table(["Family", *CELLS], fam_rows)}
 
-CCCV is the only family that appears in every cell's Top-6. Pulsed appears only for RW9.
-RW11's entire Top-6 is CCCV.
+{family_text}
 
-## Level 2 — 24 elite profiles (native-twin replay)
+## Level 2 — elite profiles (native-twin replay)
 
 {_md_table(
     ["Cell", "Rank", "Family", "t (min)", "Q_loss", "Reward", "V_peak", "I_mean (A)", "I_max (A)", "Parameters"],
     master_rows,
 )}
 
-## Parameter / outcome spread across the 24 native elites
+## Parameter / outcome spread across the native elites
 
 {_md_table(["Quantity", "Mean", "Std", "CV %", "Min", "Max"], cv_rows)}
 
@@ -1801,41 +1832,25 @@ Mean pairwise RMSE **within** a cell's own Top-6:
 
 Mean pairwise RMSE **between different cells**: {between:.3f} A.
 
-If within-cell RMSE is small and between-cell RMSE is comparable, the four Top-6 clouds
-overlap. If between-cell RMSE is much larger, the elite sets occupy different current
-trajectories.
+## Cross-cell validation (every elite profile on all four twins)
 
-## Cross-cell validation (24 profiles × 4 twins)
+A profile is counted as pack-feasible if it meets the energy target on **every** twin
+(the simulator never lets the voltage exceed {sess.v_max:.2f} V).
 
-A profile is counted as pack-feasible if it meets the energy target and stays ≤ 4.20 V
-on **every** twin.
-
-Profiles feasible on all four twins: **{n_all_feasible} / 24**
+Profiles feasible on all four twins: **{n_all_feasible} / {len(elite)}**
 {("— " + ", ".join(robust)) if robust else ""}
 
-## Voltage behaviour of the twins (from frozen stage-8 baselines + stage-2 RMSE)
+## Voltage headroom of the twins (main-search baselines)
 
-These numbers describe **predicted** restrictiveness, not a claim about physical impedance.
+These numbers describe **predicted** restrictiveness, not measured impedance.
 
 {_md_table(
-    ["Cell", "CCCV 1C V_peak", "Headroom to 4.20 V (mV)", "CCCV 2C feasible?", "Twin V RMSE (mV)"],
-    head_rows,
+    ["Cell", f"{MID} V_peak", "Headroom to 4.20 V (mV)", f"{HIGH} feasible?"],
+    [r[:4] for r in head_rows],
 )}
 
-Headroom of tens of millivolts is comparable to twin voltage RMSE on RW11/RW12
-(48 mV / 64 mV). A predicted V = 4.05 V is therefore **not** 150 mV of demonstrated
-safety margin.
-
-## How to read the result
-
-- **Consistent strategy:** same families dominate, currents in a tight band, many of the
-  24 profiles remain feasible on the other twins.
-- **Cell-specific / twin-specific:** one cell's elite set is pulsed or 6 A CCCV while
-  the others sit near 2 A, and those profiles fail the 4.20 V (or energy) check on
-  other twins.
-
-The figures `family_counts.png`, `current_overlay.png`, `similarity_24x24.png`, and
-`cross_feasible.png` are the visual version of this test.
+The figures `litmus_family_counts.png`, `litmus_current_overlay.png`, `litmus_similarity_24x24.png`
+and `litmus_cross_feasible.png` are the visual version of this test.
 """
 
 
@@ -1862,8 +1877,8 @@ def make_litmus(device=None) -> int:
     out = _Flat("litmus")
     fig_dir = out
 
-    elite = load_elite(RESULTS_DIR, list(CELLS), k)
-    print(f"Loaded {len(elite)} elite profiles from {RESULTS_DIR}", flush=True)
+    elite = load_elite(config.RESULTS_DIR, list(CELLS), k)
+    print(f"Loaded {len(elite)} distinct elite profiles from {config.RESULTS_DIR}", flush=True)
 
     family_counts = {c: Counter() for c in CELLS}
     for e in elite:
@@ -1872,11 +1887,9 @@ def make_litmus(device=None) -> int:
     model = load_degradation_model()
     sims = {}
     states = {}
-    anchors = {}
     for cell in CELLS:
         print(f"Loading twin {cell} …", flush=True)
         sims[cell], states[cell] = make_simulator(cell, device=device)
-        anchors[cell] = load_anchors(cell)
 
     cross_rows: List[Dict[str, Any]] = []
     native: List[Dict[str, Any]] = []
@@ -1886,14 +1899,13 @@ def make_litmus(device=None) -> int:
     n_eval = 0
     total = len(elite) * len(CELLS)
     for e in elite:
-        params = _params_from_dict(e["params"])
+        params = params_from_dict(e["params"])
         e["params"] = params.to_dict()
         for cell in CELLS:
             n_eval += 1
             print(f"  [{n_eval}/{total}] {e['profile_id']} → {cell}", flush=True)
             loss, metrics, session = evaluate_params(
                 sims[cell], states[cell], params, model=model, spec=reward,
-                anchors=anchors[cell],
             )
             t, i = _charge_i(session)
             rec = {
@@ -1935,15 +1947,15 @@ def make_litmus(device=None) -> int:
 
     within = {}
     between_vals = []
-    for ci, c in enumerate(CELLS):
-        sl = slice(ci * k, (ci + 1) * k)
-        sub = dist[sl, sl]
-        tri = sub[np.triu_indices(k, k=1)]
+    src = [e["source_cell"] for e in elite]
+    for c in CELLS:
+        idx = [i for i, sc in enumerate(src) if sc == c]
+        sub = dist[np.ix_(idx, idx)]
+        tri = sub[np.triu_indices(len(idx), k=1)]
         within[c] = float(tri.mean()) if tri.size else 0.0
     for i in range(len(ids)):
-        ci = i // k
         for j in range(i + 1, len(ids)):
-            if j // k != ci:
+            if src[i] != src[j]:
                 between_vals.append(float(dist[i, j]))
     between = float(np.mean(between_vals)) if between_vals else float("nan")
 
@@ -1970,8 +1982,8 @@ def make_litmus(device=None) -> int:
     for cell in CELLS:
         bl = read_json(result_path(f"gp_bo_{cell}_baselines.json"))
         by_name = {b["name"]: b for b in bl}
-        p1 = float(by_name["CCCV 1C"]["metrics"]["peak_v"])
-        feas2 = bool(by_name["CCCV 2C"]["metrics"]["feasible"])
+        p1 = float(by_name[MID]["metrics"]["peak_v"])
+        feas2 = bool(by_name[HIGH]["metrics"]["feasible"])
         voltage_headroom[cell] = {
             "peak_v_1c": p1,
             "headroom_1c_mv": 1000.0 * (4.20 - p1),
@@ -1995,7 +2007,7 @@ def make_litmus(device=None) -> int:
     master_fields = [
         "profile_id", "source_cell", "rank", "family_id", "loss", "reward",
         "duration_min", "q_total", "peak_v", "peak_t", "delta_soc", "i_mean", "i_max",
-        "p_i_cc", "p_v_cv", "p_i_cutoff", "p_i1", "p_i2", "p_i3", "p_soc_switch",
+        "p_i_cc", "p_v_cv", "p_i1", "p_i2", "p_i3", "p_soc_switch",
         "p_soc1", "p_soc2", "p_i_charge", "p_pulse_on_min", "p_pulse_rest_min",
         "p_rest_fraction", "p_i_floor",
     ]
@@ -2012,7 +2024,7 @@ def make_litmus(device=None) -> int:
         "delta_soc", "i_mean", "i_max", "end_reason",
     ])
     count_rows = [{"family": FAMILY_LABELS[fid], **{c: family_counts[c][fid] for c in CELLS}}
-                  for fid in FAMILY_ORDER]
+                  for fid in EFFECTIVE_ORDER]
     write_csv(out / "family_counts.csv", count_rows, ["family", *CELLS])
     stat_rows = [{"quantity": name, **s} for name, s in stats.items()]
     write_csv(out / "parameter_spread.csv", stat_rows,
@@ -2066,7 +2078,7 @@ def make_litmus(device=None) -> int:
     plot_cross_heat(ids, list(CELLS), q_grid, title="Q_loss",
                     cmap="magma", out=fig_dir / "cross_qloss.png")
 
-    print(f"\nWrote litmus outputs → {RESULTS_DIR}", flush=True)
+    print(f"\nWrote litmus outputs → {config.RESULTS_DIR}", flush=True)
     print(f"Family counts: { {c: dict(family_counts[c]) for c in CELLS} }", flush=True)
     print(f"Feasible on all 4 twins: {n_all_feasible}/24", flush=True)
     print(f"Between-cell I(t) RMSE: {between:.3f} A", flush=True)
@@ -2075,21 +2087,189 @@ def make_litmus(device=None) -> int:
 
 
 
+# ── one energy/time case: the slide figure set ──────────────────────────────
+
+HEADLINE_CASE = "e40_t30"
+
+
+def _session_for(cell: str, params: Dict[str, Any], session, device: str):
+    sim, state = make_simulator(cell, device=device, session=session)
+    model = load_degradation_model()
+    _, metrics, sess = evaluate_params(sim, state, params_from_dict(params), model=model, spec=RewardSpec.load())
+    return sess, metrics
+
+
+def _pick(rows: List[Dict[str, Any]], want: str = "two_step") -> Tuple[Optional[Dict[str, Any]], str]:
+    """Best row whose current actually follows ``want``; else the best row overall."""
+    hit = next((r for r in rows if r["metrics"]["effective_family"] == want), None)
+    if hit is not None:
+        return hit, f"best feasible trial whose current is a real {FAMILY_TEXT[want].lower()}"
+    return (rows[0] if rows else None), f"no feasible {FAMILY_TEXT[want].lower()}; best feasible trial overall"
+
+
+def _random_rows_within(cell: str, case: str) -> List[Dict[str, Any]]:
+    """Main random-search trials that already finish this case's energy within its time limit.
+
+    Valid only when the case has the main search's energy target: a trial that
+    ends before the time limit is then identical under both sessions.
+    """
+    spec = case_spec(case)
+    out = []
+    for fid in FAMILY_ORDER:
+        blob = read_json(result_path(family_result_name("random_search", cell, fid)))
+        for h in blob.get("history") or []:
+            m = h["metrics"]
+            if h["feasible"] and m["duration_min"] <= spec["max_duration_min"] + 1e-9:
+                out.append({"family": fid, "loss": float(h["loss"]), "reward": float(h["reward"]),
+                            "params": h["params"], "metrics": m})
+    out.sort(key=lambda r: r["loss"])
+    return out
+
+
+def _poster(session: Dict[str, Any], metrics: Dict[str, Any], *, title: str, out_path: Path) -> None:
+    apply_paper_style()
+    fig, ax = plt.subplots(figsize=(12.4, 6.9), facecolor=PAPER_LIGHT_BG)
+    fig.subplots_adjust(left=0.22, right=0.76, top=0.88, bottom=0.12)
+    _draw_multiaxis_session(ax, session, metrics, family_id=str(metrics.get("effective_family")),
+                            method_name="")
+    fig.suptitle(title, fontsize=20, fontweight="bold", color="#14532d")
+    savefig(fig, out_path, pad_inches=0.35)
+
+
+def _poster_grid(items: List[Tuple[str, Dict[str, Any], Dict[str, Any], str]], *, out_path: Path) -> None:
+    apply_paper_style()
+    fig, axes = plt.subplots(len(items), 1, figsize=(12.4, 6.6 * len(items)), facecolor=PAPER_LIGHT_BG,
+                             squeeze=False)
+    fig.subplots_adjust(left=0.22, right=0.76, hspace=0.42, top=0.97, bottom=0.04)
+    for ax, (cell, session, metrics, title) in zip(axes[:, 0], items):
+        _draw_multiaxis_session(ax, session, metrics, family_id=str(metrics.get("effective_family")),
+                                method_name="")
+        ax.set_title(title, fontsize=16, fontweight="bold", color="#14532d", pad=12)
+    savefig(fig, out_path, pad_inches=0.35)
+
+
+def make_case_figures(case: str = HEADLINE_CASE, device: Optional[str] = None) -> int:
+    """Figures and tables for one energy/time case.
+
+    * GP-BO: the best feasible trial of the case's GP-BO search whose current is a
+      real two-step (both steps reached); the overall best is in the table too.
+    * Random: the best main random-search trial that already delivers the energy
+      within the time limit (only when the case has the main energy target).
+    * Reference: CCCV 1.0 A with the same energy target and no time limit.
+    """
+    opt = OptimizationSpec.load()
+    device = device or opt.device
+    spec = case_spec(case)
+    session = case_session(case)
+    same_energy = abs(session.energy_fraction - opt.session.energy_fraction) < 1e-9
+    model = load_degradation_model()
+    n_cycles = int(opt.lifetime.get("n_equivalent_cycles", 600))
+    soh_ref = float(opt.lifetime.get("engineering_reference_retention_pct", 80.0))
+    out_root = config.RESULTS_DIR / "12_figures" / case
+    out_root.mkdir(parents=True, exist_ok=True)
+
+    md = [f"# {spec['label']}: GP-BO vs random search vs CCCV", "",
+          f"Energy target {100 * session.energy_fraction:.0f}% of nominal energy within "
+          f"{session.max_duration_min:.0f} min, from {100 * session.soc_start:.0f}% SOC at "
+          f"{session.ambient_t0_c:.0f} °C.", "",
+          "- **GP-BO (two-step)**: best feasible trial of this case's GP-BO search whose current is a real two-step.",
+          "- **GP-BO (best)**: best feasible trial of this case's GP-BO search, any family.",
+          "- **Random**: best main random-search trial (same energy target) that finishes within the time limit."
+          if same_energy else "- **Random**: not shown (no random search with this energy target).",
+          f"- **{REF_NO_LIMIT}**: the reward reference; it needs more than the time limit.",
+          f"- **Index @ {n_cycles}**: relative capacity index after {n_cycles} sessions. {INDEX_NOTE}.",
+          ""]
+    index: Dict[str, Any] = {"case": case, "label": spec["label"], "energy_fraction": session.energy_fraction,
+                             "max_duration_min": session.max_duration_min, "per_cell": {}}
+    all_curves, all_policies = {}, {}
+    gp_posters, rs_posters = [], []
+    for cell in CELLS:
+        print(f"======== case figures {case} {cell} ========", flush=True)
+        pool = distinct_feasible(case, cell)
+        gp_two, gp_note = _pick(pool, "two_step")
+        gp_best = pool[0] if pool else None
+        rs_two, rs_note = (None, "not available")
+        if same_energy:
+            rs_two, rs_note = _pick(_random_rows_within(cell, case), "two_step")
+        baselines = read_json(result_path(f"requirements/{case}_gp_bo_{cell}_baselines.json"))
+        by_name = {b["name"]: b for b in baselines}
+        rows: List[Dict[str, Any]] = []
+        ref = baseline_row(by_name[REF_NO_LIMIT])
+        rows.append({**ref, "label": REF_NO_LIMIT})
+        mid = baseline_row(by_name[MID])
+        rows.append({**mid, "label": MID})
+        picks = [("GP-BO (two-step)", gp_two, session), ("GP-BO (best)", gp_best, session),
+                 ("Random", rs_two, session)]
+        sessions = {}
+        for label, row, sess in picks:
+            if row is None:
+                continue
+            s, m = _session_for(cell, row["params"], sess, device)
+            sessions[label] = (s, m)
+            rows.append({"label": label, "profile": profile_text(m), "reward": float(row["reward"]),
+                         "q_total": float(m["q_total"]), "duration_min": float(m["duration_min"]),
+                         "peak_t": float(m["peak_t"]), "ah_throughput": float(m["ah_throughput"]),
+                         "feasible": bool(m["feasible"]), "params": row["params"]})
+        curves = {r["label"]: project_session_index(r, n_cycles) for r in rows if r.get("feasible")}
+        anchor_retention(curves, anchor=REF_NO_LIMIT, soh_ref=soh_ref, n_cycles=n_cycles)
+        for r in rows:
+            r["index_at_n"] = float(curves[r["label"]]["retention_pct"][n_cycles]) if r["label"] in curves else None
+        policies = [{"name": r["label"]} for r in rows if r["label"] in curves and r["label"] != "GP-BO (best)"]
+        plot_lifetime_vs_cycles(policies, curves, cell_id=cell, n_cycles=n_cycles, soh_ref=soh_ref,
+                                out_path=out_root / f"fig9_lifetime_index_{cell}.png")
+        all_curves[cell], all_policies[cell] = curves, policies
+
+        for label, store, prefix in (("GP-BO (two-step)", gp_posters, "gpbo"), ("Random", rs_posters, "random")):
+            if label not in sessions:
+                continue
+            s, m = sessions[label]
+            levels = " then ".join(f"{x:.1f} A" for x in m["levels_used"])
+            method = "GP-BO" if prefix == "gpbo" else "Random search"
+            title = f"{FAMILY_TEXT.get(m['effective_family'], '')} charging profile — {cell} · {method} · {levels}"
+            _poster(s, m, title=title, out_path=out_root / f"poster_{prefix}_{cell}.png")
+            store.append((cell, s, m, title))
+
+        md += [f"## {cell}", "",
+               "| Method | Profile (levels used) | Time (min) | Peak T (°C) | Reward | Q_loss | Index @ %d |" % n_cycles,
+               "|---|---|---:|---:|---:|---:|---:|"]
+        for r in rows:
+            idx_txt = f"{r['index_at_n']:.2f}%" if r.get("index_at_n") is not None else "infeasible"
+            md.append(f"| {r['label']} | {r['profile']} | {r['duration_min']:.2f} | {r['peak_t']:.2f} | "
+                      f"{r['reward']:.1f} | {r['q_total']:.4e} | {idx_txt} |")
+        md += ["", f"GP-BO (two-step) selection: {gp_note}. Random selection: {rs_note}.", ""]
+        index["per_cell"][cell] = {"rows": rows, "gpbo_selection": gp_note, "random_selection": rs_note}
+
+    plot_lifetime_grid(all_curves, all_policies, n_cycles=n_cycles, soh_ref=soh_ref,
+                       out_path=out_root / "fig9_lifetime_index_all_cells.png")
+    if gp_posters:
+        _poster_grid(gp_posters, out_path=out_root / "poster_gpbo_all_cells.png")
+    if rs_posters:
+        _poster_grid(rs_posters, out_path=out_root / "poster_random_all_cells.png")
+    (out_root / "comparison.md").write_text("\n".join(md) + "\n", encoding="utf-8")
+    index["provenance"] = provenance("case_figures", inputs=[
+        result_path(f"requirements/{case}_gp_bo_{c}_summary.json") for c in CELLS])
+    write_json(out_root / "case_index.json", index)
+    print(f"\nWrote case figures → {out_root}", flush=True)
+    return 0
+
+
 def _run() -> int:
-    global RESULTS_DIR
     ap = argparse.ArgumentParser(description="Write charging figures into results_discrete_current/")
-    ap.add_argument("--only", choices=["all", "figures", "litmus"], default="all")
+    ap.add_argument("--only", choices=["all", "figures", "case", "litmus"], default="all")
+    ap.add_argument("--case", default=HEADLINE_CASE,
+                    help="Energy/time case for --only case (default e40_t30, the slide figures).")
     ap.add_argument("--cells", nargs="+", default=None)
     ap.add_argument("--device", default=None)
     ap.add_argument("--results-dir", default=None,
                     help="Read and write this directory instead of results_discrete_current/.")
     args = ap.parse_args()
     if args.results_dir:
-        RESULTS_DIR = set_results_dir(args.results_dir)
-        print(f"results dir {RESULTS_DIR}", flush=True)
+        print(f"results dir {set_results_dir(args.results_dir)}", flush=True)
     if args.only in ("all", "figures"):
         make_figures(args.cells)
-    if args.only in ("litmus", "all"):
+    if args.only in ("all", "case"):
+        make_case_figures(args.case, args.device)
+    if args.only in ("all", "litmus"):
         make_litmus(args.device)
     return 0
 

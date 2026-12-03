@@ -1,0 +1,132 @@
+{
+  "seq_len": 150,
+  "test_tail": 0.1,
+  "by_cell": {
+    "RW9": [
+      {
+        "spacing_s": 1,
+        "n_windows": 400,
+        "rmse_v": 0.024001545724789946,
+        "rmse_persistence_v": 0.22836634061567265,
+        "skill": 0.8948989344923508
+      },
+      {
+        "spacing_s": 2,
+        "n_windows": 400,
+        "rmse_v": 0.05089312347021728,
+        "rmse_persistence_v": 0.35539017198907713,
+        "skill": 0.8567964803714903
+      },
+      {
+        "spacing_s": 5,
+        "n_windows": 400,
+        "rmse_v": 0.09157474873253335,
+        "rmse_persistence_v": 0.4089160100810895,
+        "skill": 0.7760548707438142
+      },
+      {
+        "spacing_s": 10,
+        "n_windows": 215,
+        "rmse_v": 0.11620570259191307,
+        "rmse_persistence_v": 0.42978503582756294,
+        "skill": 0.729619012052954
+      }
+    ],
+    "RW10": [
+      {
+        "spacing_s": 1,
+        "n_windows": 400,
+        "rmse_v": 0.02984796089877457,
+        "rmse_persistence_v": 0.24637883133209962,
+        "skill": 0.878853387129912
+      },
+      {
+        "spacing_s": 2,
+        "n_windows": 400,
+        "rmse_v": 0.053133052051860016,
+        "rmse_persistence_v": 0.35468192649759034,
+        "skill": 0.8501952084885245
+      },
+      {
+        "spacing_s": 5,
+        "n_windows": 400,
+        "rmse_v": 0.08578606041979288,
+        "rmse_persistence_v": 0.40242948806704637,
+        "skill": 0.786829586390795
+      },
+      {
+        "spacing_s": 10,
+        "n_windows": 223,
+        "rmse_v": 0.11554717515031525,
+        "rmse_persistence_v": 0.42531249464492016,
+        "skill": 0.7283240520672173
+      }
+    ],
+    "RW11": [
+      {
+        "spacing_s": 1,
+        "n_windows": 400,
+        "rmse_v": 0.05500639513587965,
+        "rmse_persistence_v": 0.24637331401651155,
+        "skill": 0.7767355796813562
+      },
+      {
+        "spacing_s": 2,
+        "n_windows": 400,
+        "rmse_v": 0.07658697583904142,
+        "rmse_persistence_v": 0.34504041839683514,
+        "skill": 0.7780347699701725
+      },
+      {
+        "spacing_s": 5,
+        "n_windows": 400,
+        "rmse_v": 0.10732448194794449,
+        "rmse_persistence_v": 0.41512049436323023,
+        "skill": 0.7414618564844075
+      },
+      {
+        "spacing_s": 10,
+        "n_windows": 268,
+        "rmse_v": 0.12726602414895433,
+        "rmse_persistence_v": 0.4142579711569257,
+        "skill": 0.692785575631701
+      }
+    ],
+    "RW12": [
+      {
+        "spacing_s": 1,
+        "n_windows": 400,
+        "rmse_v": 0.06662853272608436,
+        "rmse_persistence_v": 0.24361175201646987,
+        "skill": 0.7264970504313774
+      },
+      {
+        "spacing_s": 2,
+        "n_windows": 400,
+        "rmse_v": 0.0823266146931907,
+        "rmse_persistence_v": 0.3289694301028088,
+        "skill": 0.7497438753884755
+      },
+      {
+        "spacing_s": 5,
+        "n_windows": 400,
+        "rmse_v": 0.11094804703895268,
+        "rmse_persistence_v": 0.4021299924593936,
+        "skill": 0.7240990497614872
+      },
+      {
+        "spacing_s": 10,
+        "n_windows": 354,
+        "rmse_v": 0.12091652278413229,
+        "rmse_persistence_v": 0.42051484953307106,
+        "skill": 0.712455997883559
+      }
+    ]
+  },
+  "best_spacing_s": {
+    "RW9": 1,
+    "RW10": 1,
+    "RW11": 2,
+    "RW12": 2
+  }
+}

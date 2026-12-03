@@ -1,0 +1,145 @@
+{
+  "k": 6,
+  "n_elite": 24,
+  "family_counts": {
+    "RW9": {
+      "cccv": 4,
+      "pulsed": 2
+    },
+    "RW10": {
+      "cccv": 5,
+      "two_step": 1
+    },
+    "RW11": {
+      "cccv": 2,
+      "two_step": 4
+    },
+    "RW12": {
+      "cccv": 6
+    }
+  },
+  "spread": {
+    "I_mean (A)": {
+      "n": 24,
+      "mean": 2.244939745615646,
+      "std": 0.4319245022480305,
+      "cv_pct": 19.23991515102249,
+      "min": 1.8221744471744472,
+      "max": 3.0
+    },
+    "I_max (A)": {
+      "n": 24,
+      "mean": 3.1666666666666665,
+      "std": 0.8805466023105079,
+      "cv_pct": 27.806734809805512,
+      "min": 2.0,
+      "max": 4.5
+    },
+    "Time (min)": {
+      "n": 24,
+      "mean": 22.816666666666663,
+      "std": 3.684256229057998,
+      "cv_pct": 16.147215028742142,
+      "min": 16.583333333333332,
+      "max": 27.133333333333333
+    },
+    "Q_loss": {
+      "n": 24,
+      "mean": 0.00013881565319735618,
+      "std": 7.739620752134287e-06,
+      "cv_pct": 5.575466868373092,
+      "min": 0.00012790638626690838,
+      "max": 0.00015290722459917772
+    },
+    "Reward": {
+      "n": 24,
+      "mean": -743.904430600458,
+      "std": 113.18539590850405,
+      "cv_pct": 15.215045273644101,
+      "min": -877.7921907540322,
+      "max": -559.3498121834218
+    },
+    "V_peak (V)": {
+      "n": 24,
+      "mean": 4.152890682220459,
+      "std": 0.031630014962989686,
+      "cv_pct": 0.76163851599575,
+      "min": 4.092533588409424,
+      "max": 4.199971675872803
+    }
+  },
+  "within_cell_rmse_A": {
+    "RW9": 1.0084277879969292,
+    "RW10": 0.32262996428916696,
+    "RW11": 0.23190360375129512,
+    "RW12": 0.09
+  },
+  "between_cell_rmse_A": 0.8338976667673713,
+  "n_profiles_feasible_on_all_twins": 16,
+  "voltage_headroom": {
+    "RW9": {
+      "peak_v_1c": 4.199365139007568,
+      "headroom_1c_mv": 0.6348609924318183,
+      "cccv_2c_feasible": true
+    },
+    "RW10": {
+      "peak_v_1c": 4.11170768737793,
+      "headroom_1c_mv": 88.29231262207048,
+      "cccv_2c_feasible": true
+    },
+    "RW11": {
+      "peak_v_1c": 4.082301616668701,
+      "headroom_1c_mv": 117.698383331299,
+      "cccv_2c_feasible": true
+    },
+    "RW12": {
+      "peak_v_1c": 4.098804473876953,
+      "headroom_1c_mv": 101.19552612304705,
+      "cccv_2c_feasible": true
+    }
+  },
+  "twin_voltage_rmse_mv": {},
+  "operating_box": {
+    "soc_start": 0.2,
+    "t0_c": 24.0,
+    "v_max": 4.2,
+    "energy_fraction": 0.4,
+    "i_min_a": 0.75,
+    "i_max_a": 4.616000175476074,
+    "n_evals_per_family": 80
+  },
+  "provenance": {
+    "stage": "14_litmus_top6",
+    "project": "Final_Aging_aware_charging_opt",
+    "created_utc": "2026-12-03T10:20:28+00:00",
+    "git_commit": "4bf210397eb5523e035b6793954c7f61eaee0282",
+    "host": "gpu-infer-4.cdis.local",
+    "packages": {
+      "python": "3.12.3",
+      "numpy": "1.26.4",
+      "scipy": "1.17.1",
+      "matplotlib": "3.10.9",
+      "torch": "2.12.0+cu130",
+      "skopt": "0.10.2"
+    },
+    "settings_sha256": "54361436c14ecd4c09f9b7dc417a25e2e03059a07759b2d0e6874ab509568fdd",
+    "inputs": [
+      {
+        "path": "/data/battery_RW_NASA/.claude/worktrees/temperature-digital-twin-review-aecde3/Final_Aging_aware_charging_opt/results_discrete_current/gp_bo_RW9_summary.json",
+        "sha256": "23756a3cadd2dd87547e0b97916263267e69a2c379f224ff82c05f9e0e668f0a"
+      },
+      {
+        "path": "/data/battery_RW_NASA/.claude/worktrees/temperature-digital-twin-review-aecde3/Final_Aging_aware_charging_opt/results_discrete_current/gp_bo_RW10_summary.json",
+        "sha256": "93153733dc3bc78cf93cb39978dd2cb3cfce6a5e89609b5f09a949b6b56bf0db"
+      },
+      {
+        "path": "/data/battery_RW_NASA/.claude/worktrees/temperature-digital-twin-review-aecde3/Final_Aging_aware_charging_opt/results_discrete_current/gp_bo_RW11_summary.json",
+        "sha256": "faaabfec9a24ecd745074612919762f279374783d5638d766e8859ac0f07fe76"
+      },
+      {
+        "path": "/data/battery_RW_NASA/.claude/worktrees/temperature-digital-twin-review-aecde3/Final_Aging_aware_charging_opt/results_discrete_current/gp_bo_RW12_summary.json",
+        "sha256": "98667725e9f5640e141b9d2c59e891b042ef5bb922edc540441d0f4782fe85ea"
+      }
+    ]
+  }
+}

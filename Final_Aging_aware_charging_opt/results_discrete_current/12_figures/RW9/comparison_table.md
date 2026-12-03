@@ -1,12 +1,9 @@
-# RW9 — 40% energy in 30 min
+# RW9 comparison (main search: 40% energy, no extra time limit)
 
-GP-BO is the best discrete two-step whose second current is actually used.
-CCCV 0.5C is the finished equal-energy charge (it needs more than 30 min).
-Random is the best trial from the main random search that already finishes within 30 min.
-
-| Method | Family | Time (min) | Peak T (°C) | Q_loss | Retention @ 600 |
-|---|---|---:|---:|---:|---:|
-| CCCV 0.5C | CCCV | 51.70 | 23.93 | 1.3965e-04 | 80.00% |
-| CCCV 1C | CCCV | 27.53 | 23.99 | 1.2171e-04 | 82.57% |
-| Random | Two-step | 27.03 | 23.99 | 1.2029e-04 | 82.77% |
-| GP-BO | Two-step | 28.45 | 23.99 | 1.2149e-04 | 82.60% |
+| Method | Profile (levels used) | Time (min) | $T_{max}$ (°C) | Reward | $Q_{loss}$ | Feasible |
+|---|---|---|---|---|---|---|
+| CCCV 1.0 A | CCCV, 1.0 A | 51.93 | 24.11 | 0.0 | 1.6782e-04 | yes |
+| CCCV 2.0 A | CCCV, 2.0/1.5 A | 26.25 | 27.80 | 443.1 | 1.4464e-04 | yes |
+| CCCV 4.5 A | CCCV, 4.5/3.0/2.0/1.5 A | 24.18 | 28.19 | 403.6 | 1.5269e-04 | yes |
+| Random | CCCV, 2.0/1.5 A | 26.25 | 27.80 | 443.1 | 1.4464e-04 | yes |
+| GP-BO | CCCV, 2.0/1.5 A | 26.25 | 27.80 | 443.1 | 1.4464e-04 | yes |

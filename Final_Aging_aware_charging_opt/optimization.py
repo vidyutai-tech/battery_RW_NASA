@@ -1,91 +1,57 @@
-"""Charging optimization: profile families, degradation, reward, and GP-BO.
+"""Charging optimization: profile families, degradation, reward, simulator, GP-BO.
 
-Random search uses the same families, budget, and objective so the comparison
-figures stay aligned with the previous study. GP-BO uses the updated settings
-in ``config.py`` (equalized weights, seed 42, training-current cap).
+Random search uses the same families, budget, and objective as GP-BO. Settings
+are in ``config.py``.
+
+Current handling (discrete mode, the default)
+---------------------------------------------
+Every sample of every profile is at one of ``config.CURRENT_LEVELS_A`` or at
+rest (0 A). When the terminal voltage would reach the voltage limit, the
+current steps down to the next lower level (4.5 -> 3.0 -> 2.0 -> 1.5 -> 1.0 A)
+and stays at or below it for the rest of the session. This is the discrete
+version of a constant-voltage stage. If the limit is reached at the family's
+lowest allowed current, the session ends ("voltage limit at minimum current");
+it is feasible only if the energy target was already met.
 """
 
 from __future__ import annotations
 
 import argparse
+import hashlib
+import json
+import math
 import time
 from abc import ABC, abstractmethod
-from dataclasses import dataclass, field, replace
+from dataclasses import asdict, dataclass, field, replace
 from pathlib import Path
 from typing import Any, ClassVar, Dict, List, Optional, Sequence, Tuple, Type
 
 import numpy as np
 from skopt import gp_minimize
 
+import config
 from config import (
-    DEGRADATION, GP_BO_SEED, OptimizationSpec, Paths, RESULTS_DIR, REWARD_SCALE,
-    RewardSpec, SearchSpace, SessionSpec, discrete_current, file_hash,
-    family_result_name, provenance, read_json, result_path, set_discrete_current,
-    set_results_dir, snap_current, write_json,
+    DEGRADATION, GP_BO_SEED, OCV_NPZ, OptimizationSpec, Paths, REFERENCE_BASELINE,
+    REWARD_SCALE, RewardSpec, SIM_VERSION, SearchSpace, SessionSpec,
+    discrete_current, file_hash, family_result_name, provenance, read_json,
+    result_path, set_discrete_current, set_results_dir, snap_current, write_json,
 )
-from twin import FrozenBDT
+from thermal import THERMAL_PARAMS_JSON, LumpedThermalModel, load_thermal_model
+from twin import FrozenBDT, OcvCurve, load_ocv
 
-"""Parametric charging-profile families (CCCV, 2-step, 3-step, pulsed)."""
 
-
-from abc import ABC, abstractmethod
-from dataclasses import dataclass, field
-from typing import Any, ClassVar, Dict, List, Optional, Tuple, Type
-
-import numpy as np
-
+# ── search space binding ─────────────────────────────────────────────────────
 
 _space: Optional[SearchSpace] = None
 _session: Optional[SessionSpec] = None
 
 
-def bind_search(spec: Optional[OptimizationSpec] = None) -> None:
+def bind_search(spec: Optional[OptimizationSpec] = None, *, session: Optional[SessionSpec] = None) -> None:
+    """Bind the search space and the session whose energy target sets the SOC bounds."""
     global _space, _session
     spec = spec or OptimizationSpec.load()
     _space = spec.space
-    _session = spec.session
-
-
-_CURRENT_PARAM_NAMES = frozenset({"i_cc", "i1", "i2", "i3", "i_charge", "i_floor"})
-
-
-def _current_levels() -> Tuple[float, ...]:
-    from config import CURRENT_LEVELS_A
-    return tuple(float(level) for level in CURRENT_LEVELS_A)
-
-
-def _descending_levels(currents: Sequence[float]) -> List[float]:
-    """Snap to dataset levels and keep each later current at or below the one before it."""
-    levels = _current_levels()
-    out: List[float] = []
-    cap = None
-    for raw in currents:
-        snapped = snap_current(raw)
-        if cap is None:
-            out.append(snapped)
-        else:
-            allowed = [level for level in levels if level <= cap + 1e-9]
-            out.append(min(allowed, key=lambda level: (abs(level - snapped), level)))
-        cap = out[-1]
-    return out
-
-
-def _place_currents(values: Dict[str, float]) -> Dict[str, float]:
-    if not discrete_current():
-        return values
-    out = dict(values)
-    if "i_cc" in out:
-        out["i_cc"] = snap_current(out["i_cc"])
-    step_keys = [key for key in ("i1", "i2", "i3") if key in out]
-    if step_keys:
-        snapped = _descending_levels([out[key] for key in step_keys])
-        for key, level in zip(step_keys, snapped):
-            out[key] = level
-    if "i_charge" in out and "i_floor" in out:
-        charge, floor = _descending_levels([out["i_charge"], out["i_floor"]])
-        out["i_charge"] = charge
-        out["i_floor"] = floor
-    return out
+    _session = session or spec.session
 
 
 def space() -> SearchSpace:
@@ -104,6 +70,73 @@ def _soc_start() -> float:
     return float(session().soc_start)
 
 
+def _min_nominal_voltage() -> float:
+    """Lowest 10-90 % mean OCV across the four cells."""
+    blob = np.load(OCV_NPZ)
+    vals = []
+    for cell in config.CELLS:
+        soc = np.asarray(blob[f"{cell}_soc"], dtype=np.float64)
+        ocv = np.asarray(blob[f"{cell}_ocv"], dtype=np.float64)
+        s = np.linspace(0.1, 0.9, 81)
+        vals.append(float(np.mean(np.interp(s, soc, ocv))))
+    return min(vals)
+
+
+V_NOM_MIN = _min_nominal_voltage()
+
+
+def reachable_soc() -> float:
+    """SOC every profile passes before it delivers the energy target.
+
+    The energy target is ``f * Q * V_nom`` and the terminal voltage never exceeds
+    ``v_max`` while charging, so the charge delivered is at least
+    ``f * Q * V_nom / v_max``. A stage switch below this SOC is always reached by
+    a profile that meets the target; a switch above it may never be reached.
+    """
+    s = session()
+    return float(s.soc_start + s.energy_fraction * V_NOM_MIN / s.v_max)
+
+
+# ── current levels ───────────────────────────────────────────────────────────
+
+_CURRENT_PARAM_NAMES = frozenset({"i_cc", "i1", "i2", "i3", "i_charge", "i_floor"})
+
+
+def _current_levels() -> Tuple[float, ...]:
+    return tuple(sorted(float(level) for level in config.CURRENT_LEVELS_A))
+
+
+def _levels_in(lo: float, hi: float) -> List[float]:
+    return [lv for lv in _current_levels() if lo - 1e-9 <= lv <= hi + 1e-9]
+
+
+def step_down(i_now: float, floor: float) -> Optional[float]:
+    """Next lower allowed current, or ``None`` when ``i_now`` is already at the floor."""
+    if discrete_current():
+        lower = [lv for lv in _current_levels() if lv < i_now - 1e-9 and lv >= floor - 1e-9]
+        return max(lower) if lower else None
+    nxt = i_now - space().cv_step_a
+    return nxt if nxt >= floor - 1e-9 else None
+
+
+def _strictly_below(value: float, cap: float, floor: float) -> float:
+    """Nearest allowed level strictly below ``cap`` and not below ``floor``."""
+    allowed = [lv for lv in _current_levels() if lv < cap - 1e-9 and lv >= floor - 1e-9]
+    if not allowed:
+        return cap
+    return min(allowed, key=lambda lv: (abs(lv - value), lv))
+
+
+def _sample_current(rng: np.random.Generator, lo: float, hi: float) -> float:
+    """Uniform over the allowed levels in ``[lo, hi]`` (discrete) or over the interval."""
+    if discrete_current():
+        levels = _levels_in(lo, hi) or list(_current_levels())
+        return float(rng.choice(levels))
+    return float(rng.uniform(lo, hi))
+
+
+# ── profile families ─────────────────────────────────────────────────────────
+
 @dataclass
 class ProfileParams:
     family_id: str
@@ -115,17 +148,19 @@ class ProfileParams:
 
 @dataclass
 class SimulationContext:
-    phase: str = "cc"
-    i_level: float = 0.0
-    charge_elapsed: float = 0.0
-    rest_elapsed: float = 0.0
+    cap: float = math.inf          # current ceiling after voltage-limit step-downs
     in_rest: bool = False
+    phase_elapsed: int = 0         # samples in the current pulse phase
+    stage: int = 0                 # stage index last commanded
+    stages_effective: int = 1      # stages whose switch actually lowered the current
+    last_applied: float = 0.0      # last non-zero current applied
     extra: Dict[str, float] = field(default_factory=dict)
 
 
 class ProfileFamily(ABC):
     family_id: ClassVar[str]
     label: ClassVar[str]
+    n_stages: ClassVar[int] = 1
 
     @classmethod
     @abstractmethod
@@ -138,9 +173,9 @@ class ProfileFamily(ABC):
         ...
 
     @classmethod
+    @abstractmethod
     def sample_random(cls, rng: np.random.Generator) -> ProfileParams:
-        vals = {k: float(rng.uniform(lo, hi)) for k, (lo, hi) in cls.param_bounds().items()}
-        return cls.from_dict(vals)
+        ...
 
     @classmethod
     def seed_params(cls) -> List[ProfileParams]:
@@ -156,10 +191,7 @@ class ProfileFamily(ABC):
         dims = []
         for name, (lo, hi) in cls.param_bounds().items():
             if discrete_current() and name in _CURRENT_PARAM_NAMES:
-                levels = [level for level in _current_levels() if lo - 1e-6 <= level <= hi + 1e-6]
-                if not levels:
-                    levels = list(_current_levels())
-                dims.append(Categorical(levels, name=name))
+                dims.append(Categorical(_levels_in(lo, hi) or list(_current_levels()), name=name))
             else:
                 dims.append(Real(float(lo), float(hi), name=name))
         return dims
@@ -179,375 +211,305 @@ class ProfileFamily(ABC):
     def seed_points(cls) -> List[List[float]]:
         return [cls.to_vector(p) for p in cls.seed_params()]
 
+    @classmethod
+    def _unique(cls, seeds: List[Dict[str, float]]) -> List[ProfileParams]:
+        out, seen = [], set()
+        for s in seeds:
+            p = cls.from_dict(s)
+            key = tuple(sorted(p.values.items()))
+            if key not in seen:
+                seen.add(key)
+                out.append(p)
+        return out
+
+    # Simulation hooks -------------------------------------------------------
+
     def init_context(self, params: ProfileParams) -> SimulationContext:
-        return SimulationContext(phase="cc", i_level=self._bulk_current(params))
+        return SimulationContext()
 
     @abstractmethod
-    def _bulk_current(self, params: ProfileParams) -> float:
-        ...
+    def command(self, state: Dict[str, float], ctx: SimulationContext, params: ProfileParams) -> Tuple[float, int]:
+        """Commanded charge current (A, >= 0; 0 = rest) and its stage index."""
 
-    @abstractmethod
-    def target_current(self, state: Dict[str, float], ctx: SimulationContext, params: ProfileParams) -> float:
-        ...
+    def floor(self, params: ProfileParams) -> float:
+        """Lowest current the voltage-limit step-down may use."""
+        return float(min(_current_levels())) if discrete_current() else float(space().min_charge_a)
 
-    def cv_ceiling(self, params, global_ceiling, ctx) -> float:
-        return global_ceiling
+    def v_limit(self, params: ProfileParams, v_max: float) -> float:
+        return float(v_max)
 
-    def after_step(self, state, ctx, params, *, ceiling_hit, v_traj, global_ceiling):
-        return ctx, None
-
-    def end_check(self, state, ctx, params, *, ceiling_hit, step_samples, target_i):
+    def phase_remaining(self, ctx: SimulationContext) -> Optional[int]:
+        """Samples left in a timed phase (pulsed only)."""
         return None
+
+    def advance(self, ctx: SimulationContext, n: int) -> None:
+        """Account ``n`` simulated samples."""
 
 
 def _two_step_soc_bounds() -> Tuple[float, float]:
     b = space()
-    soc_hi = b.soc_switch_max
-    lo = min(_soc_start() + b.min_stage_dsoc, soc_hi - 1e-3)
-    hi = max(lo + 1e-3, soc_hi)
-    return lo, hi
+    lo = _soc_start() + b.min_stage_dsoc
+    hi = min(b.soc_switch_max, reachable_soc())
+    return lo, max(lo + 1e-3, hi)
 
 
 def _three_step_soc_bounds():
     b = space()
-    soc_hi = b.soc_switch_max
     start = _soc_start()
-    soc1_lo = min(start + b.min_stage1_dsoc, soc_hi - b.min_stage_gap_dsoc - 1e-3)
-    soc1_hi = max(soc1_lo + 1e-3, min(0.55, soc_hi - b.min_stage_gap_dsoc))
+    soc_hi = min(b.soc_switch_max, reachable_soc())
+    soc1_lo = start + b.min_stage1_dsoc
+    soc1_hi = max(soc1_lo + 1e-3, soc_hi - b.min_stage_gap_dsoc)
     soc2_lo = soc1_lo + b.min_stage_gap_dsoc
     soc2_hi = max(soc2_lo + 1e-3, soc_hi)
     return (soc1_lo, soc1_hi), (soc2_lo, soc2_hi)
 
 
 class CCCVFamily(ProfileFamily):
+    """Constant current ``i_cc`` until ``v_cv``, then the discrete CV step-down."""
+
     family_id = "cccv"
     label = "CCCV"
 
     @classmethod
     def param_bounds(cls) -> Dict[str, Tuple[float, float]]:
         b = space()
-        i_lo, i_hi = b.i_bounds()
-        v_lo, v_hi = b.v_cv_bounds()
-        return {
-            "i_cc": (i_lo, i_hi),
-            "v_cv": (v_lo, v_hi),
-            "i_cutoff": (0.01, min(0.50, i_hi - b.cv_step_a)),
-        }
+        return {"i_cc": b.i_bounds(), "v_cv": b.v_cv_bounds()}
 
     @classmethod
     def from_dict(cls, values: Dict[str, float]) -> ProfileParams:
         b = space()
-        i_lo, i_hi = b.i_bounds()
-        v_lo, v_hi = b.v_cv_bounds()
-        i_cc = float(np.clip(values["i_cc"], i_lo, i_hi))
-        v_cv = float(np.clip(values["v_cv"], v_lo, v_hi))
-        i_cutoff = float(np.clip(values["i_cutoff"], 0.01, min(0.50, i_cc - b.cv_step_a)))
-        return ProfileParams(family_id=cls.family_id, values=_place_currents({
-            "i_cc": i_cc, "v_cv": v_cv, "i_cutoff": i_cutoff,
-        }))
+        i_cc = float(np.clip(values["i_cc"], *b.i_bounds()))
+        if discrete_current():
+            i_cc = snap_current(i_cc)
+        v_cv = float(np.clip(values["v_cv"], *b.v_cv_bounds()))
+        return ProfileParams(cls.family_id, {"i_cc": i_cc, "v_cv": v_cv})
 
     @classmethod
-    def seed_params(cls) -> List[ProfileParams]:
+    def sample_random(cls, rng):
         b = space()
-        i_lo, i_hi = b.i_bounds()
+        return cls.from_dict({"i_cc": _sample_current(rng, *b.i_bounds()),
+                              "v_cv": float(rng.uniform(*b.v_cv_bounds()))})
+
+    @classmethod
+    def seed_params(cls):
+        b = space()
         v_lo, v_hi = b.v_cv_bounds()
-        ref = {"i_cc": 2.0, "v_cv": 4.2, "i_cutoff": 0.05}
-        seeds = [ref]
-        for i_cc in (i_lo, (i_lo + i_hi) / 2, i_hi):
-            seeds.append({"i_cc": i_cc, "v_cv": v_hi, "i_cutoff": ref["i_cutoff"]})
-        for v_cv in (v_lo, (v_lo + v_hi) / 2, v_hi):
-            seeds.append({"i_cc": ref["i_cc"], "v_cv": v_cv, "i_cutoff": ref["i_cutoff"]})
-        unique = {tuple(sorted(s.items())) for s in seeds}
-        return [cls.from_dict(dict(t)) for t in unique]
+        seeds = [{"i_cc": i, "v_cv": v_hi} for i in _levels_in(*b.i_bounds())]
+        seeds += [{"i_cc": 2.0, "v_cv": v} for v in (v_lo, 0.5 * (v_lo + v_hi))]
+        return cls._unique(seeds)
 
-    def _bulk_current(self, params):
-        return params.values["i_cc"]
+    def command(self, state, ctx, params):
+        return params.values["i_cc"], 0
 
-    def cv_ceiling(self, params, global_ceiling, ctx):
-        if ctx.phase == "cv":
-            return min(global_ceiling, params.values["v_cv"])
-        return global_ceiling
-
-    def target_current(self, state, ctx, params):
-        if ctx.phase == "cc":
-            return -params.values["i_cc"]
-        return -max(ctx.i_level, params.values["i_cutoff"])
-
-    def after_step(self, state, ctx, params, *, ceiling_hit, v_traj, global_ceiling):
-        b = space()
-        v_cv = params.values["v_cv"]
-        if ctx.phase == "cc":
-            if ceiling_hit or (v_traj.size and float(np.max(v_traj)) >= v_cv - 1e-4):
-                ctx.phase = "cv"
-                ctx.i_level = params.values["i_cc"]
-            return ctx, None
-        if ctx.phase == "cv" and ceiling_hit:
-            ctx.i_level = max(params.values["i_cutoff"], ctx.i_level - b.cv_step_a)
-        return ctx, None
-
-    def end_check(self, state, ctx, params, *, ceiling_hit, step_samples, target_i):
-        if ctx.phase == "cv" and target_i != 0.0:
-            if ctx.i_level <= params.values["i_cutoff"] + 1e-6 and ceiling_hit and step_samples <= 1:
-                return "CV cutoff current"
-        return None
+    def v_limit(self, params, v_max):
+        return min(float(v_max), params.values["v_cv"])
 
 
 class TwoStepFamily(ProfileFamily):
+    """``i1`` until ``soc_switch``, then ``i2 < i1``."""
+
     family_id = "two_step"
-    label = "2-step (SoC)"
+    label = "Two-step"
+    n_stages = 2
 
     @classmethod
     def param_bounds(cls) -> Dict[str, Tuple[float, float]]:
         b = space()
+        levels = _current_levels()
         i_lo, i_hi = b.i_bounds()
-        soc_lo, soc_hi = _two_step_soc_bounds()
-        return {
-            "i1": (min(i_lo + b.min_step_di_a, i_hi), i_hi),
-            "i2": (i_lo, i_hi),
-            "soc_switch": (soc_lo, soc_hi),
-        }
+        if discrete_current():
+            i1 = (levels[1], i_hi)
+            i2 = (i_lo, levels[-2])
+        else:
+            i1 = (min(i_lo + b.min_step_di_a, i_hi), i_hi)
+            i2 = (i_lo, i_hi - b.min_step_di_a)
+        return {"i1": i1, "i2": i2, "soc_switch": _two_step_soc_bounds()}
 
     @classmethod
     def from_dict(cls, values: Dict[str, float]) -> ProfileParams:
         b = space()
-        i_lo, i_hi = b.i_bounds()
-        soc_lo, soc_hi = _two_step_soc_bounds()
-        i1_raw, i2_raw = float(values["i1"]), float(values["i2"])
-        if abs(i1_raw - i2_raw) < 1e-9:
-            i1 = float(np.clip(i1_raw, i_lo, i_hi))
-            i2 = i1
-            soc_sw = float(np.clip(values.get("soc_switch", soc_lo), soc_lo, soc_hi))
+        (i1_lo, i1_hi), (i2_lo, _), soc_b = cls.param_bounds().values()
+        i1 = float(np.clip(values["i1"], i1_lo, i1_hi))
+        if discrete_current():
+            i1 = snap_current(i1)
+            i1 = max(i1, i1_lo)
+            i2 = _strictly_below(float(values["i2"]), i1, min(_current_levels()))
         else:
-            i1 = float(np.clip(i1_raw, i_lo + b.min_step_di_a, i_hi))
-            i2 = float(np.clip(i2_raw, i_lo, max(i_lo, i1 - b.min_step_di_a)))
-            soc_sw = float(np.clip(values["soc_switch"], soc_lo, soc_hi))
-        return ProfileParams(family_id=cls.family_id, values=_place_currents({
-            "i1": i1, "i2": i2, "soc_switch": soc_sw,
-        }))
+            i2 = float(np.clip(values["i2"], i2_lo, i1 - b.min_step_di_a))
+        soc_sw = float(np.clip(values["soc_switch"], *soc_b))
+        return ProfileParams(cls.family_id, {"i1": i1, "i2": i2, "soc_switch": soc_sw})
 
     @classmethod
-    def sample_random(cls, rng: np.random.Generator) -> ProfileParams:
-        b = space()
-        i_lo, i_hi = b.i_bounds()
-        soc_lo, soc_hi = _two_step_soc_bounds()
-        i1 = float(rng.uniform(i_lo + b.min_step_di_a, i_hi))
-        i2 = float(rng.uniform(i_lo, max(i_lo, i1 - b.min_step_di_a)))
-        return cls.from_dict({"i1": i1, "i2": i2, "soc_switch": float(rng.uniform(soc_lo, soc_hi))})
+    def sample_random(cls, rng):
+        (i1_lo, i1_hi), _, soc_b = cls.param_bounds().values()
+        i1 = _sample_current(rng, i1_lo, i1_hi)
+        i2 = _sample_current(rng, space().i_min_a, i1 - 1e-6)
+        return cls.from_dict({"i1": i1, "i2": i2, "soc_switch": float(rng.uniform(*soc_b))})
 
     @classmethod
-    def seed_params(cls) -> List[ProfileParams]:
-        b = space()
-        i_lo, i_hi = b.i_bounds()
+    def seed_params(cls):
         soc_lo, soc_hi = _two_step_soc_bounds()
         mid = 0.5 * (soc_lo + soc_hi)
-        seeds = [
-            {"i1": min(3.0, i_hi), "i2": max(i_lo, 1.5), "soc_switch": mid},
-            {"i1": min(2.0, i_hi), "i2": max(i_lo, 1.0), "soc_switch": mid},
-            {"i1": min(4.0, i_hi), "i2": max(i_lo, 2.0), "soc_switch": soc_lo},
-            {"i1": i_hi, "i2": max(i_lo, 0.5 * (i_lo + i_hi)), "soc_switch": soc_hi},
-        ]
-        return [cls.from_dict(dict(t)) for t in {tuple(sorted(s.items())) for s in seeds}]
+        return cls._unique([
+            {"i1": 3.0, "i2": 1.5, "soc_switch": mid},
+            {"i1": 2.0, "i2": 1.0, "soc_switch": mid},
+            {"i1": 4.5, "i2": 2.0, "soc_switch": soc_lo},
+            {"i1": 2.0, "i2": 1.5, "soc_switch": soc_hi},
+        ])
 
-    def _bulk_current(self, params):
-        return params.values["i1"]
-
-    def _commanded(self, state, params):
-        return params.values["i1"] if float(state["soc"]) < params.values["soc_switch"] else params.values["i2"]
-
-    def init_context(self, params):
-        ctx = super().init_context(params)
-        ctx.i_level = self._commanded({"soc": _soc_start()}, params)
-        return ctx
-
-    def target_current(self, state, ctx, params):
-        ctx.i_level = self._commanded(state, params)
-        return -ctx.i_level
-
-    def after_step(self, state, ctx, params, *, ceiling_hit, v_traj, global_ceiling):
-        b = space()
-        if ceiling_hit:
-            ctx.i_level = max(b.min_charge_a, ctx.i_level - b.cv_step_a)
-        return ctx, None
+    def command(self, state, ctx, params):
+        v = params.values
+        return (v["i1"], 0) if float(state["soc"]) < v["soc_switch"] else (v["i2"], 1)
 
 
 class ThreeStepFamily(ProfileFamily):
+    """``i1`` until ``soc1``, ``i2`` until ``soc2``, then ``i3``, with ``i1 > i2 > i3``."""
+
     family_id = "three_step"
-    label = "3-step (SoC)"
+    label = "Three-step"
+    n_stages = 3
 
     @classmethod
     def param_bounds(cls) -> Dict[str, Tuple[float, float]]:
         b = space()
+        levels = _current_levels()
         i_lo, i_hi = b.i_bounds()
-        (soc1_lo, soc1_hi), (soc2_lo, soc2_hi) = _three_step_soc_bounds()
-        return {
-            "i1": (min(i_lo + 2.0 * b.min_step_di_a, i_hi), i_hi),
-            "i2": (i_lo, i_hi),
-            "i3": (i_lo, i_hi),
-            "soc1": (soc1_lo, soc1_hi),
-            "soc2": (soc2_lo, soc2_hi),
-        }
+        soc1, soc2 = _three_step_soc_bounds()
+        if discrete_current():
+            cur = {"i1": (levels[2], i_hi), "i2": (levels[1], levels[-2]), "i3": (i_lo, levels[-3])}
+        else:
+            d = b.min_step_di_a
+            cur = {"i1": (i_lo + 2 * d, i_hi), "i2": (i_lo + d, i_hi - d), "i3": (i_lo, i_hi - 2 * d)}
+        return {**cur, "soc1": soc1, "soc2": soc2}
 
     @classmethod
     def from_dict(cls, values: Dict[str, float]) -> ProfileParams:
         b = space()
-        i_lo, i_hi = b.i_bounds()
-        (soc1_lo, soc1_hi), (soc2_lo, soc2_hi) = _three_step_soc_bounds()
-        i1_raw, i2_raw, i3_raw = float(values["i1"]), float(values["i2"]), float(values["i3"])
-        want_flat = abs(i1_raw - i2_raw) < 1e-9 and abs(i2_raw - i3_raw) < 1e-9
-        if want_flat:
-            i1 = i2 = i3 = float(np.clip(i1_raw, i_lo, i_hi))
+        bounds = cls.param_bounds()
+        i1 = float(np.clip(values["i1"], *bounds["i1"]))
+        if discrete_current():
+            lv = _current_levels()
+            i1 = max(snap_current(i1), bounds["i1"][0])
+            i2 = _strictly_below(float(values["i2"]), i1, lv[1])
+            i3 = _strictly_below(float(values["i3"]), i2, lv[0])
         else:
-            i1 = float(np.clip(i1_raw, i_lo + 2.0 * b.min_step_di_a, i_hi))
-            i2 = float(np.clip(i2_raw, i_lo + b.min_step_di_a, max(i_lo + b.min_step_di_a, i1 - b.min_step_di_a)))
-            i3 = float(np.clip(i3_raw, i_lo, max(i_lo, i2 - b.min_step_di_a)))
-        soc1 = float(np.clip(values["soc1"], soc1_lo, soc1_hi))
-        soc2 = float(np.clip(values["soc2"], max(soc2_lo, soc1 + b.min_stage_gap_dsoc), soc2_hi))
-        return ProfileParams(family_id=cls.family_id, values=_place_currents({
-            "i1": i1, "i2": i2, "i3": i3, "soc1": soc1, "soc2": soc2,
-        }))
+            d = b.min_step_di_a
+            i2 = float(np.clip(values["i2"], bounds["i2"][0], i1 - d))
+            i3 = float(np.clip(values["i3"], bounds["i3"][0], i2 - d))
+        soc1 = float(np.clip(values["soc1"], *bounds["soc1"]))
+        soc2 = float(np.clip(values["soc2"], max(bounds["soc2"][0], soc1 + b.min_stage_gap_dsoc),
+                             max(bounds["soc2"][1], soc1 + b.min_stage_gap_dsoc)))
+        return ProfileParams(cls.family_id, {"i1": i1, "i2": i2, "i3": i3, "soc1": soc1, "soc2": soc2})
 
     @classmethod
-    def sample_random(cls, rng: np.random.Generator) -> ProfileParams:
+    def sample_random(cls, rng):
         b = space()
-        i_lo, i_hi = b.i_bounds()
-        (soc1_lo, soc1_hi), (soc2_lo, soc2_hi) = _three_step_soc_bounds()
-        i1 = float(rng.uniform(i_lo + 2.0 * b.min_step_di_a, i_hi))
-        i2 = float(rng.uniform(i_lo + b.min_step_di_a, max(i_lo + b.min_step_di_a, i1 - b.min_step_di_a)))
-        i3 = float(rng.uniform(i_lo, max(i_lo, i2 - b.min_step_di_a)))
-        soc1 = float(rng.uniform(soc1_lo, soc1_hi))
-        soc2_floor = max(soc2_lo, soc1 + b.min_stage_gap_dsoc)
-        soc2 = float(rng.uniform(soc2_floor, max(soc2_floor + 1e-6, soc2_hi)))
+        bounds = cls.param_bounds()
+        i1 = _sample_current(rng, *bounds["i1"])
+        i2 = _sample_current(rng, bounds["i2"][0], min(bounds["i2"][1], i1 - 1e-6))
+        i3 = _sample_current(rng, bounds["i3"][0], min(bounds["i3"][1], i2 - 1e-6))
+        soc1 = float(rng.uniform(*bounds["soc1"]))
+        soc2_lo = max(bounds["soc2"][0], soc1 + b.min_stage_gap_dsoc)
+        soc2 = float(rng.uniform(soc2_lo, max(soc2_lo + 1e-6, bounds["soc2"][1])))
         return cls.from_dict({"i1": i1, "i2": i2, "i3": i3, "soc1": soc1, "soc2": soc2})
 
     @classmethod
-    def seed_params(cls) -> List[ProfileParams]:
+    def seed_params(cls):
         b = space()
-        i_lo, i_hi = b.i_bounds()
-        (soc1_lo, soc1_hi), (_, soc2_hi) = _three_step_soc_bounds()
-        mid1 = 0.5 * (soc1_lo + soc1_hi)
-        seeds = [
-            {"i1": min(3.0, i_hi), "i2": min(2.0, i_hi), "i3": max(i_lo, 1.0),
-             "soc1": mid1, "soc2": mid1 + b.min_stage_gap_dsoc},
-            {"i1": min(4.0, i_hi), "i2": min(2.5, i_hi), "i3": max(i_lo, 1.25),
-             "soc1": soc1_lo, "soc2": soc1_lo + b.min_stage_gap_dsoc},
-            {"i1": i_hi, "i2": max(i_lo + b.min_step_di_a, 0.6 * i_hi),
-             "i3": i_lo, "soc1": mid1, "soc2": min(soc2_hi, mid1 + 0.20)},
-        ]
-        return [cls.from_dict(dict(t)) for t in {tuple(sorted(s.items())) for s in seeds}]
+        (s1_lo, s1_hi), (_, s2_hi) = _three_step_soc_bounds()
+        mid1 = 0.5 * (s1_lo + s1_hi)
+        return cls._unique([
+            {"i1": 3.0, "i2": 2.0, "i3": 1.0, "soc1": mid1, "soc2": mid1 + b.min_stage_gap_dsoc},
+            {"i1": 4.5, "i2": 3.0, "i3": 1.5, "soc1": s1_lo, "soc2": s1_lo + b.min_stage_gap_dsoc},
+            {"i1": 2.0, "i2": 1.5, "i3": 1.0, "soc1": mid1, "soc2": s2_hi},
+        ])
 
-    def _bulk_current(self, params):
-        return params.values["i1"]
-
-    def _commanded(self, state, params):
+    def command(self, state, ctx, params):
         soc, v = float(state["soc"]), params.values
         if soc < v["soc1"]:
-            return v["i1"]
+            return v["i1"], 0
         if soc < v["soc2"]:
-            return v["i2"]
-        return v["i3"]
-
-    def init_context(self, params):
-        ctx = super().init_context(params)
-        ctx.i_level = self._commanded({"soc": _soc_start()}, params)
-        return ctx
-
-    def target_current(self, state, ctx, params):
-        ctx.i_level = self._commanded(state, params)
-        return -ctx.i_level
-
-    def after_step(self, state, ctx, params, *, ceiling_hit, v_traj, global_ceiling):
-        b = space()
-        if ceiling_hit:
-            ctx.i_level = max(b.min_charge_a, ctx.i_level - b.cv_step_a)
-        return ctx, None
+            return v["i2"], 1
+        return v["i3"], 2
 
 
 class PulsedFamily(ProfileFamily):
+    """``pulse_on_min`` at ``i_charge``, then ``pulse_rest_min`` at 0 A, repeated.
+
+    The voltage-limit step-down may go down to ``i_floor``.
+    """
+
     family_id = "pulsed"
-    label = "Pulsed charge/rest"
+    label = "Pulsed"
 
     @classmethod
     def param_bounds(cls) -> Dict[str, Tuple[float, float]]:
         b = space()
-        i_lo, i_hi = b.i_bounds()
         return {
-            "i_charge": (i_lo, i_hi),
+            "i_charge": b.i_bounds(),
             "pulse_on_min": (b.pulse_on_min_min, b.pulse_on_max_min),
             "rest_fraction": (b.rest_fraction_min, b.rest_fraction_max),
-            "i_floor": (i_lo, i_hi),
+            "i_floor": b.i_bounds(),
         }
 
     @classmethod
     def from_dict(cls, values: Dict[str, float]) -> ProfileParams:
         b = space()
-        i_lo, i_hi = b.i_bounds()
-        i_cc = float(np.clip(values["i_charge"], i_lo, i_hi))
+        i_charge = float(np.clip(values["i_charge"], *b.i_bounds()))
+        i_floor = float(np.clip(values["i_floor"], b.i_min_a, i_charge))
+        if discrete_current():
+            i_charge = snap_current(i_charge)
+            allowed = [lv for lv in _current_levels() if lv <= i_charge + 1e-9]
+            i_floor = min(allowed, key=lambda lv: (abs(lv - i_floor), lv))
         pulse_on = float(np.clip(values["pulse_on_min"], b.pulse_on_min_min, b.pulse_on_max_min))
         rest_frac = float(np.clip(values["rest_fraction"], b.rest_fraction_min, b.rest_fraction_max))
-        i_floor = float(np.clip(values["i_floor"], i_lo, min(i_cc - 0.05, i_hi)))
-        return ProfileParams(family_id=cls.family_id, values=_place_currents({
-            "i_charge": i_cc, "pulse_on_min": pulse_on,
-            "pulse_rest_min": max(0.5, pulse_on * rest_frac),
-            "rest_fraction": rest_frac, "i_floor": i_floor,
-        }))
+        return ProfileParams(cls.family_id, {
+            "i_charge": i_charge, "pulse_on_min": pulse_on, "rest_fraction": rest_frac,
+            "pulse_rest_min": pulse_on * rest_frac, "i_floor": i_floor,
+        })
 
     @classmethod
-    def sample_random(cls, rng: np.random.Generator) -> ProfileParams:
+    def sample_random(cls, rng):
         b = space()
-        i_lo, i_hi = b.i_bounds()
-        i_charge = float(rng.uniform(i_lo, i_hi))
+        i_charge = _sample_current(rng, *b.i_bounds())
         return cls.from_dict({
             "i_charge": i_charge,
             "pulse_on_min": float(rng.uniform(b.pulse_on_min_min, b.pulse_on_max_min)),
             "rest_fraction": float(rng.uniform(b.rest_fraction_min, b.rest_fraction_max)),
-            "i_floor": float(rng.uniform(i_lo, max(i_lo, i_charge - 0.05))),
+            "i_floor": _sample_current(rng, b.i_min_a, i_charge),
         })
 
     @classmethod
-    def seed_params(cls) -> List[ProfileParams]:
-        b = space()
-        i_lo, i_hi = b.i_bounds()
-        pul = {"i_charge": 1.0, "pulse_on_min": 10.0, "rest_fraction": 2.0, "i_floor": 0.75}
-        seeds = [pul, {**pul, "i_charge": i_hi}, {**pul, "i_charge": 0.5 * (i_lo + i_hi)}]
-        return [cls.from_dict(dict(t)) for t in {tuple(sorted(s.items())) for s in seeds}]
+    def seed_params(cls):
+        base = {"pulse_on_min": 10.0, "rest_fraction": 0.5}
+        return cls._unique([
+            {**base, "i_charge": 2.0, "i_floor": 1.0},
+            {**base, "i_charge": 3.0, "i_floor": 1.5},
+            {**base, "i_charge": 4.5, "i_floor": 2.0},
+        ])
 
-    def _bulk_current(self, params):
-        return params.values["i_charge"]
+    def floor(self, params):
+        return float(params.values["i_floor"])
 
     def init_context(self, params):
-        ctx = SimulationContext(phase="pulsed", i_level=params.values["i_charge"])
-        ctx.extra["pulse_on_s"] = params.values["pulse_on_min"] * 60.0
-        ctx.extra["pulse_rest_s"] = params.values["pulse_rest_min"] * 60.0
-        ctx.extra["i_floor"] = params.values["i_floor"]
+        ctx = SimulationContext()
+        ctx.extra["on_s"] = max(1, int(round(params.values["pulse_on_min"] * 60.0)))
+        ctx.extra["rest_s"] = max(1, int(round(params.values["pulse_rest_min"] * 60.0)))
         return ctx
 
-    def target_current(self, state, ctx, params):
-        if ctx.in_rest:
-            return 0.0
-        if ctx.extra["pulse_rest_s"] > 0.0 and ctx.charge_elapsed >= ctx.extra["pulse_on_s"]:
-            ctx.in_rest = True
-            ctx.rest_elapsed = 0.0
-            return 0.0
-        return -ctx.i_level
+    def command(self, state, ctx, params):
+        length = ctx.extra["rest_s"] if ctx.in_rest else ctx.extra["on_s"]
+        if ctx.phase_elapsed >= length:
+            ctx.in_rest = not ctx.in_rest
+            ctx.phase_elapsed = 0
+        return (0.0, 0) if ctx.in_rest else (params.values["i_charge"], 0)
 
-    def after_step(self, state, ctx, params, *, ceiling_hit, v_traj, global_ceiling):
-        b = space()
-        i_floor = ctx.extra["i_floor"]
-        if ctx.in_rest:
-            ctx.rest_elapsed += v_traj.size
-            if ctx.rest_elapsed >= ctx.extra["pulse_rest_s"]:
-                ctx.in_rest = False
-                ctx.charge_elapsed = 0.0
-        elif ceiling_hit and not ctx.in_rest and ctx.i_level > i_floor + 1e-9:
-            ctx.i_level = max(i_floor, ctx.i_level - b.cv_step_a)
-            ctx.charge_elapsed = 0.0
-        return ctx, None
+    def phase_remaining(self, ctx):
+        length = ctx.extra["rest_s"] if ctx.in_rest else ctx.extra["on_s"]
+        return int(max(1, length - ctx.phase_elapsed))
 
-    def end_check(self, state, ctx, params, *, ceiling_hit, step_samples, target_i):
-        if (ceiling_hit and ctx.i_level <= ctx.extra["i_floor"] + 1e-9
-                and target_i != 0.0 and step_samples <= 1):
-            return "V ceiling @ min current"
-        return None
+    def advance(self, ctx, n):
+        ctx.phase_elapsed += int(n)
 
 
 FAMILY_REGISTRY: Dict[str, Type[ProfileFamily]] = {
@@ -563,57 +525,29 @@ def get_family(family_id: str) -> ProfileFamily:
         raise KeyError(f"Unknown family {family_id!r}")
     return FAMILY_REGISTRY[family_id]()
 
-"""Hybrid calendar + cyclic degradation model.
 
-Equations are unchanged from the study methodology; the coefficients are
-re-derived in this project (``scripts/03_fit_degradation.py``) and loaded from
-``configs/degradation_fitted.yaml``. This module hard-codes no fitted
-coefficient.
-
-Model
------
-::
-
-    Q_cal(SOC, T, t_h) = A_cal * exp(B_cal*SOC)
-                              * exp(-(Ea_cal + C_cal*SOC) / (R*T_K))
-                              * t_h ** z_cal
-
-    Q_cyc(Ah, T, C)    = B_cyc(C) * exp(-Ea_cyc(C) / (R*T_K)) * Ah ** z_cyc(C)
-
-    Q_total            = Q_cal + Q_cyc
-
-The cyclic coefficients live on a C-rate grid (default ``{0.5, 1.0, 2.0}``).
-Throughput at an arbitrary C-rate is split between the two neighbouring grid
-nodes with linear ("tent") weights, clamped outside the grid, and each node
-carries its own accumulator. At a grid node this is exactly the single-rate
-equation above; across a duty cycle spanning several C-rates it is the natural
-mixture, ``Q_cyc = sum_b Q_cyc(Ah_b, T, C_b)``. The weighting is continuous in
-C, so the objective surface the optimizer sees has no bin-boundary steps.
-
-Accumulation under time-varying stress
---------------------------------------
-A sub-linear power law cannot be advanced by summing increments evaluated at
-different stresses. Equivalent-time (state-shift) integration is used:
-
-    t_eq = (Q/k)**(1/z)          Q <- k * (t_eq + delta) ** z
-
-Substituting ``u = Q**(1/z)`` turns this recursion into a plain sum, which is
-both the exact solution and the reason the fit is cheap:
-
-    u_m = u_{m-1} + k_m**(1/z) * delta_m        Q_m = u_m ** z
-
-so ``Q_M = ( sum_m k_m**(1/z) * delta_m ) ** z``. Properties: exact reduction
-to the closed form under constant stress, continuity when the stress changes,
-monotone non-decreasing, and independent of the order in which stresses are
-applied.
-"""
+def params_from_dict(raw: Dict[str, Any]) -> ProfileParams:
+    """Rebuild saved params (``family_id`` plus values) for the bound session."""
+    fid = str(raw["family_id"])
+    values = {k: float(v) for k, v in raw.items() if k != "family_id"}
+    if fid == "pulsed" and "rest_fraction" not in values:
+        values["rest_fraction"] = values["pulse_rest_min"] / max(values["pulse_on_min"], 1e-9)
+    return FAMILY_REGISTRY[fid].from_dict(values)
 
 
-from dataclasses import dataclass
-from pathlib import Path
-from typing import Any, Dict, Optional, Sequence, Tuple
-
-import numpy as np
+# ── hybrid calendar + cyclic degradation model ──────────────────────────────
+#
+#     Q_cal(SOC, T, t_h) = A_cal * exp(B_cal*SOC) * exp(-(Ea_cal + C_cal*SOC) / (R*T_K)) * t_h ** z_cal
+#     Q_cyc(Ah, T, C)    = B_cyc(C) * exp(-Ea_cyc(C) / (R*T_K)) * Ah ** z_cyc(C)
+#     Q_total            = Q_cal + Q_cyc
+#
+# Coefficients are the frozen pooled fit in ``config.DEGRADATION``. The fitting
+# code is not part of this repository. The cyclic coefficients live on a
+# C-rate grid (``{0.5, 1.0, 2.0}``); throughput at another C-rate is split
+# between the two neighbouring nodes with linear ("tent") weights, clamped
+# outside the grid. A session is scored with the session-mean closed form
+# (``session_closed_form``): mean SOC and mean temperature over the session,
+# charge-only Ah, and the mean charging C-rate.
 
 R_UNIVERSAL = 8.314          # J mol^-1 K^-1
 KELVIN_OFFSET = 273.15
@@ -687,63 +621,6 @@ class DegradationParameters:
         del path
         return cls.from_dict(DEGRADATION)
 
-
-def calendar_from_anchors(
-    anchors: Dict[str, Any], *, R: float = R_UNIVERSAL, scale: float = 1.0,
-) -> Dict[str, float]:
-    """Derive the calendar coefficients from interpretable literature anchors.
-
-    NASA RW cannot identify the calendar branch (no storage arm; ~9 % rest, all
-    at low SOC; elapsed time collinear with throughput at r ~ 0.99), so the
-    branch is fixed from published calendar-aging results instead of fitted —
-    see the ``calendar_branch`` block of ``configs/degradation.yaml`` for the
-    disclosure and citations.
-
-    The anchors are checkable physical statements rather than coefficients:
-
-    ``z_cal``
-        Power-law exponent (0.5 = SEI-diffusion-limited sqrt-of-time).
-    ``Ea_cal_j_per_mol``
-        Apparent activation energy of calendar fade.
-    ``soc_acceleration_ratio``
-        Rate ratio between SOC = 1 and SOC = 0; ``B_cal = ln(ratio)``.
-    ``fade_fraction_at_anchor`` at (``anchor_time_h``, ``anchor_soc``,
-    ``anchor_temperature_k``)
-        Pins the remaining scale degree of freedom, so ``A_cal`` is *solved
-        for* rather than asserted.
-
-    ``scale`` multiplies the anchored fade level and exists for the declared
-    sensitivity sweep — it is the knob the downstream robustness check turns,
-    and ``scale = 0`` gives the pure-cyclic limit.
-    """
-    z_cal = float(anchors["z_cal"])
-    ea_cal = float(anchors["Ea_cal_j_per_mol"])
-    c_cal = float(anchors["C_cal"])
-    ratio = float(anchors["soc_acceleration_ratio"])
-    if ratio <= 0.0:
-        raise ValueError("soc_acceleration_ratio must be positive")
-    b_cal = float(np.log(ratio))
-
-    y_anchor = float(anchors["fade_fraction_at_anchor"]) * float(scale)
-    t_h = float(anchors["anchor_time_h"])
-    soc = float(anchors["anchor_soc"])
-    t_k = float(anchors["anchor_temperature_k"])
-    if t_h <= 0.0:
-        raise ValueError("anchor_time_h must be positive")
-
-    shape = (
-        np.exp(b_cal * soc)
-        * np.exp(-(ea_cal + c_cal * soc) / (R * t_k))
-        * t_h ** z_cal
-    )
-    a_cal = 0.0 if y_anchor <= 0.0 else float(y_anchor / shape)
-    return {
-        "A_cal": a_cal,
-        "B_cal": b_cal,
-        "C_cal": c_cal,
-        "Ea_cal": ea_cal,
-        "z_cal": z_cal,
-    }
 
 
 def kelvin(t_c) -> np.ndarray:
@@ -885,18 +762,11 @@ class HybridDegradationModel:
         }
 
 
-"""Paper reward (Eq. 10) and energy integrals.
-
-    R = w_soc * ΔSOC − w_loss * Q_loss − w_time * t_h^{z_time}
-
-Q_loss uses the calibrated hybrid model in the paper's session-mean closed form.
-"""
-
-
-from typing import Any, Dict, Optional
-
-import numpy as np
-
+# ── reward and energy ────────────────────────────────────────────────────────
+#
+#     R = w_soc * ΔSOC − w_loss * Q_loss − w_time * t_h^{z_time}
+#
+# Q_loss is the hybrid model above in its session-mean closed form.
 
 def full_capacity_joules(q_rated_as: float, v_nom: float) -> float:
     return float(q_rated_as) * float(v_nom)
@@ -914,10 +784,21 @@ def energy_delivered_j(voltage_v, current_a, time_s) -> float:
         return 0.0
     power_w = -v * i
     if t.size <= 1:
-        dt = 1.0 if t.size == 0 else float(t[0] if t[0] > 0 else 1.0)
-        return float(max(0.0, power_w[0] * dt))
+        return float(max(0.0, power_w[0] * 1.0))
     trapz = getattr(np, "trapezoid", None) or getattr(np, "trapz")
     return float(max(0.0, trapz(power_w, t)))
+
+
+def effective_family(family_id: str, stages_reached: int, n_stages: int) -> str:
+    """Family the simulated current actually followed.
+
+    A step whose switch never lowered the current is dropped. A step profile
+    left with one stage is the same current as a CCCV at the voltage limit
+    (constant current, then the discrete step-down), so it is reported as CCCV.
+    """
+    if family_id in ("two_step", "three_step") and stages_reached < n_stages:
+        return "cccv" if stages_reached <= 1 else "two_step"
+    return family_id
 
 
 def score_session(
@@ -925,9 +806,7 @@ def score_session(
     *,
     model: HybridDegradationModel,
     spec: RewardSpec,
-    anchors: Optional[Dict[str, float]] = None,
 ) -> Dict[str, Any]:
-    del anchors
     i = np.asarray(session["current_a"], dtype=np.float64)
     v = np.asarray(session["voltage_v"], dtype=np.float64)
     t_c = np.asarray(session["temperature_c"], dtype=np.float64)
@@ -937,44 +816,36 @@ def score_session(
     duration_min = duration_s / 60.0
 
     e_del = energy_delivered_j(v, i, time_s)
-    e_req = float(session.get("energy_required_j", 0.0)) or energy_required_j(
-        float(session.get("q_rated_as", 2.2 * 3600.0)),
-        float(session.get("energy_fraction", 0.40)),
-        float(session.get("v_nom", 3.7)),
-    )
+    e_req = float(session["energy_required_j"])
     e_norm = float(e_del / max(e_req, 1e-12))
 
-    deg = model.session_closed_form(
-        current_a=i, temperature_c=t_c, soc=soc, dt_s=1.0,
-    )
+    deg = model.session_closed_form(current_a=i, temperature_c=t_c, soc=soc, dt_s=1.0)
     q_total = float(deg["q_total"])
-    delta_soc = float(deg["delta_soc"])
+    soc0 = float((session.get("initial_state") or {}).get("soc", soc[0] if soc.size else 0.0))
+    delta_soc = float(soc[-1] - soc0) if soc.size else 0.0
     t_h = float(deg["duration_h"])
     time_raw = (t_h ** spec.z_time) if t_h > 0.0 else 0.0
 
     soc_term = spec.w_soc * delta_soc
     q_term = spec.w_loss * q_total
     time_term = spec.w_time * time_raw
-    # reward = REWARD_SCALE * float(soc_term - q_term - time_term)
-    reward = 1000.0 * float(soc_term - q_term - time_term)
+    reward = REWARD_SCALE * float(soc_term - q_term - time_term)
     if not np.isfinite(reward):
-        reward = -1e6 * 1000.0
+        reward = -1e6 * REWARD_SCALE
 
     shortfall = max(0.0, 1.0 - e_norm)
     peak_v = float(v.max()) if v.size else 0.0
-    v_over = max(0.0, peak_v - float(session.get("v_max", 4.2)))
-    # Penalties stay on the same scale as the ×1000 reward, so a charge that
-    # misses the energy target cannot outrank one that finishes.
-    penalty = 1000.0 * (
+    v_over = max(0.0, peak_v - float(session["v_max"]))
+    # Penalties are on the same scale as the reward, so a charge that misses
+    # the energy target cannot outrank one that finishes.
+    penalty = REWARD_SCALE * (
         spec.energy_shortfall_penalty_scale * shortfall
         + spec.voltage_ceiling_penalty_scale * v_over
     )
-    feasible = (e_del >= e_req - 1e-3) and v_over <= 1e-3
-    loss = (
-        -float(reward)
-        + spec.duration_loss_weight * duration_min
-        + penalty
-    )
+    feasible = (e_del >= e_req - 1e-3) and v_over <= 1e-6
+    loss = -float(reward) + spec.duration_loss_weight * duration_min + penalty
+    stages = int(session.get("stages_reached", 1))
+    n_stages = int(session.get("n_stages", 1))
     return {
         "reward": float(reward),
         "loss": float(loss),
@@ -991,7 +862,6 @@ def score_session(
         "q_calendar": float(deg["q_calendar"]),
         "q_cyclic": float(deg["q_cyclic"]),
         "q_total": q_total,
-        "qloss_total": q_total,
         "ah_throughput": float(deg["ah_throughput"]),
         "nominal_c_rate": float(deg["nominal_c_rate"]),
         "mean_soc": float(deg["mean_soc"]),
@@ -1001,24 +871,21 @@ def score_session(
         "peak_v": peak_v,
         "peak_t": float(t_c.max()) if t_c.size else 0.0,
         "mean_t": float(deg["mean_temperature_c"]),
-        "mean_charge_c_rate": float(deg["nominal_c_rate"]),
-        "ah_charge": float(deg["ah_throughput"]),
         "end_reason": session.get("end_reason"),
         "energy_shortfall": float(shortfall),
         "penalty": float(penalty),
-        "weights": spec.to_dict(),
+        "levels_used": list(session.get("levels_used", [])),
+        "stages_reached": stages,
+        "n_stages": n_stages,
+        "effective_family": effective_family(str(session.get("family_id")), stages, n_stages),
     }
 
-"""Closed-loop charging rollout on the frozen BDT."""
 
-
-from typing import Dict, List, Optional
-
-import numpy as np
-
-
+# ── closed-loop charging rollout on the frozen twin ─────────────────────────
 
 class ChargingSimulator:
+    """One sample per second (see ``check_twin_timestep.py``)."""
+
     def __init__(
         self,
         bdt: FrozenBDT,
@@ -1026,15 +893,42 @@ class ChargingSimulator:
         q_rated_as: float,
         session: SessionSpec,
         v_nom: float,
+        thermal: Optional[LumpedThermalModel] = None,
+        ocv: Optional[OcvCurve] = None,
     ):
         self.bdt = bdt
         self.q_rated_as = float(q_rated_as)
         self.session = session
         self.v_nom = float(v_nom)
+        if (thermal is None) != (ocv is None):
+            raise ValueError("the lumped thermal model needs both `thermal` and `ocv`")
+        self.thermal = thermal
+        self.ocv = ocv
         self.energy_full_j = full_capacity_joules(self.q_rated_as, self.v_nom)
-        self.energy_required_j = energy_required_j(
-            self.q_rated_as, session.energy_fraction, self.v_nom,
+        self.energy_required_j = energy_required_j(self.q_rated_as, session.energy_fraction, self.v_nom)
+
+    def with_session(self, session: SessionSpec) -> "ChargingSimulator":
+        """Same cell and twin, different session (energy target or time limit)."""
+        return ChargingSimulator(
+            self.bdt, q_rated_as=self.q_rated_as, session=session, v_nom=self.v_nom,
+            thermal=self.thermal, ocv=self.ocv,
         )
+
+    def _cut_at_energy(self, i_all, v_all, t_all, n_last: int) -> Optional[int]:
+        i_arr = np.asarray(i_all, dtype=np.float64)
+        v_arr = np.asarray(v_all, dtype=np.float64)
+        t_arr = np.arange(i_arr.size, dtype=np.float64)
+        target = self.energy_required_j - 1e-3
+        if energy_delivered_j(v_arr, i_arr, t_arr) < target:
+            return None
+        lo, hi = max(1, i_arr.size - n_last), i_arr.size
+        while lo < hi:
+            mid = (lo + hi) // 2
+            if energy_delivered_j(v_arr[:mid], i_arr[:mid], t_arr[:mid]) >= target:
+                hi = mid
+            else:
+                lo = mid + 1
+        return hi
 
     def simulate(self, initial_state: Dict[str, float], params: ProfileParams,
                  *, family: Optional[ProfileFamily] = None) -> Dict:
@@ -1044,117 +938,79 @@ class ChargingSimulator:
         state.setdefault("prev_i", 0.0)
         state.setdefault("age", 0.0)
         state["soc"] = float(state.get("soc", sess.soc_start))
+        soc0 = state["soc"]
         ctx = family.init_context(params)
-        n_decisions = int(sess.max_duration_min * 60 // sess.decision_interval_s)
-        v_ceiling = sess.v_max
+        max_s = int(round(sess.max_duration_min * 60.0))
+        v_lim = family.v_limit(params, sess.v_max)
+        floor = family.floor(params)
         i_all: List[float] = []
         v_all: List[float] = []
         t_all: List[float] = []
-        end_reason = "time budget"
-        energy_mode = sess.constraint_mode == "energy" and self.energy_required_j > 0.0
+        end_reason = "time limit"
 
-        for _ in range(n_decisions):
-            target_i = family.target_current(state, ctx, params)
-            if (energy_mode and getattr(ctx, "phase", None) == "cv"
-                    and params.family_id == "cccv" and target_i != 0.0):
-                i_cc = float(params.values.get("i_cc", abs(target_i)))
-                i_cut = float(params.values.get("i_cutoff", 0.01))
-                i_hold = max(i_cut, 0.1, 0.1 * i_cc)
-                if abs(target_i) + 1e-9 < i_hold:
-                    target_i = -float(i_hold)
-                    ctx.i_level = float(i_hold)
-
-            step_ceiling = family.cv_ceiling(params, v_ceiling, ctx)
-            next_state, v_traj, t_traj, ceiling_hit = self.bdt.single_step(
-                state, target_i, n_steps=sess.decision_interval_s,
-                v_ceiling=step_ceiling, switch_pad=sess.bdt_switch_pad,
+        while len(i_all) < max_s:
+            cmd, stage = family.command(state, ctx, params)
+            i_now = 0.0 if cmd <= 0.0 else float(min(cmd, ctx.cap))
+            if int(stage) > ctx.stage:
+                # A stage counts only if its switch lowered the current; when the
+                # voltage limit already forced the current down, the switch is a no-op.
+                if i_now < ctx.last_applied - 1e-9:
+                    ctx.stages_effective += 1
+                ctx.stage = int(stage)
+            if i_now > 0.0:
+                ctx.last_applied = i_now
+            n_req = min(int(sess.decision_interval_s), max_s - len(i_all))
+            rem = family.phase_remaining(ctx)
+            if rem is not None:
+                n_req = min(n_req, rem)
+            next_state, v_traj, t_traj, hit = self.bdt.single_step(
+                state, -i_now, n_steps=n_req, v_ceiling=v_lim, switch_pad=sess.bdt_switch_pad,
             )
             n = int(v_traj.size)
-            if (getattr(ctx, "phase", None) == "cv" and target_i != 0.0
-                    and n > 0 and n < sess.decision_interval_s):
-                need = int(sess.decision_interval_s) - n
-                v_hold = float(min(float(v_traj[-1]), step_ceiling))
-                t_hold = float(t_traj[-1])
-                v_traj = np.concatenate([v_traj, np.full(need, v_hold, dtype=v_traj.dtype)])
-                t_traj = np.concatenate([t_traj, np.full(need, t_hold, dtype=t_traj.dtype)])
-                next_state = dict(next_state)
-                next_state["v0"] = v_hold
-                next_state["t0"] = t_hold
-                next_state["prev_i"] = float(target_i)
-                n = int(v_traj.size)
-                ceiling_hit = True
-
-            profile = np.full(n, target_i, dtype=np.float64)
+            profile = np.full(n, -i_now, dtype=np.float64)
             next_state = dict(next_state)
+            if self.thermal is not None and n > 0:
+                # Temperature from the lumped energy balance, Eq. (1) with Eq. (2)
+                # heat generation and Eq. (3) dissipation (Xue et al. 2026),
+                # driven by the twin's terminal voltage.
+                soc_k = np.clip(state["soc"] - np.cumsum(profile) / self.q_rated_as, 0.0, 1.0)
+                t_traj = self.thermal.rollout(
+                    state["t0"], sess.ambient_t0_c, profile, v_traj,
+                    self.ocv.voltage_from_soc(soc_k), soc_k,
+                )
+                next_state["t0"] = float(t_traj[-1])
             next_state["soc"] = float(np.clip(
                 state["soc"] + float(np.sum(-profile)) / self.q_rated_as, 0.0, 1.0,
             ))
-            if target_i != 0.0 and not ctx.in_rest:
-                ctx.charge_elapsed += n
+            family.advance(ctx, n)
             i_all.extend(profile.tolist())
-            v_all.extend(v_traj.tolist())
-            t_all.extend(t_traj.tolist())
+            v_all.extend(np.asarray(v_traj, dtype=np.float64).tolist())
+            t_all.extend(np.asarray(t_traj, dtype=np.float64).tolist())
             state = next_state
 
-            if energy_mode and n > 0:
-                i_arr_tmp = np.asarray(i_all, dtype=np.float64)
-                v_arr_tmp = np.asarray(v_all, dtype=np.float64)
-                t_arr_tmp = np.arange(i_arr_tmp.size, dtype=np.float64)
-                e_del = energy_delivered_j(v_arr_tmp, i_arr_tmp, t_arr_tmp)
-                if e_del >= self.energy_required_j - 1e-3:
-                    lo = max(1, i_arr_tmp.size - n)
-                    hi = i_arr_tmp.size
-                    cut = hi
-                    while lo < hi:
-                        mid = (lo + hi) // 2
-                        e_mid = energy_delivered_j(
-                            v_arr_tmp[:mid], i_arr_tmp[:mid], t_arr_tmp[:mid],
-                        )
-                        if e_mid >= self.energy_required_j - 1e-3:
-                            cut, hi = mid, mid
-                        else:
-                            lo = mid + 1
+            if sess.constraint_mode == "energy" and n > 0:
+                cut = self._cut_at_energy(i_all, v_all, t_all, n)
+                if cut is not None:
                     i_all, v_all, t_all = i_all[:cut], v_all[:cut], t_all[:cut]
-                    i_cut = np.asarray(i_all, dtype=np.float64)
-                    state["soc"] = float(np.clip(
-                        float(initial_state.get("soc", 0.0))
-                        + float(np.sum(-i_cut)) / self.q_rated_as, 0.0, 1.0,
-                    ))
-                    if v_all:
-                        state["v0"] = float(v_all[-1])
-                        state["t0"] = float(t_all[-1])
                     end_reason = "energy target"
                     break
-
-            ctx, early = family.after_step(
-                state, ctx, params, ceiling_hit=ceiling_hit,
-                v_traj=v_traj, global_ceiling=v_ceiling,
-            )
-            if early:
-                end_reason = early
-                break
-            if energy_mode:
-                if state["soc"] >= 1.0 - 1e-6:
-                    end_reason = "SoC full"
+            if hit:
+                lower = step_down(i_now, floor) if i_now > 0.0 else None
+                if lower is None:
+                    end_reason = "voltage limit at minimum current"
                     break
-            elif state["soc"] >= sess.soc_start + sess.energy_fraction:
-                end_reason = "SoC target"
-                break
-            family_end = family.end_check(
-                state, ctx, params, ceiling_hit=ceiling_hit,
-                step_samples=n, target_i=target_i,
-            )
-            if family_end:
-                if energy_mode and family_end == "CV cutoff current":
-                    family_end = None
-            if family_end:
-                end_reason = family_end
+                ctx.cap = lower
+            if state["soc"] >= 1.0 - 1e-6:
+                end_reason = "SoC full"
                 break
 
         i_arr = np.asarray(i_all, dtype=np.float64)
-        soc_traj = np.clip(
-            initial_state["soc"] + np.cumsum(-i_arr) / self.q_rated_as, 0.0, 1.0,
-        ) if i_arr.size else np.asarray([initial_state["soc"]], dtype=np.float64)
+        soc_traj = (np.clip(soc0 + np.cumsum(-i_arr) / self.q_rated_as, 0.0, 1.0)
+                    if i_arr.size else np.asarray([soc0], dtype=np.float64))
+        levels: List[float] = []
+        for x in np.round(-i_arr, 4):
+            if x > 0.0 and (not levels or levels[-1] != float(x)):
+                levels.append(float(x))
         return {
             "initial_state": dict(initial_state),
             "profile_params": params.to_dict(),
@@ -1165,9 +1021,13 @@ class ChargingSimulator:
             "temperature_c": np.asarray(t_all, dtype=np.float64),
             "soc": soc_traj,
             "end_reason": end_reason,
+            "levels_used": levels,
+            "stages_reached": int(ctx.stages_effective),
+            "n_stages": int(family.n_stages),
             "q_rated_as": self.q_rated_as,
             "constraint_mode": sess.constraint_mode,
             "energy_fraction": sess.energy_fraction,
+            "max_duration_min": sess.max_duration_min,
             "energy_required_j": self.energy_required_j,
             "energy_full_j": self.energy_full_j,
             "v_nom": self.v_nom,
@@ -1175,22 +1035,13 @@ class ChargingSimulator:
             "decision_interval_s": sess.decision_interval_s,
         }
 
-"""Session evaluation helpers: start state, simulate + score."""
 
-
-from typing import Dict, Optional, Tuple
-
-
-
-def load_ocv(cell: str) -> OcvCurve:
-    from twin import load_ocv as _load_ocv
-    return _load_ocv(cell)
-
+# ── session helpers ─────────────────────────────────────────────────────────
 
 def start_state_and_vnom(cell: str, session: SessionSpec) -> Tuple[Dict[str, float], float]:
     ocv = load_ocv(cell)
     v0 = float(ocv.voltage_from_soc(session.soc_start))
-    v_nom = float(ocv.nominal_voltage()) if ocv.nominal_voltage() > 0 else session.v_nom_fallback
+    v_nom = float(ocv.nominal_voltage())
     return {
         "soc": float(session.soc_start),
         "v0": v0,
@@ -1204,11 +1055,6 @@ def load_degradation_model() -> HybridDegradationModel:
     return HybridDegradationModel(DegradationParameters.load())
 
 
-def load_anchors(cell: str) -> Dict[str, float]:
-    del cell
-    return {}
-
-
 def evaluate_params(
     simulator: ChargingSimulator,
     initial_state: Dict[str, float],
@@ -1216,83 +1062,157 @@ def evaluate_params(
     *,
     model: HybridDegradationModel,
     spec: RewardSpec,
-    anchors: Optional[Dict[str, float]] = None,
 ) -> Tuple[float, Dict, Dict]:
     family = get_family(params.family_id)
     session = simulator.simulate(initial_state, params, family=family)
-    metrics = score_session(session, model=model, spec=spec, anchors=anchors)
+    metrics = score_session(session, model=model, spec=spec)
     return float(metrics["loss"]), metrics, session
 
 
 def make_simulator(cell: str, device: str = "auto", session: Optional[SessionSpec] = None) -> Tuple[ChargingSimulator, Dict[str, float]]:
-    bind_search()
+    """Simulator for ``cell``; also binds ``session`` so the SOC bounds follow its energy target."""
     spec = OptimizationSpec.load()
     sess = spec.session if session is None else session
+    bind_search(spec, session=sess)
     paths = Paths.load()
     state, v_nom = start_state_and_vnom(cell, sess)
     q_ah = float(DEGRADATION["q_nominal_ah"])
     bdt = FrozenBDT(paths.checkpoint(cell), device=device)
-    sim = ChargingSimulator(bdt, q_rated_as=q_ah * 3600.0, session=sess, v_nom=v_nom)
+    if sess.thermal_model == "lumped":
+        thermal, ocv = load_thermal_model(cell), load_ocv(cell)
+    elif sess.thermal_model == "twin":
+        thermal, ocv = None, None
+    else:
+        raise ValueError(f"unknown thermal_model {sess.thermal_model!r} (use 'lumped' or 'twin')")
+    sim = ChargingSimulator(
+        bdt, q_rated_as=q_ah * 3600.0, session=sess, v_nom=v_nom, thermal=thermal, ocv=ocv,
+    )
     return sim, state
 
 
-def cccv_params(c_rate: float, *, v_cv: float = 4.20, i_cutoff: float = 0.05) -> ProfileParams:
-    q_ah = float(DEGRADATION["q_nominal_ah"])
-    bind_search()
-    return CCCVFamily.from_dict({
-        "i_cc": float(c_rate) * q_ah,
-        "v_cv": float(v_cv),
-        "i_cutoff": float(i_cutoff),
-    })
+def cccv_params(i_cc: float, *, v_cv: float = 4.20) -> ProfileParams:
+    return CCCVFamily.from_dict({"i_cc": float(i_cc), "v_cv": float(v_cv)})
 
 
 def jsonable_session(session: Dict) -> Dict:
-    out = {}
-    for k, v in session.items():
-        if hasattr(v, "tolist"):
-            out[k] = v.tolist()
-        else:
-            out[k] = v
-    return out
+    return {k: (v.tolist() if hasattr(v, "tolist") else v) for k, v in session.items()}
 
 
-def jsonable_family_result(result: Dict, *, include_session: bool = True) -> Dict:
-    skip = set() if include_session else {"best_session"}
-    out = {}
-    for k, v in result.items():
-        if k in skip:
-            continue
-        if k == "best_session" and v is not None:
-            out[k] = jsonable_session(v)
-        else:
-            out[k] = v
-    return out
-
-"""GP-BO over one profile family (skopt), same objective as random search."""
+def jsonable_family_result(result: Dict) -> Dict:
+    return {k: (jsonable_session(v) if k == "best_session" and v is not None else v)
+            for k, v in result.items()}
 
 
-from typing import Any, Dict, List, Sequence
+# ── baselines and the reward reference ─────────────────────────────────────
 
-import numpy as np
-from skopt import gp_minimize
+def _baseline_row(name: str, i_cc: float, v_cv: float, simulator, state, *, model, spec) -> Dict[str, Any]:
+    params = cccv_params(i_cc, v_cv=v_cv)
+    loss, metrics, session = evaluate_params(simulator, state, params, model=model, spec=spec)
+    return {
+        "name": name,
+        "i_cc": float(params.values["i_cc"]),
+        "c_rate": float(params.values["i_cc"]) / float(DEGRADATION["q_nominal_ah"]),
+        "max_duration_min": float(simulator.session.max_duration_min),
+        "params": params.to_dict(),
+        "loss": float(loss),
+        "metrics": metrics,
+        "end_reason": session.get("end_reason"),
+        "duration_s": int(session["current_a"].size),
+    }
 
+
+def evaluate_baselines(simulator, initial_state, *, model, spec) -> List[Dict[str, Any]]:
+    """CCCV baselines, plus the reward reference when this session has a tighter time limit.
+
+    The reference is ``REFERENCE_BASELINE`` (CCCV 1.0 A) with the same energy
+    target and the default time limit, so it always finishes its charge.
+    """
+    opt = OptimizationSpec.load()
+    rows = [
+        _baseline_row(b["name"], b["i_cc"], b["v_cv"], simulator, initial_state, model=model, spec=spec)
+        for b in opt.baselines
+    ]
+    ref_spec = next(b for b in opt.baselines if b["name"] == REFERENCE_BASELINE)
+    if simulator.session.max_duration_min >= opt.session.max_duration_min - 1e-9:
+        next(r for r in rows if r["name"] == REFERENCE_BASELINE)["reference"] = True
+    else:
+        ref_sim = simulator.with_session(replace(simulator.session, max_duration_min=opt.session.max_duration_min))
+        row = _baseline_row(
+            f"{REFERENCE_BASELINE}, no time limit", ref_spec["i_cc"], ref_spec["v_cv"],
+            ref_sim, initial_state, model=model, spec=spec,
+        )
+        row["reference"] = True
+        rows.append(row)
+    return rows
+
+
+def reference_of(baselines: List[Dict[str, Any]]) -> Dict[str, Any]:
+    return next(r for r in baselines if r.get("reference"))
+
+
+def _shift_reward_fields(blob: Any, delta: float) -> None:
+    """Add ``delta`` to every reward and subtract it from every loss (ranking unchanged).
+
+    The unshifted values are kept as ``reward_raw`` / ``loss_raw``; a blob that
+    already has them is left alone.
+    """
+    if not isinstance(blob, dict):
+        return
+    for key in ("reward", "best_reward"):
+        if isinstance(blob.get(key), (int, float)) and f"{key}_raw" not in blob:
+            blob[f"{key}_raw"] = float(blob[key])
+            blob[key] = float(blob[key]) + delta
+    for key in ("loss", "best_loss"):
+        if isinstance(blob.get(key), (int, float)) and f"{key}_raw" not in blob:
+            blob[f"{key}_raw"] = float(blob[key])
+            blob[key] = float(blob[key]) - delta
+    for key in ("metrics", "best_metrics"):
+        _shift_reward_fields(blob.get(key), delta)
+    for h in blob.get("history") or []:
+        _shift_reward_fields(h, delta)
+    for fam in (blob.get("best_by_family") or {}).values():
+        _shift_reward_fields(fam, delta)
+
+
+# ── GP-BO and random search ─────────────────────────────────────────────────
 
 DUPLICATE_JITTER_SCALE = 1e-4
 
 
-def ensure_twin_eval(simulator: ChargingSimulator) -> None:
-    """Put the digital twin in inference mode for every GP-BO evaluation.
-
-    The degradation ``model`` argument is not a torch module. Dropout lives
-    on ``simulator.bdt.model``.
-    """
-    twin = getattr(getattr(simulator, "bdt", None), "model", None)
-    if twin is not None and hasattr(twin, "eval"):
-        twin.eval()
-
-
 def _vector_key(x: Sequence[float], ndigits: int = 6) -> tuple:
     return tuple(round(float(v), ndigits) for v in x)
+
+
+def _history_entry(family_id: str, params: ProfileParams, loss: float, metrics: Dict[str, Any]) -> Dict[str, Any]:
+    return {
+        "family_id": family_id,
+        "params": params.to_dict(),
+        "loss": float(loss),
+        "reward": float(metrics["reward"]),
+        "feasible": bool(metrics["feasible"]),
+        "metrics": dict(metrics),
+    }
+
+
+def _finish(cls, family, history, simulator, initial_state, *, model, spec) -> Dict[str, Any]:
+    feasible = [h for h in history if h["feasible"]]
+    best = min(feasible or history, key=lambda h: h["loss"])
+    best_params = params_from_dict(best["params"])
+    _, best_metrics, best_session = evaluate_params(
+        simulator, initial_state, best_params, model=model, spec=spec,
+    )
+    return {
+        "family_id": cls.family_id,
+        "family_label": family.label,
+        "best_params": best_params.to_dict(),
+        "best_loss": float(best["loss"]),
+        "best_reward": float(best_metrics["reward"]),
+        "best_metrics": best_metrics,
+        "best_session": best_session,
+        "history": history,
+        "n_evaluated": len(history),
+        "n_feasible": len(feasible),
+    }
 
 
 def optimize_family_gp_bo(
@@ -1302,7 +1222,6 @@ def optimize_family_gp_bo(
     *,
     model,
     spec,
-    anchors: Dict[str, float],
     n_calls: int,
     n_initial_points: int,
     seed: int,
@@ -1310,23 +1229,17 @@ def optimize_family_gp_bo(
     acq_xi: float = 0.01,
     noise: float = 1e-6,
 ) -> Dict[str, Any]:
-    ensure_twin_eval(simulator)
+    simulator.bdt.model.eval()
     family = get_family(family_id)
     cls = type(family)
     history: List[Dict[str, Any]] = []
     seen = set()
     rng = np.random.default_rng(int(seed))
-    space = cls.search_space()
-    real_bounds = []
-    for dim in space:
-        if hasattr(dim, "low"):
-            real_bounds.append((float(dim.low), float(dim.high)))
-        else:
-            real_bounds.append(None)
+    dims = cls.search_space()
+    real_bounds = [(float(d.low), float(d.high)) if hasattr(d, "low") else None for d in dims]
 
     def _jitter(x: List[float]) -> List[float]:
-        key = _vector_key(x)
-        if key not in seen:
+        if _vector_key(x) not in seen:
             return list(x)
         out = list(x)
         for _ in range(8):
@@ -1334,83 +1247,36 @@ def optimize_family_gp_bo(
                 if bounds is None:
                     continue
                 a, b = bounds
-                span = max(b - a, 1e-9)
-                out[i] = float(np.clip(out[i] + rng.normal(0.0, DUPLICATE_JITTER_SCALE * span), a, b))
+                out[i] = float(np.clip(out[i] + rng.normal(0.0, DUPLICATE_JITTER_SCALE * max(b - a, 1e-9)), a, b))
             if _vector_key(out) not in seen:
                 return out
         return out
 
     def objective(x: List[float]) -> float:
-        ensure_twin_eval(simulator)
         x = _jitter(list(x))
         seen.add(_vector_key(x))
         params = cls.from_vector(x)
-        loss, metrics, _ = evaluate_params(
-            simulator, initial_state, params, model=model, spec=spec, anchors=anchors,
-        )
-        history.append({
-            "family_id": family_id,
-            "params": params.to_dict(),
-            "loss": float(loss),
-            "reward": float(metrics["reward"]),
-            "feasible": bool(metrics["feasible"]),
-            "metrics": {k: v for k, v in metrics.items() if k not in ("weights", "anchors")},
-        })
+        loss, metrics, _ = evaluate_params(simulator, initial_state, params, model=model, spec=spec)
+        history.append(_history_entry(family_id, params, loss, metrics))
         return float(loss)
 
     seeds = list(cls.seed_points())
-    n_seed = len(seeds)
-    n_random_extra = max(0, int(n_initial_points) - n_seed)
-    n_calls_eff = max(int(n_calls), n_seed + n_random_extra)
-    gp_kwargs: Dict[str, Any] = {
-        "func": objective,
-        "dimensions": space,
-        "n_calls": n_calls_eff,
-        "n_initial_points": n_random_extra,
-        "x0": seeds if seeds else None,
-        "random_state": int(seed),
-        "acq_func": acq_func,
-        "noise": float(noise),
+    n_random_extra = max(0, int(n_initial_points) - len(seeds))
+    n_calls_eff = max(int(n_calls), len(seeds) + n_random_extra)
+    kwargs: Dict[str, Any] = {
+        "func": objective, "dimensions": dims, "n_calls": n_calls_eff,
+        "n_initial_points": n_random_extra, "x0": seeds or None,
+        "random_state": int(seed), "acq_func": acq_func, "noise": float(noise),
     }
     if acq_func == "EI":
-        gp_kwargs["xi"] = float(acq_xi)
-    skopt_result = gp_minimize(**gp_kwargs)
-
-    feasible = [h for h in history if h["feasible"]]
-    pool = feasible if feasible else history
-    best = min(pool, key=lambda h: h["loss"])
-    best_params = cls.from_dict(best["params"])
-    ensure_twin_eval(simulator)
-    _, best_metrics, best_session = evaluate_params(
-        simulator, initial_state, best_params, model=model, spec=spec, anchors=anchors,
-    )
-    return {
-        "family_id": family_id,
-        "family_label": family.label,
-        "method": "gp_bo",
-        "best_params": best_params.to_dict(),
-        "best_loss": float(best["loss"]),
-        "best_reward": float(best_metrics["reward"]),
-        "best_metrics": best_metrics,
-        "best_session": best_session,
-        "history": history,
-        "n_evaluated": len(history),
-        "n_calls": n_calls_eff,
-        "n_seed_points": n_seed,
-        "n_initial_points": int(n_initial_points),
-        "acq_func": acq_func,
-        "seed": int(seed),
-        "skopt_fun": float(skopt_result.fun) if skopt_result is not None else None,
-        "warm_start_from_random_search": False,
-    }
-
-"""Random search over one profile family, identical budget to GP-BO."""
-
-
-from typing import Any, Dict, List
-
-import numpy as np
-
+        kwargs["xi"] = float(acq_xi)
+    gp_minimize(**kwargs)
+    out = _finish(cls, family, history, simulator, initial_state, model=model, spec=spec)
+    out.update({
+        "method": "gp_bo", "n_calls": n_calls_eff, "n_seed_points": len(seeds),
+        "n_initial_points": int(n_initial_points), "acq_func": acq_func, "seed": int(seed),
+    })
+    return out
 
 
 def optimize_family_random(
@@ -1420,7 +1286,6 @@ def optimize_family_random(
     *,
     model,
     spec,
-    anchors: Dict[str, float],
     n_calls: int,
     seed: int,
 ) -> Dict[str, Any]:
@@ -1429,166 +1294,34 @@ def optimize_family_random(
     rng = np.random.default_rng(int(seed))
     history: List[Dict[str, Any]] = []
     seeds = list(cls.seed_params())
-    n_seed = len(seeds)
-
-    def _run(params) -> None:
-        loss, metrics, _ = evaluate_params(
-            simulator, initial_state, params, model=model, spec=spec, anchors=anchors,
-        )
-        history.append({
-            "family_id": family_id,
-            "params": params.to_dict(),
-            "loss": float(loss),
-            "reward": float(metrics["reward"]),
-            "feasible": bool(metrics["feasible"]),
-            "metrics": {k: v for k, v in metrics.items() if k not in ("weights", "anchors")},
-        })
-
-    for p in seeds:
-        _run(p)
-        if len(history) >= n_calls:
-            break
+    candidates = iter(seeds)
     while len(history) < n_calls:
-        _run(cls.sample_random(rng))
+        params = next(candidates, None) or cls.sample_random(rng)
+        loss, metrics, _ = evaluate_params(simulator, initial_state, params, model=model, spec=spec)
+        history.append(_history_entry(family_id, params, loss, metrics))
+    out = _finish(cls, family, history, simulator, initial_state, model=model, spec=spec)
+    out.update({"method": "random_search", "n_seed_points": len(seeds), "seed": int(seed)})
+    return out
 
-    feasible = [h for h in history if h["feasible"]]
-    pool = feasible if feasible else history
-    best = min(pool, key=lambda h: h["loss"])
-    best_params = cls.from_dict(best["params"])
-    _, best_metrics, best_session = evaluate_params(
-        simulator, initial_state, best_params, model=model, spec=spec, anchors=anchors,
-    )
-    return {
-        "family_id": family_id,
-        "family_label": family.label,
-        "method": "random_search",
-        "best_params": best_params.to_dict(),
-        "best_loss": float(best["loss"]),
-        "best_reward": float(best_metrics["reward"]),
-        "best_metrics": best_metrics,
-        "best_session": best_session,
-        "history": history,
-        "n_evaluated": len(history),
-        "n_seed_points": n_seed,
-        "seed": int(seed),
+
+# ── one cell, one method ────────────────────────────────────────────────────
+
+def run_fingerprint(cell: str, sess: SessionSpec, method: str, n_calls: int) -> str:
+    """Hash of everything that changes a search result. Resume reuses a file only on a match."""
+    blob = {
+        "sim_version": SIM_VERSION,
+        "settings": config._settings_blob(),
+        "session": asdict(sess),
+        "space": asdict(OptimizationSpec.load().space),
+        "method": method,
+        "n_calls": int(n_calls),
+        "discrete_current": discrete_current(),
+        "current_levels_a": list(_current_levels()),
+        "checkpoint_sha256": file_hash(Paths.load().checkpoint(cell)),
+        "thermal_params_sha256": file_hash(THERMAL_PARAMS_JSON),
+        "ocv_sha256": file_hash(OCV_NPZ),
     }
-
-
-def evaluate_baselines(simulator, initial_state, *, model, spec, anchors):
-    opt = OptimizationSpec.load()
-    rows = []
-    for b in opt.baselines:
-        params = cccv_params(float(b["c_rate"]), v_cv=float(b["v_cv"]), i_cutoff=float(b["i_cutoff"]))
-        loss, metrics, session = evaluate_params(
-            simulator, initial_state, params, model=model, spec=spec, anchors=anchors,
-        )
-        rows.append({
-            "name": b["name"],
-            "c_rate": float(b["c_rate"]),
-            "params": params.to_dict(),
-            "loss": float(loss),
-            "metrics": {k: v for k, v in metrics.items() if k not in ("weights",)},
-            "end_reason": session.get("end_reason"),
-            "duration_s": int(session["current_a"].size),
-        })
-    return rows
-
-
-REQUIREMENTS = (
-    {"name": "e30_t20", "energy_fraction": 0.30, "max_duration_min": 20.0},
-    {"name": "e40_t30", "energy_fraction": 0.40, "max_duration_min": 30.0},
-    {"name": "e50_t30", "energy_fraction": 0.50, "max_duration_min": 30.0},
-    {"name": "e50_t20", "energy_fraction": 0.50, "max_duration_min": 20.0},
-    {"name": "e60_t30", "energy_fraction": 0.60, "max_duration_min": 30.0},
-)
-
-
-def _shift_reward_fields(blob: Dict[str, Any], delta: float) -> None:
-    """Add ``delta`` to reward and subtract it from loss. Ranking is unchanged."""
-    if not isinstance(blob, dict):
-        return
-    if isinstance(blob.get("reward"), (int, float)) and "reward_raw" not in blob:
-        blob["reward_raw"] = float(blob["reward"])
-        blob["reward"] = float(blob["reward"]) + delta
-    if isinstance(blob.get("loss"), (int, float)) and "loss_raw" not in blob:
-        blob["loss_raw"] = float(blob["loss"])
-        blob["loss"] = float(blob["loss"]) - delta
-    metrics = blob.get("metrics")
-    if isinstance(metrics, dict):
-        _shift_reward_fields(metrics, delta)
-    best_metrics = blob.get("best_metrics")
-    if isinstance(best_metrics, dict):
-        _shift_reward_fields(best_metrics, delta)
-    if "best_reward" in blob and "best_reward_raw" not in blob:
-        blob["best_reward_raw"] = float(blob["best_reward"])
-        blob["best_reward"] = float(blob["best_reward"]) + delta
-    if "best_loss" in blob and "best_loss_raw" not in blob:
-        blob["best_loss_raw"] = float(blob["best_loss"])
-        blob["best_loss"] = float(blob["best_loss"]) - delta
-    for h in blob.get("history") or []:
-        _shift_reward_fields(h, delta)
-
-
-def zero_rewards_to_halfc(baselines: List[Dict[str, Any]], *blobs: Dict[str, Any]) -> float:
-    """Set CCCV 0.5C reward to 0. Better profiles become positive.
-
-    The weights make each term about 1 on a 0.5C charge, so the raw sum is
-    about −1. Subtracting that raw 0.5C reward is a constant shift: GP-BO
-    still selects the same profile.
-    """
-    half = next(b for b in baselines if b.get("name") == "CCCV 0.5C")
-    metrics = half["metrics"]
-    raw = float(metrics.get("reward_raw", metrics["reward"]))
-    delta = -raw
-    if half.get("reward_zero") == "CCCV 0.5C":
-        return delta
-    for row in baselines:
-        _shift_reward_fields(row, delta)
-        row["reward_zero"] = "CCCV 0.5C"
-    for blob in blobs:
-        if blob.get("reward_zero") == "CCCV 0.5C":
-            continue
-        _shift_reward_fields(blob, delta)
-        blob["reward_zero"] = "CCCV 0.5C"
-        blob["reward_shift_added"] = delta
-        for fam in (blob.get("best_by_family") or {}).values():
-            _shift_reward_fields(fam, delta)
-        for row in blob.get("baselines") or []:
-            if row.get("reward_zero") != "CCCV 0.5C":
-                _shift_reward_fields(row, delta)
-                row["reward_zero"] = "CCCV 0.5C"
-    return delta
-
-
-def shift_saved_rewards() -> None:
-    """Rewrite the saved 40% search so the reported reward is vs 0.5C CCCV."""
-    opt = OptimizationSpec.load()
-    for method in ("gp_bo", "random_search"):
-        for cell in Paths.load().cells:
-            base_path = result_path(f"{method}_{cell}_baselines.json")
-            if not base_path.is_file():
-                continue
-            baselines = read_json(base_path)
-            if baselines and baselines[0].get("reward_zero") == "CCCV 0.5C":
-                print(f"  already shifted {method} {cell}", flush=True)
-                continue
-            families = {}
-            for fid in opt.families:
-                path = result_path(family_result_name(method, cell, fid))
-                if path.is_file():
-                    families[fid] = read_json(path)
-            summary_path = result_path(f"{method}_{cell}_summary.json")
-            summary = read_json(summary_path) if summary_path.is_file() else None
-            blobs = list(families.values())
-            if summary is not None:
-                blobs.append(summary)
-            delta = zero_rewards_to_halfc(baselines, *blobs)
-            write_json(base_path, baselines)
-            for fid, blob in families.items():
-                write_json(result_path(family_result_name(method, cell, fid)), blob)
-            if summary is not None:
-                write_json(summary_path, summary)
-            print(f"  shifted {method} {cell}  by {delta:+.4f}", flush=True)
+    return hashlib.sha256(json.dumps(blob, sort_keys=True, default=str).encode()).hexdigest()
 
 
 def run_cell(
@@ -1604,22 +1337,22 @@ def run_cell(
 ) -> dict:
     if method not in ("random_search", "gp_bo"):
         raise ValueError(method)
-    bind_search()
     opt = OptimizationSpec.load()
     reward = RewardSpec.load()
     paths = Paths.load()
     model = load_degradation_model()
-    anchors = load_anchors(cell)
     simulator, state = make_simulator(cell, device=device, session=session)
+    sess = simulator.session
     fams = list(families or opt.families)
     n_calls = int(n_evals if n_evals is not None else opt.n_evals_per_family)
-    family_results = {}
+    fingerprint = run_fingerprint(cell, sess, method, n_calls)
+    family_results: Dict[str, Dict[str, Any]] = {}
+    fresh: List[str] = []
     t0 = time.perf_counter()
 
     def _out(kind: str) -> Path:
-        stem = f"{name_prefix}_{method}_{cell.upper()}_{kind}.json" if name_prefix else ""
         if name_prefix:
-            return result_path(f"requirements/{stem}")
+            return result_path(f"requirements/{name_prefix}_{method}_{cell.upper()}_{kind}.json")
         if kind in opt.families:
             return result_path(family_result_name(method, cell, kind))
         return result_path(f"{method}_{cell.upper()}_{kind}.json")
@@ -1627,149 +1360,165 @@ def run_cell(
     for fid in fams:
         fam_path = _out(fid)
         if resume and fam_path.is_file():
-            print(f"  [{cell} {method}] skip existing {fid}", flush=True)
-            family_results[fid] = read_json(fam_path)
-            continue
+            old = read_json(fam_path)
+            if old.get("fingerprint") == fingerprint:
+                print(f"  [{cell} {method}] reuse {fam_path.name}", flush=True)
+                family_results[fid] = old
+                continue
+            print(f"  [{cell} {method}] {fam_path.name} is from other settings; re-running", flush=True)
         seed = opt.seed_for(cell, fid, method)
         print(f"  [{cell} {method}] {fid}  n={n_calls}  seed={seed}", flush=True)
         ft = time.perf_counter()
         if method == "random_search":
             result = optimize_family_random(
-                simulator, state, fid, model=model, spec=reward, anchors=anchors,
-                n_calls=n_calls, seed=seed,
+                simulator, state, fid, model=model, spec=reward, n_calls=n_calls, seed=seed,
             )
         else:
-            n_init = min(int(opt.gp_bo["n_initial_points"]), n_calls)
             result = optimize_family_gp_bo(
-                simulator, state, fid, model=model, spec=reward, anchors=anchors,
-                n_calls=n_calls,
-                n_initial_points=n_init,
-                seed=seed,
+                simulator, state, fid, model=model, spec=reward, n_calls=n_calls,
+                n_initial_points=min(int(opt.gp_bo["n_initial_points"]), n_calls), seed=seed,
                 acq_func=str(opt.gp_bo.get("acq_func", "EI")),
                 acq_xi=float(opt.gp_bo.get("acq_xi", 0.01)),
                 noise=float(opt.gp_bo.get("noise", 1e-6)),
             )
         result["wall_clock_s"] = float(time.perf_counter() - ft)
-        payload = jsonable_family_result(result, include_session=True)
-        write_json(fam_path, payload)
-        family_results[fid] = payload
+        result["fingerprint"] = fingerprint
+        family_results[fid] = jsonable_family_result(result)
+        fresh.append(fid)
         mtr = result["best_metrics"]
         print(
-            f"    best R={mtr['reward']:.4f}  loss={result['best_loss']:.4f}  "
-            f"feas={mtr['feasible']}  t={mtr['duration_min']:.2f} min  "
-            f"Q={mtr['q_total']:.3e}  dSOC={mtr['delta_soc']:.3f}  [{mtr['end_reason']}]",
+            f"    best R(raw)={mtr['reward']:.1f}  feas={mtr['feasible']}  t={mtr['duration_min']:.2f} min  "
+            f"Q={mtr['q_total']:.3e}  levels={mtr['levels_used']}  [{mtr['end_reason']}]",
             flush=True,
         )
 
-    baselines = evaluate_baselines(simulator, state, model=model, spec=reward, anchors=anchors)
+    baselines = evaluate_baselines(simulator, state, model=model, spec=reward)
+    ref = reference_of(baselines)
+    delta = -float(ref["metrics"]["reward"])
+    for row in baselines:
+        _shift_reward_fields(row, delta)
+    for fid in fresh:
+        _shift_reward_fields(family_results[fid], delta)
+        family_results[fid]["reward_reference"] = ref["name"]
+        write_json(_out(fid), family_results[fid])
     write_json(_out("baselines"), baselines)
-    feasible_any = any(
-        (family_results[f].get("best_metrics") or {}).get("feasible") for f in fams if f in family_results
-    )
+
+    best_by_family = {}
+    for fid in fams:
+        blob = family_results[fid]
+        m = blob["best_metrics"]
+        best_by_family[fid] = {
+            "best_params": blob["best_params"],
+            "best_loss": blob["best_loss"],
+            "best_reward": blob["best_reward"],
+            "feasible": m["feasible"],
+            "effective_family": m["effective_family"],
+            "levels_used": m["levels_used"],
+            "q_total": m["q_total"],
+            "duration_min": m["duration_min"],
+            "peak_t": m["peak_t"],
+            "peak_v": m["peak_v"],
+            "end_reason": m["end_reason"],
+        }
     summary = {
         "cell": cell.upper(),
         "method": method,
+        "case": name_prefix or "main",
         "families": fams,
         "n_evals_per_family": n_calls,
         "reward_scale": REWARD_SCALE,
+        "reward_reference": ref["name"],
+        "reward_shift_added": delta,
         "gp_bo_seed": GP_BO_SEED,
         "device": str(simulator.bdt.device),
         "checkpoint": str(paths.checkpoint(cell)),
-        "checkpoint_sha256": file_hash(paths.checkpoint(cell)),
         "start_state": state,
         "v_nom": simulator.v_nom,
+        "session": asdict(sess),
         "reward": reward.to_dict(),
         "baselines": baselines,
-        "best_by_family": {
-            fid: {
-                "best_params": family_results[fid]["best_params"],
-                "best_loss": family_results[fid]["best_loss"],
-                "best_reward": family_results[fid]["best_reward"],
-                "feasible": family_results[fid]["best_metrics"]["feasible"],
-                "q_total": family_results[fid]["best_metrics"]["q_total"],
-                "duration_min": family_results[fid]["best_metrics"].get(
-                    "duration_min", family_results[fid]["best_metrics"]["duration_h"] * 60.0
-                ),
-                "peak_t": family_results[fid]["best_metrics"].get("peak_t"),
-                "end_reason": family_results[fid]["best_metrics"]["end_reason"],
-            }
-            for fid in fams if fid in family_results
-        },
-        "any_feasible": bool(feasible_any),
+        "best_by_family": best_by_family,
+        "any_feasible": any(b["feasible"] for b in best_by_family.values()),
         "wall_clock_s": float(time.perf_counter() - t0),
-        "energy_fraction": float(simulator.session.energy_fraction),
-        "max_duration_min": float(simulator.session.max_duration_min),
+        "energy_fraction": float(sess.energy_fraction),
+        "max_duration_min": float(sess.max_duration_min),
         "discrete_current": bool(discrete_current()),
         "current_levels_a": list(_current_levels()) if discrete_current() else None,
-        "provenance": provenance(
-            method, inputs=[paths.checkpoint(cell)],
-        ),
+        "fingerprint": fingerprint,
+        "provenance": provenance(method, inputs=[paths.checkpoint(cell), THERMAL_PARAMS_JSON, OCV_NPZ]),
     }
-    zero_rewards_to_halfc(baselines, summary, *family_results.values())
-    write_json(_out("baselines"), baselines)
-    for fid, blob in family_results.items():
-        write_json(_out(fid), blob)
     write_json(_out("summary"), summary)
     return summary
 
 
-def run_requirements(*, device: str = "auto", cells=None, n_evals: int = 40) -> List[Dict[str, Any]]:
-    """GP-BO under several energy targets and hard time limits.
+# ── energy and time-limit cases ─────────────────────────────────────────────
+
+REQUIREMENTS = (
+    {"name": "e30_t20", "energy_fraction": 0.30, "max_duration_min": 20.0, "label": "30% in 20 min"},
+    {"name": "e40_t30", "energy_fraction": 0.40, "max_duration_min": 30.0, "label": "40% in 30 min"},
+    {"name": "e50_t30", "energy_fraction": 0.50, "max_duration_min": 30.0, "label": "50% in 30 min"},
+    {"name": "e50_t20", "energy_fraction": 0.50, "max_duration_min": 20.0, "label": "50% in 20 min"},
+    {"name": "e60_t30", "energy_fraction": 0.60, "max_duration_min": 30.0, "label": "60% in 30 min"},
+    {"name": "e60_t45", "energy_fraction": 0.60, "max_duration_min": 45.0, "label": "60% in 45 min"},
+)
+TOP6_CASES = ("e30_t20", "e40_t30", "e50_t30", "e60_t45")
+FAMILY_TEXT = {"cc": "CC", "cccv": "CCCV", "two_step": "Two-step", "three_step": "Three-step", "pulsed": "Pulsed"}
+
+
+def case_spec(name: str) -> Dict[str, Any]:
+    return next(c for c in REQUIREMENTS if c["name"] == name)
+
+
+def case_session(name: str) -> SessionSpec:
+    spec = case_spec(name)
+    return replace(
+        OptimizationSpec.load().session,
+        energy_fraction=float(spec["energy_fraction"]),
+        max_duration_min=float(spec["max_duration_min"]),
+    )
+
+
+def run_requirements(*, device: str = "auto", cells=None, n_evals: int = 40, resume: bool = True) -> List[Dict[str, Any]]:
+    """GP-BO under every energy target and hard time limit in ``REQUIREMENTS``.
 
     A profile is feasible only if it delivers the energy before the time limit.
-    The reported reward is still the advantage over that case's own 0.5C CCCV.
+    The reported reward is the advantage over CCCV 1.0 A with the same energy
+    target and no time limit.
     """
-    opt = OptimizationSpec.load()
-    paths = Paths.load()
-    cells = [c.upper() for c in (cells or paths.cells)]
+    cells = [c.upper() for c in (cells or Paths.load().cells)]
     rows: List[Dict[str, Any]] = []
     for spec in REQUIREMENTS:
-        session = replace(
-            opt.session,
-            energy_fraction=float(spec["energy_fraction"]),
-            max_duration_min=float(spec["max_duration_min"]),
-        )
-        print(
-            f"\n######## {spec['name']}  energy={session.energy_fraction:.0%}  "
-            f"limit={session.max_duration_min:.0f} min ########",
-            flush=True,
-        )
+        session = case_session(spec["name"])
+        print(f"\n######## {spec['name']}  ({spec['label']}) ########", flush=True)
         for cell in cells:
-            print(f"\n======== requirements {spec['name']}  {cell} ========", flush=True)
             summary = run_cell(
                 cell, "gp_bo", device=device, session=session,
-                name_prefix=str(spec["name"]), resume=True, n_evals=n_evals,
+                name_prefix=spec["name"], resume=resume, n_evals=n_evals,
             )
-            winner = None
-            for fid, blob in summary["best_by_family"].items():
-                if not blob.get("feasible"):
-                    continue
-                if winner is None or blob["best_loss"] < winner["best_loss"]:
-                    winner = {"family": fid, **blob}
+            feas = [(fid, b) for fid, b in summary["best_by_family"].items() if b["feasible"]]
+            win = min(feas, key=lambda kv: kv[1]["best_loss"]) if feas else None
             rows.append({
                 "case": spec["name"],
+                "label": spec["label"],
                 "cell": cell,
                 "energy_fraction": session.energy_fraction,
                 "max_duration_min": session.max_duration_min,
-                "winner_family": None if winner is None else winner["family"],
-                "reward": None if winner is None else winner["best_reward"],
-                "duration_min": None if winner is None else winner["duration_min"],
-                "q_total": None if winner is None else winner["q_total"],
-                "feasible": winner is not None,
-                "best_params": None if winner is None else winner["best_params"],
+                "reward_reference": summary["reward_reference"],
+                "winner_family": None if win is None else win[0],
+                "winner_effective_family": None if win is None else win[1]["effective_family"],
+                "reward": None if win is None else win[1]["best_reward"],
+                "duration_min": None if win is None else win[1]["duration_min"],
+                "q_total": None if win is None else win[1]["q_total"],
+                "levels_used": None if win is None else win[1]["levels_used"],
+                "feasible": win is not None,
+                "best_params": None if win is None else win[1]["best_params"],
                 "by_family": {
-                    fid: {
-                        "feasible": blob["feasible"],
-                        "reward": blob["best_reward"],
-                        "duration_min": blob["duration_min"],
-                        "loss": blob["best_loss"],
-                    }
-                    for fid, blob in summary["best_by_family"].items()
+                    fid: {k: b[k] for k in ("feasible", "effective_family", "best_reward", "duration_min", "best_loss")}
+                    for fid, b in summary["best_by_family"].items()
                 },
             })
-            fam = rows[-1]["winner_family"] or "none"
-            rew = rows[-1]["reward"]
-            print(f"  WINNER {cell} {spec['name']}: {fam}  R={rew}", flush=True)
+            eff = rows[-1]["winner_effective_family"] or "none"
+            print(f"  WINNER {cell} {spec['name']}: {eff}  R={rows[-1]['reward']}", flush=True)
     write_json(result_path("requirements/summary.json"), rows)
     _plot_requirement_winners(rows)
     return rows
@@ -1780,48 +1529,26 @@ def _plot_requirement_winners(rows: List[Dict[str, Any]]) -> None:
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
-    cases = []
-    for row in rows:
-        if row["case"] not in cases:
-            cases.append(row["case"])
-    cells = []
-    for row in rows:
-        if row["cell"] not in cells:
-            cells.append(row["cell"])
-    labels = {
-        "cccv": "CCCV", "two_step": "Two-step", "three_step": "Three-step",
-        "pulsed": "Pulsed",
-    }
-    colors = {"cccv": "#2563eb", "two_step": "#16a34a", "three_step": "#ea580c", "pulsed": "#7c3aed"}
-    fig, ax = plt.subplots(figsize=(10.5, 4.8))
+    cases = list(dict.fromkeys(r["case"] for r in rows))
+    cells = list(dict.fromkeys(r["cell"] for r in rows))
+    colors = {"cc": "#64748b", "cccv": "#2563eb", "two_step": "#16a34a", "three_step": "#ea580c", "pulsed": "#7c3aed"}
+    fig, ax = plt.subplots(figsize=(12.0, 4.8))
     x = np.arange(len(cases))
     width = 0.18
     for i, cell in enumerate(cells):
-        heights = []
-        cols = []
-        for case in cases:
-            hit = next(r for r in rows if r["case"] == case and r["cell"] == cell)
-            fam = hit["winner_family"]
-            heights.append(0.0 if hit["reward"] is None else float(hit["reward"]))
-            cols.append("#94a3b8" if fam is None else colors.get(fam, "#111827"))
-        offset = (i - (len(cells) - 1) / 2) * width
-        bars = ax.bar(x + offset, heights, width=width, color=cols, edgecolor="white")
-        for bar, case in zip(bars, cases):
-            hit = next(r for r in rows if r["case"] == case and r["cell"] == cell)
-            fam = labels.get(hit["winner_family"], "infeasible")
-            ax.text(
-                bar.get_x() + bar.get_width() / 2, bar.get_height() + 0.01,
-                fam, ha="center", va="bottom", fontsize=8, rotation=90,
-            )
+        hits = [next(r for r in rows if r["case"] == c and r["cell"] == cell) for c in cases]
+        heights = [0.0 if h["reward"] is None else float(h["reward"]) for h in hits]
+        cols = [colors.get(h["winner_effective_family"], "#94a3b8") for h in hits]
+        bars = ax.bar(x + (i - (len(cells) - 1) / 2) * width, heights, width=width, color=cols, edgecolor="white")
+        for bar, h in zip(bars, hits):
+            txt = f"{cell} " + FAMILY_TEXT.get(h["winner_effective_family"], "infeasible")
+            ax.text(bar.get_x() + bar.get_width() / 2, max(bar.get_height(), 0.0) + 5.0, txt,
+                    ha="center", va="bottom", fontsize=7, rotation=90)
     ax.axhline(0.0, color="#111827", lw=1.0)
     ax.set_xticks(x)
-    ax.set_xticklabels([
-        f"{int(100 * next(r['energy_fraction'] for r in rows if r['case']==c))}% / "
-        f"{int(next(r['max_duration_min'] for r in rows if r['case']==c))} min"
-        for c in cases
-    ])
-    ax.set_ylabel("Reward vs 0.5C CCCV")
-    ax.set_title("Winning family for each energy target and time limit")
+    ax.set_xticklabels([case_spec(c)["label"] for c in cases])
+    ax.set_ylabel("Reward vs CCCV 1.0 A (no time limit)")
+    ax.set_title("Winning profile for each energy target and time limit")
     fig.tight_layout()
     path = result_path("requirements/family_by_requirement.png")
     fig.savefig(path, dpi=160, bbox_inches="tight")
@@ -1829,169 +1556,145 @@ def _plot_requirement_winners(rows: List[Dict[str, Any]]) -> None:
     print(f"wrote {path}", flush=True)
 
 
-TOP6_CASES = (
-    {"name": "e30_t20", "energy_fraction": 0.30, "max_duration_min": 20.0, "label": "30% in 20 min"},
-    {"name": "e40_t30", "energy_fraction": 0.40, "max_duration_min": 30.0, "label": "40% in 30 min"},
-    {"name": "e50_t30", "energy_fraction": 0.50, "max_duration_min": 30.0, "label": "50% in 30 min"},
-    {"name": "e60_t45", "energy_fraction": 0.60, "max_duration_min": 45.0, "label": "60% in 45 min"},
-)
-
-
-def _param_text(params: Dict[str, Any]) -> str:
+def param_text(params: Dict[str, Any]) -> str:
     fid = str(params.get("family_id", ""))
     if fid == "cccv":
-        return f"I={params['i_cc']:.2f} A, Vcv={params['v_cv']:.2f} V, cutoff={params['i_cutoff']:.2f} A"
+        return f"I={params['i_cc']:.1f} A, Vcv={params['v_cv']:.3f} V"
     if fid == "two_step":
-        return (
-            f"I1={params['i1']:.2f} A, I2={params['i2']:.2f} A, "
-            f"switch SOC={params['soc_switch']:.2f}"
-        )
+        return f"I={params['i1']:.1f}/{params['i2']:.1f} A, switch SOC={params['soc_switch']:.2f}"
     if fid == "three_step":
-        return (
-            f"I1={params['i1']:.2f} A, I2={params['i2']:.2f} A, I3={params['i3']:.2f} A, "
-            f"SOC={params['soc1']:.2f}/{params['soc2']:.2f}"
-        )
+        return (f"I={params['i1']:.1f}/{params['i2']:.1f}/{params['i3']:.1f} A, "
+                f"SOC={params['soc1']:.2f}/{params['soc2']:.2f}")
     if fid == "pulsed":
-        return (
-            f"I={params['i_charge']:.2f} A, on={params['pulse_on_min']:.1f} min, "
-            f"rest={params['pulse_rest_min']:.1f} min, floor={params.get('i_floor', 0):.2f} A"
-        )
+        return (f"I={params['i_charge']:.1f} A, on={params['pulse_on_min']:.1f} min, "
+                f"rest={params['pulse_rest_min']:.1f} min, floor={params['i_floor']:.1f} A")
     return ", ".join(f"{k}={v}" for k, v in params.items() if k != "family_id")
 
 
-def _top6_for_cell(case_name: str, cell: str, k: int = 6) -> List[Dict[str, Any]]:
+def profile_text(metrics: Dict[str, Any]) -> str:
+    """What the current actually did: effective family and the levels in order."""
+    levels = "/".join(f"{x:.1f}" for x in metrics.get("levels_used") or [])
+    return f"{FAMILY_TEXT.get(metrics.get('effective_family'), metrics.get('effective_family'))}, {levels} A"
+
+
+def distinct_feasible(case_name: str, cell: str, k: Optional[int] = None) -> List[Dict[str, Any]]:
+    """Feasible GP-BO trials of one case, best first, one entry per simulated profile.
+
+    Two trials whose sessions follow the same current levels for the same
+    duration with the same Q_loss are the same profile; only the better is kept.
+    """
     pool: List[Dict[str, Any]] = []
     for fid in OptimizationSpec.load().families:
-        path = result_path(f"requirements/{case_name}_gp_bo_{cell}_{fid}.json")
-        if not path.is_file():
-            raise FileNotFoundError(path)
-        blob = read_json(path)
+        blob = read_json(result_path(f"requirements/{case_name}_gp_bo_{cell}_{fid}.json"))
         for idx, h in enumerate(blob.get("history") or []):
-            if not h.get("feasible"):
-                continue
-            pool.append({
-                "family": fid,
-                "eval_index": idx + 1,
-                "loss": float(h["loss"]),
-                "reward": float(h["reward"]),
-                "params": h["params"],
-                "metrics": h["metrics"],
-            })
+            if h.get("feasible"):
+                pool.append({"family": fid, "eval_index": idx + 1, "loss": float(h["loss"]),
+                             "reward": float(h["reward"]), "params": h["params"], "metrics": h["metrics"]})
     pool.sort(key=lambda r: r["loss"])
-    return pool[:k]
+    out, seen = [], set()
+    for row in pool:
+        m = row["metrics"]
+        key = (tuple(m["levels_used"]), int(m["duration_s"]), round(float(m["q_total"]), 10))
+        if key in seen:
+            continue
+        seen.add(key)
+        out.append(row)
+    return out if k is None else out[:k]
 
 
-def _ensure_case(spec: Dict[str, Any], *, device: str, cells: List[str], n_evals: int) -> None:
-    opt = OptimizationSpec.load()
-    missing = False
-    for cell in cells:
-        for fid in opt.families:
-            if not result_path(f"requirements/{spec['name']}_gp_bo_{cell}_{fid}.json").is_file():
-                missing = True
-    if not missing:
-        return
-    session = replace(
-        opt.session,
-        energy_fraction=float(spec["energy_fraction"]),
-        max_duration_min=float(spec["max_duration_min"]),
-    )
-    print(f"\n######## search {spec['label']} ########", flush=True)
-    for cell in cells:
-        run_cell(
-            cell, "gp_bo", device=device, session=session,
-            name_prefix=str(spec["name"]), resume=True, n_evals=n_evals,
-        )
-
-
-def write_top6(*, device: str = "auto", n_evals: int = 40) -> None:
-    """Top-6 feasible profiles for the requested energy/time cases."""
+def write_top6(*, device: str = "auto", n_evals: int = 40, resume: bool = True) -> None:
+    """Top-6 distinct feasible profiles per cell, and the families every cell shares."""
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
     cells = list(Paths.load().cells)
-    for spec in TOP6_CASES:
-        _ensure_case(spec, device=device, cells=cells, n_evals=n_evals)
+    for name in TOP6_CASES:
+        for cell in cells:
+            run_cell(cell, "gp_bo", device=device, session=case_session(name),
+                     name_prefix=name, resume=resume, n_evals=n_evals)
 
-    labels = {"cccv": "CCCV", "two_step": "Two-step", "three_step": "Three-step", "pulsed": "Pulsed"}
     colors = ["#2563eb", "#16a34a", "#ea580c", "#7c3aed", "#0891b2", "#be123c"]
     all_rows: List[Dict[str, Any]] = []
     md = [
-        "# Top 6 profiles by energy target and time limit",
+        "# Top 6 distinct profiles by energy target and time limit",
         "",
-        "Ranked by GP-BO loss among feasible evaluations. "
-        "Reward is the advantage over that case's own 0.5C CCCV charge.",
+        "Feasible GP-BO trials ranked by loss, one row per simulated profile (trials whose",
+        "current, duration and Q_loss are identical are listed once). Reward is the advantage",
+        "over CCCV 1.0 A with the same energy target and no time limit. \"Profile\" is what the",
+        "current actually did; \"Parameters\" are the searched values.",
         "",
     ]
-    opt = OptimizationSpec.load()
-    for spec in TOP6_CASES:
-        session = replace(
-            opt.session,
-            energy_fraction=float(spec["energy_fraction"]),
-            max_duration_min=float(spec["max_duration_min"]),
-        )
-        md.append(f"## {spec['label']}")
-        md.append("")
-        fig, axes = plt.subplots(2, 2, figsize=(11.5, 7.2), sharex=False)
+    shared_md = [
+        "# Families every cell shares, by energy target and time limit",
+        "",
+        "Currents are restricted to " + ", ".join(f"{x:.1f}" for x in _current_levels()) + " A. "
+        "A family is shared when every cell has a feasible GP-BO trial whose current actually",
+        "follows that family (a two-step or three-step counts only if its last step is reached).",
+        "Reward is the advantage over CCCV 1.0 A with the same energy target and no time limit.",
+        "",
+    ]
+    for name in TOP6_CASES:
+        spec = case_spec(name)
+        session = case_session(name)
+        md += [f"## {spec['label']}", ""]
+        per_cell = {cell: distinct_feasible(name, cell) for cell in cells}
+        fig, axes = plt.subplots(2, 2, figsize=(11.5, 7.2))
         for ax, cell in zip(axes.ravel(), cells):
-            top = _top6_for_cell(spec["name"], cell)
+            top = per_cell[cell][:6]
             sim, state = make_simulator(cell, device=device, session=session)
-            md.append(f"### {cell}")
-            md.append("")
-            md.append("| Rank | Family | Reward | Time (min) | Q_loss | Peak V | Profile |")
-            md.append("|---:|---|---:|---:|---:|---:|---|")
+            md += [f"### {cell}", "",
+                   "| Rank | Profile | Reward | Time (min) | Q_loss | Peak V | Peak T (°C) | Parameters |",
+                   "|---:|---|---:|---:|---:|---:|---:|---|"]
             for rank, row in enumerate(top, 1):
                 m = row["metrics"]
-                text = _param_text(row["params"])
                 md.append(
-                    f"| {rank} | {labels.get(row['family'], row['family'])} | "
-                    f"{row['reward']:.3f} | {m['duration_min']:.1f} | {m['q_total']:.3e} | "
-                    f"{m['peak_v']:.3f} | {text} |"
+                    f"| {rank} | {profile_text(m)} | {row['reward']:.1f} | {m['duration_min']:.1f} | "
+                    f"{m['q_total']:.3e} | {m['peak_v']:.3f} | {m['peak_t']:.2f} | {param_text(row['params'])} |"
                 )
-                params = type(get_family(row["family"])).from_dict(
-                    {k: v for k, v in row["params"].items() if k != "family_id"}
-                )
-                traced = sim.simulate(state, params)
-                t_min = np.asarray(traced["time_s"], dtype=np.float64) / 60.0
-                i_chg = -np.asarray(traced["current_a"], dtype=np.float64)
-                ax.plot(t_min, i_chg, color=colors[rank - 1], lw=1.8, label=f"#{rank} {labels.get(row['family'], row['family'])}")
+                traced = sim.simulate(state, params_from_dict(row["params"]))
+                ax.plot(np.asarray(traced["time_s"]) / 60.0, -np.asarray(traced["current_a"]),
+                        color=colors[rank - 1], lw=1.8, label=f"#{rank} {profile_text(m)}")
                 all_rows.append({
-                    "case": spec["name"],
-                    "label": spec["label"],
-                    "energy_fraction": spec["energy_fraction"],
-                    "max_duration_min": spec["max_duration_min"],
-                    "cell": cell,
-                    "rank": rank,
-                    "family": row["family"],
-                    "reward": row["reward"],
-                    "loss": row["loss"],
-                    "duration_min": m["duration_min"],
-                    "q_total": m["q_total"],
-                    "peak_v": m["peak_v"],
-                    "peak_t": m["peak_t"],
-                    "delta_soc": m["delta_soc"],
-                    "profile": text,
-                    "params": row["params"],
+                    "case": name, "label": spec["label"], "cell": cell, "rank": rank,
+                    "family": row["family"], "effective_family": m["effective_family"],
+                    "levels_used": m["levels_used"], "reward": row["reward"], "loss": row["loss"],
+                    "duration_min": m["duration_min"], "q_total": m["q_total"], "peak_v": m["peak_v"],
+                    "peak_t": m["peak_t"], "delta_soc": m["delta_soc"], "params": row["params"],
                 })
-            if not top:
-                ax.set_title(f"{cell}: no feasible profile")
-            else:
-                ax.set_title(cell)
-                ax.legend(fontsize=8, loc="best")
+            ax.set_title(cell if top else f"{cell}: no feasible profile")
+            if top:
+                ax.legend(fontsize=7, loc="best")
             ax.set_xlabel("Time (min)")
             ax.set_ylabel("Charge current (A)")
             md.append("")
         fig.suptitle(spec["label"])
         fig.tight_layout()
-        fig_path = result_path(f"requirements/top6_{spec['name']}.png")
+        fig_path = result_path(f"requirements/top6_{name}.png")
         fig.savefig(fig_path, dpi=160, bbox_inches="tight")
         plt.close(fig)
         print(f"wrote {fig_path}", flush=True)
 
-    table_path = result_path("requirements/top6_summary.md")
-    table_path.write_text("\n".join(md) + "\n", encoding="utf-8")
+        best_eff = {cell: {} for cell in cells}
+        for cell in cells:
+            for row in per_cell[cell]:
+                eff = row["metrics"]["effective_family"]
+                best_eff[cell].setdefault(eff, row)
+        shared = [f for f in ("cccv", "two_step", "three_step", "pulsed")
+                  if all(f in best_eff[c] for c in cells)]
+        shared_md += [f"## {spec['label']}", "",
+                      "Shared families: " + (", ".join(FAMILY_TEXT[f] for f in shared) or "none") + ".", ""]
+        if shared:
+            shared_md += ["| Family | " + " | ".join(cells) + " |", "|---|" + "---|" * len(cells)]
+            for f in shared:
+                cells_txt = [f"{profile_text(best_eff[c][f]['metrics'])}, R={best_eff[c][f]['reward']:.0f}" for c in cells]
+                shared_md.append(f"| {FAMILY_TEXT[f]} | " + " | ".join(cells_txt) + " |")
+            shared_md.append("")
+
+    result_path("requirements/top6_summary.md").write_text("\n".join(md) + "\n", encoding="utf-8")
+    result_path("requirements/common_family_summary.md").write_text("\n".join(shared_md) + "\n", encoding="utf-8")
     write_json(result_path("requirements/top6_summary.json"), all_rows)
-    print(f"wrote {table_path}", flush=True)
+    print(f"wrote {result_path('requirements/top6_summary.md')}", flush=True)
 
 
 def main() -> int:
@@ -2001,52 +1704,41 @@ def main() -> int:
     ap.add_argument("--methods", nargs="+", default=["random_search", "gp_bo"])
     ap.add_argument("--device", default=None)
     ap.add_argument("--n-evals", type=int, default=None)
-    ap.add_argument("--no-resume", action="store_true")
-    ap.add_argument("--shift-reward", action="store_true",
-                    help="Rewrite saved rewards as advantage over CCCV 0.5C")
-    ap.add_argument("--requirements", action="store_true",
-                    help="GP-BO on the energy/time-limit cases")
-    ap.add_argument("--top6", action="store_true",
-                    help="Top-6 table and current figures for the four energy/time cases")
+    ap.add_argument("--no-resume", action="store_true",
+                    help="Re-run every search. Without it, a saved result is reused only if its settings match.")
+    ap.add_argument("--requirements", action="store_true", help="GP-BO on every energy/time-limit case")
+    ap.add_argument("--top6", action="store_true", help="Top-6 tables and current figures for four cases")
     ap.add_argument("--results-dir", default=None,
                     help="Write here instead of results_discrete_current/. A relative path is inside the package.")
-    ap.add_argument("--discrete-current", action="store_true",
-                    help="Restrict commanded current to 1.0, 1.5, 2.0, 3.0, and 4.5 A. On by default.")
+    ap.add_argument("--continuous-current", action="store_true",
+                    help="Allow any current in the search bounds instead of the discrete levels.")
     args = ap.parse_args()
-    if args.discrete_current:
-        set_discrete_current(True)
-    if discrete_current():
-        print(f"discrete current levels {list(_current_levels())}", flush=True)
+    if args.continuous_current:
+        set_discrete_current(False)
+    print(f"discrete current levels {list(_current_levels())}" if discrete_current()
+          else "continuous current", flush=True)
     if args.results_dir:
-        dest = set_results_dir(args.results_dir)
-        print(f"results dir {dest}", flush=True)
+        print(f"results dir {set_results_dir(args.results_dir)}", flush=True)
     opt = OptimizationSpec.load()
-    paths = Paths.load()
-    cells = [c.upper() for c in (args.cells or paths.cells)]
+    cells = [c.upper() for c in (args.cells or Paths.load().cells)]
     device = args.device or opt.device
-    if args.shift_reward:
-        shift_saved_rewards()
-        return 0
+    resume = not args.no_resume
     if args.requirements:
-        n_req = int(args.n_evals if args.n_evals is not None else 40)
-        run_requirements(device=device, cells=cells, n_evals=n_req)
+        run_requirements(device=device, cells=cells, n_evals=args.n_evals or 40, resume=resume)
         return 0
     if args.top6:
-        n_req = int(args.n_evals if args.n_evals is not None else 40)
-        write_top6(device=device, n_evals=n_req)
+        write_top6(device=device, n_evals=args.n_evals or 40, resume=resume)
         return 0
     ok = True
     for method in args.methods:
         for cell in cells:
             print(f"\n======== {method}  {cell} ========", flush=True)
-            summary = run_cell(
-                cell, method, device=device, families=args.families,
-                resume=not args.no_resume, n_evals=args.n_evals,
-            )
+            summary = run_cell(cell, method, device=device, families=args.families,
+                               resume=resume, n_evals=args.n_evals)
             if not summary["any_feasible"]:
                 ok = False
                 print(f"FAIL {cell} {method}: no feasible point")
-    print(f"wrote {RESULTS_DIR}", flush=True)
+    print(f"wrote {config.RESULTS_DIR}", flush=True)
     return 0 if ok else 1
 
 

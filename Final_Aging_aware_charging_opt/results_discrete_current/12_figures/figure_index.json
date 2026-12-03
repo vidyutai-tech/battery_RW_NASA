@@ -1,259 +1,263 @@
 {
-  "case": "e40_t30",
-  "energy_fraction": 0.4,
-  "max_duration_min": 30.0,
-  "archived_no_time_limit": "12_figures/no_time_limit",
-  "trial_logs": "requirements/e40_t30_gp_bo_*.json",
+  "cells": [
+    "RW9",
+    "RW10",
+    "RW11",
+    "RW12"
+  ],
+  "n_cycles": 600,
   "paper_rows": [
     {
       "cell": "RW9",
-      "family": "Two-step",
-      "duration_min": 28.45,
-      "reward": 225.4358453857419,
-      "time_vs_halfc": 44.97098646034817,
-      "deg_vs_halfc": 13.005217520640118,
-      "time_vs_random": -5.240443896424159,
-      "deg_vs_random": -1.000673207680531
+      "family": "CCCV, 2.0/1.5 A",
+      "duration_min": 26.25,
+      "reward": 443.12371446816155,
+      "time_vs_halfc": 49.45442875481386,
+      "deg_vs_halfc": 13.811170378917339,
+      "time_vs_random": 0.0,
+      "deg_vs_random": 0.0
     },
     {
       "cell": "RW10",
-      "family": "Two-step",
-      "duration_min": 25.483333333333334,
-      "reward": 302.532546256939,
-      "time_vs_halfc": 50.357142857142854,
-      "deg_vs_halfc": 16.131314918138408,
-      "time_vs_random": -3.101820633850314,
-      "deg_vs_random": -1.5173509443908246
+      "family": "CCCV, 2.0 A",
+      "duration_min": 24.916666666666668,
+      "reward": 524.5085862331957,
+      "time_vs_halfc": 52.35818992989165,
+      "deg_vs_halfc": 18.515332850200238,
+      "time_vs_random": 0.0,
+      "deg_vs_random": 0.0
     },
     {
       "cell": "RW11",
-      "family": "Two-step",
-      "duration_min": 22.583333333333332,
-      "reward": 392.7464469393791,
-      "time_vs_halfc": 57.88001243394467,
-      "deg_vs_halfc": 15.878377332862923,
-      "time_vs_random": -44.302449414270484,
-      "deg_vs_random": -2.514368179216912
+      "family": "CCCV, 3.0 A",
+      "duration_min": 16.583333333333332,
+      "reward": 774.8895034454229,
+      "time_vs_halfc": 67.5261096605744,
+      "deg_vs_halfc": 25.908390845393942,
+      "time_vs_random": 0.0,
+      "deg_vs_random": 0.0
     },
     {
       "cell": "RW12",
-      "family": "Two-step",
-      "duration_min": 28.833333333333332,
-      "reward": 189.73718675453358,
-      "time_vs_halfc": 49.562682215743436,
-      "deg_vs_halfc": 11.568004181612258,
-      "time_vs_random": -16.65542818610924,
-      "deg_vs_random": -4.431316236057704
+      "family": "CCCV, 4.5/2.0 A",
+      "duration_min": 25.033333333333335,
+      "reward": 461.0070327699185,
+      "time_vs_halfc": 55.16417910447761,
+      "deg_vs_halfc": 15.319766627441746,
+      "time_vs_random": 0.0,
+      "deg_vs_random": 0.0
     }
   ],
   "per_cell": {
     "RW9": {
-      "case": "e40_t30",
-      "energy_fraction": 0.4,
-      "max_duration_min": 30.0,
       "cell": "RW9",
-      "lifetime_anchor": "completed CCCV 0.5C equal-energy charge (longer than 30 min)",
-      "gp_bo": {
-        "family": "two_step",
-        "selection": "best feasible trial whose second current is actually used",
-        "params": {
-          "family_id": "two_step",
-          "i1": 2.0,
-          "i2": 1.5,
-          "soc_switch": 0.4028627543947257
-        },
-        "duration_min": 28.45,
-        "q_total": 0.00012149015303932166,
-        "reward_in_30min_search": 225.4358453857419,
-        "retention_pct_at_600": 82.60104350412803
+      "random_winner": {
+        "family": "cccv",
+        "reward": 443.12371446816155,
+        "q_total": 0.00014463809441827636,
+        "duration_min": 26.25,
+        "peak_t": 27.79623036153801,
+        "feasible": true
       },
-      "random": {
-        "family": "two_step",
-        "selection": "best main-search random trial that delivers 40% energy within 30 min",
-        "params": {
-          "family_id": "two_step",
-          "i1": 2.0,
-          "i2": 1.5,
-          "soc_switch": 0.45976293350329717
-        },
-        "duration_min": 27.033333333333335,
-        "q_total": 0.00012028647847674249,
-        "retention_pct_at_600": 82.77342522252725
+      "gp_bo_winner": {
+        "family": "cccv",
+        "reward": 443.12371446816155,
+        "q_total": 0.00014463809441827636,
+        "duration_min": 26.25,
+        "peak_t": 27.79623036153801,
+        "feasible": true
       },
-      "cccv_0.5C_completed": {
-        "duration_min": 51.7,
-        "q_total": 0.00013965222922207552,
-        "i_cc": 1.0,
-        "retention_pct_at_600": 80.0
-      },
-      "cccv_1C": {
-        "duration_min": 27.533333333333335,
-        "q_total": 0.00012171238261345035,
-        "i_cc": 2.0,
-        "retention_pct_at_600": 82.56921736352625
+      "gp_bo_health": {
+        "family": "cccv",
+        "reward": 443.12371446816155,
+        "q_total": 0.00014463809441827636,
+        "duration_min": 26.25,
+        "peak_t": 27.79623036153801,
+        "feasible": true
       },
       "retention_pct_at_600": {
-        "CCCV 0.5C": 80.0,
-        "CCCV 1C": 82.56921736352625,
-        "Random": 82.77342522252725,
-        "GP-BO": 82.60104350412803
-      }
+        "CCCV 1.0 A": 80.0,
+        "CCCV 2.0 A": 82.76223407578347,
+        "CCCV 4.5 A": 81.80277696519623,
+        "Random": 82.76223407578347,
+        "GP-BO (min Q)": 82.76223407578347,
+        "GP-BO (max R)": 82.76223407578347
+      },
+      "n_cycles": 600,
+      "lifetime_mode": "session_Q_index_affine",
+      "lifetime_anchor": "CCCV 1.0 A",
+      "lifetime_note": "Index: cumulative session Q_loss, scaled so CCCV 1.0 A reaches 80% at 600 cycles (an assumed anchor, not a fitted capacity fade)",
+      "lifetime_scale": 198.63100374242742
     },
     "RW10": {
-      "case": "e40_t30",
-      "energy_fraction": 0.4,
-      "max_duration_min": 30.0,
       "cell": "RW10",
-      "lifetime_anchor": "completed CCCV 0.5C equal-energy charge (longer than 30 min)",
-      "gp_bo": {
-        "family": "two_step",
-        "selection": "best feasible trial whose second current is actually used",
-        "params": {
-          "family_id": "two_step",
-          "i1": 2.0,
-          "i2": 1.5,
-          "soc_switch": 0.5353268264033857
-        },
-        "duration_min": 25.483333333333334,
-        "q_total": 0.00011847553706722413,
-        "reward_in_30min_search": 302.532546256939,
-        "retention_pct_at_600": 83.22626298362768
-      },
-      "random": {
+      "random_winner": {
         "family": "cccv",
-        "selection": "best main-search random trial that delivers 40% energy within 30 min",
-        "params": {
-          "family_id": "cccv",
-          "i_cc": 2.0,
-          "v_cv": 4.2,
-          "i_cutoff": 0.05
-        },
-        "duration_min": 24.716666666666665,
-        "q_total": 0.00011670471694254774,
-        "retention_pct_at_600": 83.47697525562833
+        "reward": 524.5085862331957,
+        "q_total": 0.00013475624493949705,
+        "duration_min": 24.916666666666668,
+        "peak_t": 26.80581243028284,
+        "feasible": true
       },
-      "cccv_0.5C_completed": {
-        "duration_min": 51.333333333333336,
-        "q_total": 0.00014126313885997363,
-        "i_cc": 1.0,
-        "retention_pct_at_600": 80.0
+      "gp_bo_winner": {
+        "family": "cccv",
+        "reward": 524.5085862331957,
+        "q_total": 0.00013475624493949705,
+        "duration_min": 24.916666666666668,
+        "peak_t": 26.80581243028284,
+        "feasible": true
       },
-      "cccv_1C": {
-        "duration_min": 24.716666666666665,
-        "q_total": 0.00011670471694254774,
-        "i_cc": 2.0,
-        "retention_pct_at_600": 83.47697525562833
+      "gp_bo_health": {
+        "family": "cccv",
+        "reward": 524.5085862331957,
+        "q_total": 0.00013475624493949705,
+        "duration_min": 24.916666666666668,
+        "peak_t": 26.80581243028284,
+        "feasible": true
       },
       "retention_pct_at_600": {
-        "CCCV 0.5C": 80.0,
-        "CCCV 1C": 83.47697525562833,
-        "Random": 83.47697525562833,
-        "GP-BO": 83.22626298362768
-      }
+        "CCCV 1.0 A": 80.0,
+        "CCCV 2.0 A": 83.70306657004005,
+        "CCCV 4.5 A": 83.0545180378185,
+        "Random": 83.70306657004005,
+        "GP-BO (min Q)": 83.70306657004005,
+        "GP-BO (max R)": 83.70306657004005
+      },
+      "n_cycles": 600,
+      "lifetime_mode": "session_Q_index_affine",
+      "lifetime_anchor": "CCCV 1.0 A",
+      "lifetime_note": "Index: cumulative session Q_loss, scaled so CCCV 1.0 A reaches 80% at 600 cycles (an assumed anchor, not a fitted capacity fade)",
+      "lifetime_scale": 201.56064551067695
     },
     "RW11": {
-      "case": "e40_t30",
-      "energy_fraction": 0.4,
-      "max_duration_min": 30.0,
       "cell": "RW11",
-      "lifetime_anchor": "completed CCCV 0.5C equal-energy charge (longer than 30 min)",
-      "gp_bo": {
-        "family": "two_step",
-        "selection": "best feasible trial whose second current is actually used",
-        "params": {
-          "family_id": "two_step",
-          "i1": 3.0,
-          "i2": 2.0,
-          "soc_switch": 0.3276936774727226
-        },
-        "duration_min": 22.583333333333332,
-        "q_total": 0.00011303749451474072,
-        "reward_in_30min_search": 392.7464469393791,
-        "retention_pct_at_600": 83.17567546657259
-      },
-      "random": {
+      "random_winner": {
         "family": "cccv",
-        "selection": "best main-search random trial that delivers 40% energy within 30 min",
-        "params": {
-          "family_id": "cccv",
-          "i_cc": 4.5,
-          "v_cv": 4.062409499988366,
-          "i_cutoff": 0.24846258211069858
-        },
-        "duration_min": 15.65,
-        "q_total": 0.00011026502579338649,
-        "retention_pct_at_600": 83.58832539062728
+        "reward": 774.8895034454229,
+        "q_total": 0.00012790638626690838,
+        "duration_min": 16.583333333333332,
+        "peak_t": 28.383068262369996,
+        "feasible": true
       },
-      "cccv_0.5C_completed": {
-        "duration_min": 53.61666666666667,
-        "q_total": 0.00013437388739161816,
-        "i_cc": 1.0,
-        "retention_pct_at_600": 80.0
+      "gp_bo_winner": {
+        "family": "cccv",
+        "reward": 774.8895034454229,
+        "q_total": 0.00012790638626690838,
+        "duration_min": 16.583333333333332,
+        "peak_t": 28.383068262369996,
+        "feasible": true
       },
-      "cccv_1C": {
-        "duration_min": 25.95,
-        "q_total": 0.00010967708837922451,
-        "i_cc": 2.0,
-        "retention_pct_at_600": 83.6758330791484
+      "gp_bo_health": {
+        "family": "cccv",
+        "reward": 774.8895034454229,
+        "q_total": 0.00012790638626690838,
+        "duration_min": 16.583333333333332,
+        "peak_t": 28.383068262369996,
+        "feasible": true
       },
       "retention_pct_at_600": {
-        "CCCV 0.5C": 80.0,
-        "CCCV 1C": 83.6758330791484,
-        "Random": 83.58832539062728,
-        "GP-BO": 83.17567546657259
-      }
+        "CCCV 1.0 A": 80.0,
+        "CCCV 2.0 A": 84.54491296257414,
+        "CCCV 4.5 A": 84.74889094231861,
+        "Random": 85.1816781690788,
+        "GP-BO (min Q)": 85.1816781690788,
+        "GP-BO (max R)": 85.1816781690788
+      },
+      "n_cycles": 600,
+      "lifetime_mode": "session_Q_index_affine",
+      "lifetime_anchor": "CCCV 1.0 A",
+      "lifetime_note": "Index: cumulative session Q_loss, scaled so CCCV 1.0 A reaches 80% at 600 cycles (an assumed anchor, not a fitted capacity fade)",
+      "lifetime_scale": 193.08811524077083
     },
     "RW12": {
-      "case": "e40_t30",
-      "energy_fraction": 0.4,
-      "max_duration_min": 30.0,
       "cell": "RW12",
-      "lifetime_anchor": "completed CCCV 0.5C equal-energy charge (longer than 30 min)",
-      "gp_bo": {
-        "family": "two_step",
-        "selection": "best feasible trial whose second current is actually used",
-        "params": {
-          "family_id": "two_step",
-          "i1": 2.0,
-          "i2": 1.5,
-          "soc_switch": 0.4028627543947257
-        },
-        "duration_min": 28.833333333333332,
-        "q_total": 0.00012429102659695232,
-        "reward_in_30min_search": 189.73718675453358,
-        "retention_pct_at_600": 82.31360083632245
-      },
-      "random": {
+      "random_winner": {
         "family": "cccv",
-        "selection": "best main-search random trial that delivers 40% energy within 30 min",
-        "params": {
-          "family_id": "cccv",
-          "i_cc": 2.0,
-          "v_cv": 4.2,
-          "i_cutoff": 0.05
-        },
-        "duration_min": 24.716666666666665,
-        "q_total": 0.00011901700665727846,
-        "retention_pct_at_600": 83.0640847964618
+        "reward": 461.0070327699185,
+        "q_total": 0.00014053492392583633,
+        "duration_min": 25.033333333333335,
+        "peak_t": 27.04149835076148,
+        "feasible": true
       },
-      "cccv_0.5C_completed": {
-        "duration_min": 57.166666666666664,
-        "q_total": 0.0001405498376992509,
-        "i_cc": 1.0,
-        "retention_pct_at_600": 80.0
+      "gp_bo_winner": {
+        "family": "cccv",
+        "reward": 461.0070327699185,
+        "q_total": 0.00014053492392583633,
+        "duration_min": 25.033333333333335,
+        "peak_t": 27.04149835076148,
+        "feasible": true
       },
-      "cccv_1C": {
-        "duration_min": 24.716666666666665,
-        "q_total": 0.00011901700665727846,
-        "i_cc": 2.0,
-        "retention_pct_at_600": 83.0640847964618
+      "gp_bo_health": {
+        "family": "cccv",
+        "reward": 461.0070327699185,
+        "q_total": 0.00014053492392583633,
+        "duration_min": 25.033333333333335,
+        "peak_t": 27.04149835076148,
+        "feasible": true
       },
       "retention_pct_at_600": {
-        "CCCV 0.5C": 80.0,
-        "CCCV 1C": 83.0640847964618,
-        "Random": 83.0640847964618,
-        "GP-BO": 82.31360083632245
-      }
+        "CCCV 1.0 A": 80.0,
+        "CCCV 2.0 A": 82.81651382554766,
+        "CCCV 4.5 A": 82.51492965562112,
+        "Random": 83.06395332548834,
+        "GP-BO (min Q)": 83.06395332548834,
+        "GP-BO (max R)": 83.06395332548834
+      },
+      "n_cycles": 600,
+      "lifetime_mode": "session_Q_index_affine",
+      "lifetime_anchor": "CCCV 1.0 A",
+      "lifetime_note": "Index: cumulative session Q_loss, scaled so CCCV 1.0 A reaches 80% at 600 cycles (an assumed anchor, not a fitted capacity fade)",
+      "lifetime_scale": 200.85217018664594
     }
+  },
+  "provenance": {
+    "stage": "12_figures",
+    "project": "Final_Aging_aware_charging_opt",
+    "created_utc": "2026-12-03T10:20:11+00:00",
+    "git_commit": "4bf210397eb5523e035b6793954c7f61eaee0282",
+    "host": "gpu-infer-4.cdis.local",
+    "packages": {
+      "python": "3.12.3",
+      "numpy": "1.26.4",
+      "scipy": "1.17.1",
+      "matplotlib": "3.10.9",
+      "torch": "2.12.0+cu130",
+      "skopt": "0.10.2"
+    },
+    "settings_sha256": "54361436c14ecd4c09f9b7dc417a25e2e03059a07759b2d0e6874ab509568fdd",
+    "inputs": [
+      {
+        "path": "/data/battery_RW_NASA/.claude/worktrees/temperature-digital-twin-review-aecde3/Final_Aging_aware_charging_opt/results_discrete_current/random_search_RW9_summary.json",
+        "sha256": "5bf81ac3e922db5929883045b37f0145ce8c83903c457935967b1b697ed2323d"
+      },
+      {
+        "path": "/data/battery_RW_NASA/.claude/worktrees/temperature-digital-twin-review-aecde3/Final_Aging_aware_charging_opt/results_discrete_current/random_search_RW10_summary.json",
+        "sha256": "851338b52473fcac5292375509a9185b8ad623075e6994e1e15fc359f73b0937"
+      },
+      {
+        "path": "/data/battery_RW_NASA/.claude/worktrees/temperature-digital-twin-review-aecde3/Final_Aging_aware_charging_opt/results_discrete_current/random_search_RW11_summary.json",
+        "sha256": "d6c67b427f264644fdd05e417dd75bc0d3023be200a49ea602d81c2e0fa98ffb"
+      },
+      {
+        "path": "/data/battery_RW_NASA/.claude/worktrees/temperature-digital-twin-review-aecde3/Final_Aging_aware_charging_opt/results_discrete_current/random_search_RW12_summary.json",
+        "sha256": "1651ddaba7ead22a490f322ad0ad66590b4d77dc8d8cd85330c015a3bf701172"
+      },
+      {
+        "path": "/data/battery_RW_NASA/.claude/worktrees/temperature-digital-twin-review-aecde3/Final_Aging_aware_charging_opt/results_discrete_current/gp_bo_RW9_summary.json",
+        "sha256": "23756a3cadd2dd87547e0b97916263267e69a2c379f224ff82c05f9e0e668f0a"
+      },
+      {
+        "path": "/data/battery_RW_NASA/.claude/worktrees/temperature-digital-twin-review-aecde3/Final_Aging_aware_charging_opt/results_discrete_current/gp_bo_RW10_summary.json",
+        "sha256": "93153733dc3bc78cf93cb39978dd2cb3cfce6a5e89609b5f09a949b6b56bf0db"
+      },
+      {
+        "path": "/data/battery_RW_NASA/.claude/worktrees/temperature-digital-twin-review-aecde3/Final_Aging_aware_charging_opt/results_discrete_current/gp_bo_RW11_summary.json",
+        "sha256": "faaabfec9a24ecd745074612919762f279374783d5638d766e8859ac0f07fe76"
+      },
+      {
+        "path": "/data/battery_RW_NASA/.claude/worktrees/temperature-digital-twin-review-aecde3/Final_Aging_aware_charging_opt/results_discrete_current/gp_bo_RW12_summary.json",
+        "sha256": "98667725e9f5640e141b9d2c59e891b042ef5bb922edc540441d0f4782fe85ea"
+      }
+    ]
   }
 }
