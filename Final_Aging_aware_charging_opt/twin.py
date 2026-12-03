@@ -8,26 +8,17 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Dict, Tuple
+from typing import Dict, Optional, Tuple
 
 import numpy as np
 
 from config import OCV_NPZ, Paths
 
-"""Inference-only Battery Digital Twin.
-
-Architecture is a verbatim copy of ``rw_transfer.models.digital_twin.BatteryDigitalTwin``
-(v9 Transformer decoder). Training code is not included. Checkpoints are the
-inherited ``.pt`` files listed in ``configs/paths.yaml``.
-"""
-
-
-from pathlib import Path
-from typing import Dict, Optional, Tuple
-
-import numpy as np
 import torch
 import torch.nn as nn
+
+# The architecture is a copy of ``rw_transfer.models.digital_twin.BatteryDigitalTwin``
+# (v9 Transformer decoder); the checkpoints are listed in ``config.CHECKPOINTS``.
 
 
 class BatteryDigitalTwin(nn.Module):
@@ -240,10 +231,12 @@ class FrozenBDT:
         ])
         v_pred, t_pred = self.predict_traj(state["age"], state["v0"], state["t0"], profile)
         v_traj, t_traj = v_pred[pad:], t_pred[pad:]
+        # Keep only the samples below the ceiling: the caller steps the current
+        # down instead of letting the voltage cross the limit.
         over = np.flatnonzero(v_traj >= v_ceiling)
         terminated = bool(over.size)
         if terminated:
-            cut = int(over[0]) + 1
+            cut = int(over[0])
             v_traj, t_traj = v_traj[:cut], t_traj[:cut]
         next_state = {
             "v0": float(v_traj[-1]) if v_traj.size else state["v0"],

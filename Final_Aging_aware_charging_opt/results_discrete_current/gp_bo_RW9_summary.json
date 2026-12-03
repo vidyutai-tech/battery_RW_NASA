@@ -1,6 +1,7 @@
 {
   "cell": "RW9",
   "method": "gp_bo",
+  "case": "main",
   "families": [
     "cccv",
     "two_step",
@@ -9,10 +10,11 @@
   ],
   "n_evals_per_family": 80,
   "reward_scale": 1000.0,
+  "reward_reference": "CCCV 1.0 A",
+  "reward_shift_added": 1291.0555378526149,
   "gp_bo_seed": 42,
   "device": "cuda:0",
-  "checkpoint": "/data/battery_RW_NASA/outputs/twin_source/20260610_111409/twin_source_RW9.pt",
-  "checkpoint_sha256": "493b85dbb0924622e0a355a620f0fcf4a721c47d2971ea6fe8ec742404855404",
+  "checkpoint": "/data/battery_RW_NASA/.claude/worktrees/temperature-digital-twin-review-aecde3/outputs/twin_source/20260610_111409/twin_source_RW9.pt",
   "start_state": {
     "soc": 0.2,
     "v0": 3.737303728639184,
@@ -21,6 +23,18 @@
     "prev_i": 0.0
   },
   "v_nom": 3.8454727683514562,
+  "session": {
+    "soc_start": 0.2,
+    "ambient_t0_c": 24.0,
+    "v_max": 4.2,
+    "v_nom_fallback": 3.7,
+    "max_duration_min": 150.0,
+    "decision_interval_s": 30,
+    "bdt_switch_pad": 5,
+    "constraint_mode": "energy",
+    "energy_fraction": 0.4,
+    "thermal_model": "lumped"
+  },
   "reward": {
     "w_soc": 2.5,
     "w_loss": 7500.0,
@@ -33,151 +47,165 @@
   },
   "baselines": [
     {
-      "name": "CCCV 0.5C",
-      "c_rate": 0.5,
+      "name": "CCCV 1.0 A",
+      "i_cc": 1.0,
+      "c_rate": 0.45454545454545453,
+      "max_duration_min": 150.0,
       "params": {
         "family_id": "cccv",
         "i_cc": 1.0,
-        "v_cv": 4.2,
-        "i_cutoff": 0.05
+        "v_cv": 4.2
       },
-      "loss": 0.05169999999998254,
+      "loss": 0.05193333333340888,
       "metrics": {
         "reward": 0.0,
-        "loss": 0.05169999999998254,
+        "loss": 0.05193333333340888,
         "feasible": true,
-        "soc_reward": 0.9788510101010097,
-        "qloss_penalty": 1.0473917191655664,
-        "time_penalty": 1.013512935895036,
-        "time_penalty_raw": 0.9213753962682145,
-        "e_delivered_j": 12183.093577861786,
+        "soc_reward": 0.9835858585858586,
+        "qloss_penalty": 1.2586151974753386,
+        "time_penalty": 1.016026198963135,
+        "time_penalty_raw": 0.9236601808755772,
+        "e_delivered_j": 12183.990898609161,
         "e_required_j": 12182.457730137416,
-        "e_norm": 1.0000521937148033,
-        "delta_soc": 0.3915404040404039,
-        "soc_end": 0.5916666666666666,
-        "q_calendar": 0.0001378802430863357,
-        "q_cyclic": 1.7719861357398262e-06,
-        "q_total": 0.00013965222922207552,
-        "qloss_total": 0.00013965222922207552,
-        "ah_throughput": 0.8616666666666667,
+        "e_norm": 1.0001258505061712,
+        "delta_soc": 0.3934343434343434,
+        "soc_end": 0.5934343434343434,
+        "q_calendar": 0.0001655282588612256,
+        "q_cyclic": 2.2871008021528757e-06,
+        "q_total": 0.00016781535966337848,
+        "ah_throughput": 0.8655555555555555,
         "nominal_c_rate": 0.45454545454545453,
-        "mean_soc": 0.3958964646464646,
-        "duration_s": 3102.0,
-        "duration_h": 0.8616666666666667,
-        "duration_min": 51.7,
-        "peak_v": 3.9909050464630127,
-        "peak_t": 23.92595863342285,
-        "mean_t": 21.359838263747157,
-        "mean_charge_c_rate": 0.45454545454545453,
-        "ah_charge": 0.8616666666666667,
+        "mean_soc": 0.39678030303030304,
+        "duration_s": 3116.0,
+        "duration_h": 0.8655555555555555,
+        "duration_min": 51.93333333333333,
+        "peak_v": 3.937901496887207,
+        "peak_t": 24.11292553358619,
+        "mean_t": 23.972127592245418,
         "end_reason": "energy target",
         "energy_shortfall": 0.0,
         "penalty": 0.0,
-        "reward_raw": -1082.0536449595927,
-        "loss_raw": 1082.1053449595927
+        "levels_used": [
+          1.0
+        ],
+        "stages_reached": 1,
+        "n_stages": 1,
+        "effective_family": "cccv",
+        "reward_raw": -1291.0555378526149,
+        "loss_raw": 1291.1074711859483
       },
       "end_reason": "energy target",
-      "duration_s": 3102,
-      "loss_raw": 1082.1053449595927,
-      "reward_zero": "CCCV 0.5C"
+      "duration_s": 3116,
+      "reference": true,
+      "loss_raw": 1291.1074711859483
     },
     {
-      "name": "CCCV 1C",
-      "c_rate": 1.0,
+      "name": "CCCV 2.0 A",
+      "i_cc": 2.0,
+      "c_rate": 0.9090909090909091,
+      "max_duration_min": 150.0,
       "params": {
         "family_id": "cccv",
         "i_cc": 2.0,
-        "v_cv": 4.2,
-        "i_cutoff": 0.05
+        "v_cv": 4.2
       },
-      "loss": -358.1513310509903,
+      "loss": -443.09746446816155,
       "metrics": {
-        "reward": 384.33815088332926,
-        "loss": -358.1513310509903,
+        "reward": 443.12371446816155,
+        "loss": -443.09746446816155,
         "feasible": true,
-        "soc_reward": 0.9318181818181817,
-        "qloss_penalty": 0.9128428696008777,
-        "time_penalty": 0.7166908062935674,
-        "time_penalty_raw": 0.6515370966305157,
-        "e_delivered_j": 12185.221112728119,
+        "soc_reward": 0.9349747474747473,
+        "qloss_penalty": 1.0847857081370726,
+        "time_penalty": 0.6981208627221279,
+        "time_penalty_raw": 0.6346553297473889,
+        "e_delivered_j": 12188.42205953598,
         "e_required_j": 12182.457730137416,
-        "e_norm": 1.000226832930753,
-        "delta_soc": 0.3727272727272727,
-        "soc_end": 0.5729797979797979,
-        "q_calendar": 0.00011663260138830774,
-        "q_cyclic": 5.079781225142616e-06,
-        "q_total": 0.00012171238261345035,
-        "qloss_total": 0.00012171238261345035,
-        "ah_throughput": 0.8205555555555556,
-        "nominal_c_rate": 0.8127889060092449,
-        "mean_soc": 0.4022203343972412,
-        "duration_s": 1652.0,
-        "duration_h": 0.4588888888888889,
-        "duration_min": 27.533333333333335,
-        "peak_v": 4.20026159286499,
-        "peak_t": 23.988988876342773,
-        "mean_t": 23.40353953405385,
-        "mean_charge_c_rate": 0.8127889060092449,
-        "ah_charge": 0.8205555555555556,
+        "e_norm": 1.000489583426488,
+        "delta_soc": 0.37398989898989893,
+        "soc_end": 0.5739898989898989,
+        "q_calendar": 0.0001370301712219891,
+        "q_cyclic": 7.607923196287254e-06,
+        "q_total": 0.00014463809441827636,
+        "ah_throughput": 0.8227777777777778,
+        "nominal_c_rate": 0.8548340548340547,
+        "mean_soc": 0.3961489498156165,
+        "duration_s": 1575.0,
+        "duration_h": 0.4375,
+        "duration_min": 26.25,
+        "peak_v": 4.199365139007568,
+        "peak_t": 27.79623036153801,
+        "mean_t": 26.233704390728676,
         "end_reason": "energy target",
         "energy_shortfall": 0.0,
-        "penalty": 26.159286499005674,
-        "reward_raw": -697.7154940762634,
-        "loss_raw": 723.9023139086024
+        "penalty": 0.0,
+        "levels_used": [
+          2.0,
+          1.5
+        ],
+        "stages_reached": 1,
+        "n_stages": 1,
+        "effective_family": "cccv",
+        "reward_raw": -847.9318233844533,
+        "loss_raw": 847.9580733844533
       },
       "end_reason": "energy target",
-      "duration_s": 1652,
-      "loss_raw": 723.9023139086024,
-      "reward_zero": "CCCV 0.5C"
+      "duration_s": 1575,
+      "loss_raw": 847.9580733844533
     },
     {
-      "name": "CCCV 2C",
-      "c_rate": 2.0,
+      "name": "CCCV 4.5 A",
+      "i_cc": 4.5,
+      "c_rate": 2.0454545454545454,
+      "max_duration_min": 150.0,
       "params": {
         "family_id": "cccv",
         "i_cc": 4.5,
-        "v_cv": 4.2,
-        "i_cutoff": 0.05
+        "v_cv": 4.2
       },
-      "loss": 162.1092155667202,
+      "loss": -403.56364064957984,
       "metrics": {
-        "reward": 257.5179434990173,
-        "loss": 162.1092155667202,
-        "feasible": false,
-        "soc_reward": 0.9164299242424243,
-        "qloss_penalty": 0.9960941315116759,
-        "time_penalty": 0.7448714941913238,
-        "time_penalty_raw": 0.6771559038102943,
-        "e_delivered_j": 12184.08489370346,
+        "reward": 403.58782398291316,
+        "loss": -403.56364064957984,
+        "feasible": true,
+        "soc_reward": 0.9250315656565654,
+        "qloss_penalty": 1.1451650731726162,
+        "time_penalty": 0.6673342063536509,
+        "time_penalty_raw": 0.6066674603215008,
+        "e_delivered_j": 12184.829617500305,
         "e_required_j": 12182.457730137416,
-        "e_norm": 1.0001335661163033,
-        "delta_soc": 0.3665719696969697,
-        "soc_end": 0.5671401515151515,
-        "q_calendar": 0.0001287145118091161,
-        "q_cyclic": 4.098039059107367e-06,
-        "q_total": 0.00013281255086822346,
-        "qloss_total": 0.00013281255086822346,
-        "ah_throughput": 0.8077083333333334,
-        "nominal_c_rate": 0.7458829263287502,
-        "mean_soc": 0.43670758088788564,
-        "duration_s": 1772.0,
-        "duration_h": 0.4922222222222222,
-        "duration_min": 29.533333333333335,
-        "peak_v": 4.204195976257324,
-        "peak_t": 24.646936416625977,
-        "mean_t": 23.778645952452923,
-        "mean_charge_c_rate": 0.7458829263287502,
-        "ah_charge": 0.8077083333333334,
+        "e_norm": 1.000194696949945,
+        "delta_soc": 0.37001262626262615,
+        "soc_end": 0.5700126262626262,
+        "q_calendar": 0.00014277223788566,
+        "q_cyclic": 9.9164385373555e-06,
+        "q_total": 0.0001526886764230155,
+        "ah_throughput": 0.8140277777777778,
+        "nominal_c_rate": 0.9180189211202305,
+        "mean_soc": 0.41127248536362937,
+        "duration_s": 1451.0,
+        "duration_h": 0.40305555555555556,
+        "duration_min": 24.183333333333334,
+        "peak_v": 4.199281692504883,
+        "peak_t": 28.191111033751564,
+        "mean_t": 27.212131198451242,
         "end_reason": "energy target",
         "energy_shortfall": 0.0,
-        "penalty": 419.59762573240414,
-        "reward_raw": -824.5357014605754,
-        "loss_raw": 1244.162860526313
+        "penalty": 0.0,
+        "levels_used": [
+          4.5,
+          3.0,
+          2.0,
+          1.5
+        ],
+        "stages_reached": 1,
+        "n_stages": 1,
+        "effective_family": "cccv",
+        "reward_raw": -887.4677138697017,
+        "loss_raw": 887.491897203035
       },
       "end_reason": "energy target",
-      "duration_s": 1772,
-      "loss_raw": 1244.162860526313,
-      "reward_zero": "CCCV 0.5C"
+      "duration_s": 1451,
+      "loss_raw": 887.491897203035
     }
   ],
   "best_by_family": {
@@ -185,77 +213,92 @@
       "best_params": {
         "family_id": "cccv",
         "i_cc": 2.0,
-        "v_cv": 4.1954431625652635,
-        "i_cutoff": 0.5
+        "v_cv": 4.2
       },
-      "best_loss": -371.2514252551729,
-      "best_reward": 371.2794252551729,
+      "best_loss": -443.09746446816155,
+      "best_reward": 443.12371446816155,
       "feasible": true,
-      "q_total": 0.00012260820102328633,
-      "duration_min": 28.0,
-      "peak_t": 23.988988876342773,
-      "end_reason": "energy target",
-      "best_reward_raw": -710.7742197044198,
-      "best_loss_raw": 710.8022197044198
+      "effective_family": "cccv",
+      "levels_used": [
+        2.0,
+        1.5
+      ],
+      "q_total": 0.00014463809441827636,
+      "duration_min": 26.25,
+      "peak_t": 27.79623036153801,
+      "peak_v": 4.199365139007568,
+      "end_reason": "energy target"
     },
     "two_step": {
       "best_params": {
         "family_id": "two_step",
         "i1": 2.0,
         "i2": 1.5,
-        "soc_switch": 0.32
+        "soc_switch": 0.5658800648736209
       },
-      "best_loss": -351.7450674949997,
-      "best_reward": 351.77550082833307,
+      "best_loss": -443.09746446816155,
+      "best_reward": 443.12371446816155,
       "feasible": true,
-      "q_total": 0.00012169547017867115,
-      "duration_min": 30.433333333333334,
-      "peak_t": 23.988988876342773,
-      "end_reason": "energy target",
-      "best_reward_raw": -730.2781441312596,
-      "best_loss_raw": 730.308577464593
+      "effective_family": "cccv",
+      "levels_used": [
+        2.0,
+        1.5
+      ],
+      "q_total": 0.00014463809441827636,
+      "duration_min": 26.25,
+      "peak_t": 27.79623036153801,
+      "peak_v": 4.199365139007568,
+      "end_reason": "energy target"
     },
     "three_step": {
       "best_params": {
         "family_id": "three_step",
-        "i1": 2.0,
-        "i2": 1.5,
-        "i3": 1.0,
-        "soc1": 0.352139001457,
-        "soc2": 0.682297378719219
+        "i1": 3.0,
+        "i2": 2.0,
+        "i3": 1.5,
+        "soc1": 0.3680914011476143,
+        "soc2": 0.5454481623221423
       },
-      "best_loss": -361.8467756867218,
-      "best_reward": 361.87630902005515,
+      "best_loss": -414.21894391792307,
+      "best_reward": 414.24342725125643,
       "feasible": true,
-      "q_total": 0.00012174953310851603,
-      "duration_min": 29.533333333333335,
-      "peak_t": 23.988988876342773,
-      "end_reason": "energy target",
-      "best_reward_raw": -720.1773359395376,
-      "best_loss_raw": 720.2068692728709
+      "effective_family": "cccv",
+      "levels_used": [
+        3.0,
+        2.0,
+        1.5
+      ],
+      "q_total": 0.00015089400963953933,
+      "duration_min": 24.483333333333334,
+      "peak_t": 28.12139712147103,
+      "peak_v": 4.199963569641113,
+      "end_reason": "energy target"
     },
     "pulsed": {
       "best_params": {
         "family_id": "pulsed",
-        "i_charge": 2.0,
+        "i_charge": 3.0,
         "pulse_on_min": 1.0,
-        "pulse_rest_min": 0.5,
         "rest_fraction": 0.5,
-        "i_floor": 1.5
+        "pulse_rest_min": 0.5,
+        "i_floor": 1.0
       },
-      "best_loss": -149.62933580687388,
-      "best_reward": 149.66693580687388,
+      "best_loss": -420.8444661863824,
+      "best_reward": 420.86898285304903,
       "feasible": true,
-      "q_total": 0.0001375786202145782,
-      "duration_min": 37.6,
-      "peak_t": 23.988988876342773,
-      "end_reason": "energy target",
-      "best_reward_raw": -932.3867091527188,
-      "best_loss_raw": 932.4243091527188
+      "effective_family": "pulsed",
+      "levels_used": [
+        3.0
+      ],
+      "q_total": 0.0001515007810664693,
+      "duration_min": 24.516666666666666,
+      "peak_t": 27.45587465457516,
+      "peak_v": 4.153835296630859,
+      "end_reason": "energy target"
     }
   },
   "any_feasible": true,
-  "wall_clock_s": 145.84468052582815,
+  "wall_clock_s": 107.33813835401088,
   "energy_fraction": 0.4,
   "max_duration_min": 150.0,
   "discrete_current": true,
@@ -266,11 +309,12 @@
     3.0,
     4.5
   ],
+  "fingerprint": "432be42854829fca1650b4a6516246931245e9f26529b42262ce451e1dc34945",
   "provenance": {
     "stage": "gp_bo",
     "project": "Final_Aging_aware_charging_opt",
-    "created_utc": "2026-09-28T10:36:31+00:00",
-    "git_commit": "487dbe8f07e81231ba421ddb411fa0aff5330b87",
+    "created_utc": "2026-12-03T10:00:11+00:00",
+    "git_commit": "4bf210397eb5523e035b6793954c7f61eaee0282",
     "host": "gpu-infer-4.cdis.local",
     "packages": {
       "python": "3.12.3",
@@ -280,14 +324,20 @@
       "torch": "2.12.0+cu130",
       "skopt": "0.10.2"
     },
-    "settings_sha256": "e12637373816a1eaff10ccfac7e42de1e717ee8f26d05f0fbb98f3669206cef6",
+    "settings_sha256": "54361436c14ecd4c09f9b7dc417a25e2e03059a07759b2d0e6874ab509568fdd",
     "inputs": [
       {
-        "path": "/data/battery_RW_NASA/outputs/twin_source/20260610_111409/twin_source_RW9.pt",
+        "path": "/data/battery_RW_NASA/.claude/worktrees/temperature-digital-twin-review-aecde3/outputs/twin_source/20260610_111409/twin_source_RW9.pt",
         "sha256": "493b85dbb0924622e0a355a620f0fcf4a721c47d2971ea6fe8ec742404855404"
+      },
+      {
+        "path": "/data/battery_RW_NASA/.claude/worktrees/temperature-digital-twin-review-aecde3/Final_Aging_aware_charging_opt/thermal_params.json",
+        "sha256": "e4c1e1ed5654fb582234a9498ac7482724aa265a54519534030627d0799e7390"
+      },
+      {
+        "path": "/data/battery_RW_NASA/.claude/worktrees/temperature-digital-twin-review-aecde3/Final_Aging_aware_charging_opt/ocv_curves.npz",
+        "sha256": "9ea63807818f20692cf80dcf599df01bc1e74294a6e65677ae1bfc6fcc9b65b6"
       }
     ]
-  },
-  "reward_zero": "CCCV 0.5C",
-  "reward_shift_added": 1082.0536449595927
+  }
 }

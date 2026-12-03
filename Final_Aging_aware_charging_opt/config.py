@@ -1,13 +1,13 @@
-"""Settings for the final aging-aware charging optimization.
+"""Settings for the aging-aware discrete charging optimization.
 
-Updated GP-BO (the run this package reproduces):
-
-- Reward weights put SOC, degradation, and time on the same scale as a 0.5C
-  CCCV charge: ``w_soc = 2.5``, ``w_loss = 7500``, ``w_time = 1.1``.
-- The finished reward is multiplied by 1000 so profile-to-profile gaps are larger.
-- Every GP-BO search uses seed 42.
-- Charge current is capped at the minimum training-window maximum across
-  RW9–RW12 (4.616 A), not the old 6 A bound.
+- Reward weights put SOC, degradation, and time on about the same scale for a
+  CCCV 1.0 A charge: ``w_soc = 2.5``, ``w_loss = 7500``, ``w_time = 1.1``.
+- The finished reward is multiplied by ``REWARD_SCALE`` (1000) and reported as
+  the advantage over ``REFERENCE_BASELINE`` (CCCV 1.0 A with the same energy
+  target and no extra time limit).
+- Every GP-BO and random search uses seed 42.
+- Charge current is one of ``CURRENT_LEVELS_A``; 4.616 A, the smallest
+  training-window maximum across RW9–RW12, bounds the search.
 """
 
 from __future__ import annotations
@@ -38,6 +38,9 @@ I_MAX_A = 4.616000175476074
 CURRENT_LEVELS_A = (1.0, 1.5, 2.0, 3.0, 4.5)
 DISCRETE_CURRENT = True
 
+# Bump when the simulator or scoring changes, so saved searches are not reused.
+SIM_VERSION = "2026-12-03 discrete step-down, lumped thermal, effective stages"
+
 
 def set_discrete_current(enabled: bool) -> None:
     global DISCRETE_CURRENT
@@ -59,6 +62,7 @@ W_TIME = 1.1
 Z_TIME = 0.55
 REWARD_SCALE = 1000.0
 GP_BO_SEED = 42
+REFERENCE_BASELINE = "CCCV 1.0 A"
 
 MATLAB_DIR = (
     REPO_ROOT
@@ -126,6 +130,11 @@ class SessionSpec:
     bdt_switch_pad: int = 5
     constraint_mode: str = "energy"
     energy_fraction: float = 0.40
+    # "lumped": temperature from the energy balance in thermal.py (Xue et al.,
+    # J. Energy Storage 180 (2026) 123989, Eqs. (1)-(3), (1.7)), driven by the
+    # twin's voltage; ambient_t0_c is both the start temperature and Tenv.
+    # "twin": the twin's own temperature head (the earlier behaviour).
+    thermal_model: str = "lumped"
 
 
 @dataclass(frozen=True)
@@ -140,10 +149,12 @@ class SearchSpace:
     pulse_on_max_min: float = 15.0
     rest_fraction_min: float = 0.5
     rest_fraction_max: float = 2.5
-    min_step_di_a: float = 0.25
+    # The upper switch SOC is also capped at optimization.reachable_soc().
     min_stage_dsoc: float = 0.12
     min_stage1_dsoc: float = 0.10
     min_stage_gap_dsoc: float = 0.12
+    # Continuous-current mode only (--continuous-current).
+    min_step_di_a: float = 0.25
     cv_step_a: float = 0.25
     min_charge_a: float = 0.05
 
@@ -227,14 +238,18 @@ OPT = OptimizationSpec(
     random_search={"sampler": "uniform"},
     master_seed=20260904,
     method_index={"random_search": 0, "gp_bo": 1},
+    # Named by their actual current: 1.0, 2.0 and 4.5 A are 0.45C, 0.91C and
+    # 2.05C of the 2.2 Ah nominal capacity.
     baselines=[
-        {"name": "CCCV 0.5C", "c_rate": 0.5, "v_cv": 4.20, "i_cutoff": 0.05},
-        {"name": "CCCV 1C", "c_rate": 1.0, "v_cv": 4.20, "i_cutoff": 0.05},
-        {"name": "CCCV 2C", "c_rate": 2.0, "v_cv": 4.20, "i_cutoff": 0.05},
+        {"name": "CCCV 1.0 A", "i_cc": 1.0, "v_cv": 4.20},
+        {"name": "CCCV 2.0 A", "i_cc": 2.0, "v_cv": 4.20},
+        {"name": "CCCV 4.5 A", "i_cc": 4.5, "v_cv": 4.20},
     ],
     lifetime={
         "n_equivalent_cycles": 600,
         "report_at_cycles": [100, 200, 400, 600],
+        # The lifetime figures scale fade so the reference baseline sits at
+        # this value after n_equivalent_cycles (an assumed anchor, not a fit).
         "engineering_reference_retention_pct": 80.0,
     },
     device="auto",
@@ -310,7 +325,9 @@ def _settings_blob() -> Dict[str, Any]:
         "n_evals_per_family": OPT.n_evals_per_family,
         "gp_bo": OPT.gp_bo,
         "session": OPT.session.__dict__,
-        "energy_fraction": OPT.session.energy_fraction,
+        "baselines": OPT.baselines,
+        "reference_baseline": REFERENCE_BASELINE,
+        "current_levels_a": list(CURRENT_LEVELS_A),
     }
 
 

@@ -1,0 +1,422 @@
+{
+  "case": "e40_t30",
+  "label": "40% in 30 min",
+  "energy_fraction": 0.4,
+  "max_duration_min": 30.0,
+  "per_cell": {
+    "RW9": {
+      "rows": [
+        {
+          "label": "CCCV 1.0 A, no time limit",
+          "profile": "CCCV, 1.0 A",
+          "reward": 0.0,
+          "q_total": 0.00016781535966337848,
+          "q_calendar": 0.0001655282588612256,
+          "q_cyclic": 2.2871008021528757e-06,
+          "duration_min": 51.93333333333333,
+          "peak_t": 24.11292553358619,
+          "peak_v": 3.937901496887207,
+          "ah_throughput": 0.8655555555555555,
+          "duration_h": 0.8655555555555555,
+          "mean_soc": 0.39678030303030304,
+          "mean_t": 23.972127592245418,
+          "nominal_c_rate": 0.45454545454545453,
+          "feasible": true,
+          "family": "cccv",
+          "index_at_n": 80.0
+        },
+        {
+          "label": "CCCV 2.0 A",
+          "profile": "CCCV, 2.0/1.5 A",
+          "reward": 443.12371446816155,
+          "q_total": 0.00014463809441827636,
+          "q_calendar": 0.0001370301712219891,
+          "q_cyclic": 7.607923196287254e-06,
+          "duration_min": 26.25,
+          "peak_t": 27.79623036153801,
+          "peak_v": 4.199365139007568,
+          "ah_throughput": 0.8227777777777778,
+          "duration_h": 0.4375,
+          "mean_soc": 0.3961489498156165,
+          "mean_t": 26.233704390728676,
+          "nominal_c_rate": 0.8548340548340547,
+          "feasible": true,
+          "family": "cccv",
+          "index_at_n": 82.76223407578347
+        },
+        {
+          "label": "GP-BO (two-step)",
+          "profile": "Two-step, 3.0/2.0/1.5/1.0 A",
+          "reward": 414.0264000329256,
+          "q_total": 0.00015088085905989586,
+          "duration_min": 24.483333333333334,
+          "peak_t": 28.12139712147103,
+          "ah_throughput": 0.8152777777777778,
+          "feasible": true,
+          "params": {
+            "family_id": "three_step",
+            "i1": 3.0,
+            "i2": 2.0,
+            "i3": 1.0,
+            "soc1": 0.44588006487362086,
+            "soc2": 0.5658800648736209
+          },
+          "index_at_n": 82.0182301116479
+        },
+        {
+          "label": "GP-BO (best)",
+          "profile": "CCCV, 2.0/1.5 A",
+          "reward": 443.12371446816155,
+          "q_total": 0.00014463809441827636,
+          "duration_min": 26.25,
+          "peak_t": 27.79623036153801,
+          "ah_throughput": 0.8227777777777778,
+          "feasible": true,
+          "params": {
+            "family_id": "cccv",
+            "i_cc": 2.0,
+            "v_cv": 4.2
+          },
+          "index_at_n": 82.76223407578347
+        },
+        {
+          "label": "Random",
+          "profile": "Two-step, 2.0/1.5 A",
+          "reward": 443.12371446816155,
+          "q_total": 0.00014463809441827636,
+          "duration_min": 26.25,
+          "peak_t": 27.79623036153801,
+          "ah_throughput": 0.8227777777777778,
+          "feasible": true,
+          "params": {
+            "family_id": "two_step",
+            "i1": 2.0,
+            "i2": 1.5,
+            "soc_switch": 0.49626900621767617
+          },
+          "index_at_n": 82.76223407578347
+        }
+      ],
+      "gpbo_selection": "best feasible trial whose current is a real two-step",
+      "random_selection": "best feasible trial whose current is a real two-step"
+    },
+    "RW10": {
+      "rows": [
+        {
+          "label": "CCCV 1.0 A, no time limit",
+          "profile": "CCCV, 1.0 A",
+          "reward": 0.0,
+          "q_total": 0.00016537619855740946,
+          "q_calendar": 0.00016312851658439742,
+          "q_cyclic": 2.247681973012036e-06,
+          "duration_min": 52.3,
+          "peak_t": 23.998183672141938,
+          "peak_v": 3.899116039276123,
+          "ah_throughput": 0.8716666666666667,
+          "duration_h": 0.8716666666666667,
+          "mean_soc": 0.3981691919191919,
+          "mean_t": 23.683996936673605,
+          "nominal_c_rate": 0.45454545454545453,
+          "feasible": true,
+          "family": "cccv",
+          "index_at_n": 80.0
+        },
+        {
+          "label": "CCCV 2.0 A",
+          "profile": "CCCV, 2.0 A",
+          "reward": 524.5085862331957,
+          "q_total": 0.00013475624493949705,
+          "q_calendar": 0.00012626128850189614,
+          "q_cyclic": 8.49495643760091e-06,
+          "duration_min": 24.916666666666668,
+          "peak_t": 26.80581243028284,
+          "peak_v": 4.11170768737793,
+          "ah_throughput": 0.8305555555555556,
+          "duration_h": 0.4152777777777778,
+          "mean_soc": 0.38888888888888884,
+          "mean_t": 25.522889334439743,
+          "nominal_c_rate": 0.9090909090909091,
+          "feasible": true,
+          "family": "cccv",
+          "index_at_n": 83.70306657004005
+        },
+        {
+          "label": "GP-BO (two-step)",
+          "profile": "Two-step, 2.0/1.5 A",
+          "reward": 519.2828714837648,
+          "q_total": 0.00013516606987773623,
+          "duration_min": 25.05,
+          "peak_t": 26.78786139044213,
+          "ah_throughput": 0.8304166666666667,
+          "feasible": true,
+          "params": {
+            "family_id": "two_step",
+            "i1": 2.0,
+            "i2": 1.5,
+            "soc_switch": 0.5658800648736209
+          },
+          "index_at_n": 83.65350382258133
+        },
+        {
+          "label": "GP-BO (best)",
+          "profile": "CCCV, 2.0 A",
+          "reward": 524.5085862331957,
+          "q_total": 0.00013475624493949705,
+          "duration_min": 24.916666666666668,
+          "peak_t": 26.80581243028284,
+          "ah_throughput": 0.8305555555555556,
+          "feasible": true,
+          "params": {
+            "family_id": "cccv",
+            "i_cc": 2.0,
+            "v_cv": 4.2
+          },
+          "index_at_n": 83.70306657004005
+        },
+        {
+          "label": "Random",
+          "profile": "Two-step, 2.0/1.5 A",
+          "reward": 519.2828714837648,
+          "q_total": 0.00013516606987773623,
+          "duration_min": 25.05,
+          "peak_t": 26.78786139044213,
+          "ah_throughput": 0.8304166666666667,
+          "feasible": true,
+          "params": {
+            "family_id": "two_step",
+            "i1": 2.0,
+            "i2": 1.5,
+            "soc_switch": 0.5658800648736209
+          },
+          "index_at_n": 83.65350382258133
+        }
+      ],
+      "gpbo_selection": "best feasible trial whose current is a real two-step",
+      "random_selection": "best feasible trial whose current is a real two-step"
+    },
+    "RW11": {
+      "rows": [
+        {
+          "label": "CCCV 1.0 A, no time limit",
+          "profile": "CCCV, 1.0 A",
+          "reward": 0.0,
+          "q_total": 0.00017263275521524669,
+          "q_calendar": 0.00017027066941348591,
+          "q_cyclic": 2.3620858017607756e-06,
+          "duration_min": 51.06666666666667,
+          "peak_t": 25.091623004407147,
+          "peak_v": 4.044467926025391,
+          "ah_throughput": 0.8511111111111112,
+          "duration_h": 0.8511111111111112,
+          "mean_soc": 0.3934974747474747,
+          "mean_t": 24.564424353658467,
+          "nominal_c_rate": 0.45454545454545453,
+          "feasible": true,
+          "family": "cccv",
+          "index_at_n": 80.0
+        },
+        {
+          "label": "CCCV 2.0 A",
+          "profile": "CCCV, 2.0 A",
+          "reward": 608.7095875409644,
+          "q_total": 0.00013340271286811346,
+          "q_calendar": 0.0001249698381422876,
+          "q_cyclic": 8.432874725825877e-06,
+          "duration_min": 25.333333333333332,
+          "peak_t": 26.226809897106232,
+          "peak_v": 4.082301616668701,
+          "ah_throughput": 0.8444444444444444,
+          "duration_h": 0.4222222222222222,
+          "mean_soc": 0.3920454545454546,
+          "mean_t": 25.19631112346344,
+          "nominal_c_rate": 0.9090909090909091,
+          "feasible": true,
+          "family": "cccv",
+          "index_at_n": 84.54491296257414
+        },
+        {
+          "label": "GP-BO (two-step)",
+          "profile": "Two-step, 3.0/2.0 A",
+          "reward": 773.4394766237212,
+          "q_total": 0.00012797773668349905,
+          "duration_min": 16.616666666666667,
+          "peak_t": 28.36942486032634,
+          "ah_throughput": 0.8288888888888889,
+          "feasible": true,
+          "params": {
+            "family_id": "two_step",
+            "i1": 3.0,
+            "i2": 2.0,
+            "soc_switch": 0.5658800648736209
+          },
+          "index_at_n": 85.17341201860211
+        },
+        {
+          "label": "GP-BO (best)",
+          "profile": "CCCV, 3.0 A",
+          "reward": 774.8895034454229,
+          "q_total": 0.00012790638626690838,
+          "duration_min": 16.583333333333332,
+          "peak_t": 28.383068262369996,
+          "ah_throughput": 0.8291666666666667,
+          "feasible": true,
+          "params": {
+            "family_id": "cccv",
+            "i_cc": 3.0,
+            "v_cv": 4.2
+          },
+          "index_at_n": 85.1816781690788
+        },
+        {
+          "label": "Random",
+          "profile": "Two-step, 4.5/3.0/2.0 A",
+          "reward": 725.8392869444374,
+          "q_total": 0.00013333912944033614,
+          "duration_min": 16.8,
+          "peak_t": 28.538268900184768,
+          "ah_throughput": 0.8252777777777778,
+          "feasible": true,
+          "params": {
+            "family_id": "three_step",
+            "i1": 4.5,
+            "i2": 3.0,
+            "i3": 2.0,
+            "soc1": 0.41467111184863975,
+            "soc2": 0.5386694041926706
+          },
+          "index_at_n": 84.55227928511219
+        }
+      ],
+      "gpbo_selection": "best feasible trial whose current is a real two-step",
+      "random_selection": "best feasible trial whose current is a real two-step"
+    },
+    "RW12": {
+      "rows": [
+        {
+          "label": "CCCV 1.0 A, no time limit",
+          "profile": "CCCV, 1.0 A",
+          "reward": 0.0,
+          "q_total": 0.00016595953781508888,
+          "q_calendar": 0.00016364294070029167,
+          "q_cyclic": 2.3165971147972006e-06,
+          "duration_min": 55.833333333333336,
+          "peak_t": 23.997967771097876,
+          "peak_v": 3.8026394844055176,
+          "ah_throughput": 0.9305555555555556,
+          "duration_h": 0.9305555555555556,
+          "mean_soc": 0.4115530303030303,
+          "mean_t": 23.03721289280268,
+          "nominal_c_rate": 0.45454545454545453,
+          "feasible": true,
+          "family": "cccv",
+          "index_at_n": 80.0
+        },
+        {
+          "label": "CCCV 2.0 A",
+          "profile": "CCCV, 2.0 A",
+          "reward": 442.85802888725004,
+          "q_total": 0.000142588171178204,
+          "q_calendar": 0.00013340439711076837,
+          "q_cyclic": 9.183774067435616e-06,
+          "duration_min": 25.016666666666666,
+          "peak_t": 27.14951729205247,
+          "peak_v": 4.098804473876953,
+          "ah_throughput": 0.8338888888888889,
+          "duration_h": 0.41694444444444445,
+          "mean_soc": 0.38964646464646463,
+          "mean_t": 26.299139341853284,
+          "nominal_c_rate": 0.9090909090909091,
+          "feasible": true,
+          "family": "cccv",
+          "index_at_n": 82.81651382554766
+        },
+        {
+          "label": "GP-BO (two-step)",
+          "profile": "Two-step, 2.0/1.5 A",
+          "reward": 436.4898562131225,
+          "q_total": 0.00014308454646445024,
+          "duration_min": 25.183333333333334,
+          "peak_t": 27.14951729205247,
+          "ah_throughput": 0.83375,
+          "feasible": true,
+          "params": {
+            "family_id": "two_step",
+            "i1": 2.0,
+            "i2": 1.5,
+            "soc_switch": 0.5658800648736209
+          },
+          "index_at_n": 82.75669499346591
+        },
+        {
+          "label": "GP-BO (best)",
+          "profile": "CCCV, 4.5/2.0 A",
+          "reward": 461.0070327699185,
+          "q_total": 0.00014053492392583633,
+          "duration_min": 25.033333333333335,
+          "peak_t": 27.04149835076148,
+          "ah_throughput": 0.8365277777777778,
+          "feasible": true,
+          "params": {
+            "family_id": "cccv",
+            "i_cc": 4.5,
+            "v_cv": 4.142622226444158
+          },
+          "index_at_n": 83.06395332548834
+        },
+        {
+          "label": "Random",
+          "profile": "Two-step, 2.0/1.5 A",
+          "reward": 436.4898562131225,
+          "q_total": 0.00014308454646445024,
+          "duration_min": 25.183333333333334,
+          "peak_t": 27.14951729205247,
+          "ah_throughput": 0.83375,
+          "feasible": true,
+          "params": {
+            "family_id": "two_step",
+            "i1": 2.0,
+            "i2": 1.5,
+            "soc_switch": 0.5658800648736209
+          },
+          "index_at_n": 82.75669499346591
+        }
+      ],
+      "gpbo_selection": "best feasible trial whose current is a real two-step",
+      "random_selection": "best feasible trial whose current is a real two-step"
+    }
+  },
+  "provenance": {
+    "stage": "case_figures",
+    "project": "Final_Aging_aware_charging_opt",
+    "created_utc": "2026-12-03T10:20:19+00:00",
+    "git_commit": "4bf210397eb5523e035b6793954c7f61eaee0282",
+    "host": "gpu-infer-4.cdis.local",
+    "packages": {
+      "python": "3.12.3",
+      "numpy": "1.26.4",
+      "scipy": "1.17.1",
+      "matplotlib": "3.10.9",
+      "torch": "2.12.0+cu130",
+      "skopt": "0.10.2"
+    },
+    "settings_sha256": "54361436c14ecd4c09f9b7dc417a25e2e03059a07759b2d0e6874ab509568fdd",
+    "inputs": [
+      {
+        "path": "/data/battery_RW_NASA/.claude/worktrees/temperature-digital-twin-review-aecde3/Final_Aging_aware_charging_opt/results_discrete_current/requirements/e40_t30_gp_bo_RW9_summary.json",
+        "sha256": "87dff83c1f3f1bc7afb063e3c9e70792b50b4a933102ed0aea688286ed172f06"
+      },
+      {
+        "path": "/data/battery_RW_NASA/.claude/worktrees/temperature-digital-twin-review-aecde3/Final_Aging_aware_charging_opt/results_discrete_current/requirements/e40_t30_gp_bo_RW10_summary.json",
+        "sha256": "e8671819b9650d99eeb0c875b308abcdb47f39d1ce5cbb8d083e28b18d657730"
+      },
+      {
+        "path": "/data/battery_RW_NASA/.claude/worktrees/temperature-digital-twin-review-aecde3/Final_Aging_aware_charging_opt/results_discrete_current/requirements/e40_t30_gp_bo_RW11_summary.json",
+        "sha256": "07c6d8f8ce4d4ea72fa7eb8658ee8a35e098988cb8de0d8148314f6e0d05fe11"
+      },
+      {
+        "path": "/data/battery_RW_NASA/.claude/worktrees/temperature-digital-twin-review-aecde3/Final_Aging_aware_charging_opt/results_discrete_current/requirements/e40_t30_gp_bo_RW12_summary.json",
+        "sha256": "01b9eb017aada1ad4025d9243720ecd65db29b5cc7cd9455b84a2fcf5470bd66"
+      }
+    ]
+  }
+}

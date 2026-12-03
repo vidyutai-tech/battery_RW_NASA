@@ -1,0 +1,146 @@
+{
+  "reference": "K. Xue, Q. Yuan, B. Zhang, X. Du, J. Energy Storage 180 (2026) 123989, doi:10.1016/j.est.2026.123989",
+  "equations": {
+    "energy_balance": "Eq. (1)",
+    "heat_generation": "Eq. (2)",
+    "dissipation": "Eq. (3)",
+    "entropic_coefficient": "Eq. (1.7), Appendix B",
+    "metrics": "Eq. (30) RMSE, Eq. (31) MAE"
+  },
+  "data": "NASA PCoE Randomized Battery Usage (RW9-RW12), windows that start after >= 30 min rest; first 70% of windows (chronological) fit, rest test",
+  "n_entropic_terms_fitted": 2,
+  "cells": {
+    "RW9": {
+      "params": {
+        "c_th_j_per_k": 79.66736302429938,
+        "g_th_w_per_k": 0.08651236326985512,
+        "entropic_poly_v_per_k": [
+          0.0006760379153330748,
+          -0.0006651854237325921,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "tau_s": 920.8783578804296,
+      "t_env_c_median": 28.771125000000005,
+      "train": {
+        "n_segments": 64,
+        "rmse_c": 0.7743901535176159,
+        "mae_c": 0.460078339048252,
+        "dT30_sign_agreement": 0.921875
+      },
+      "test": {
+        "n_segments": 28,
+        "rmse_c": 0.6019559813938474,
+        "mae_c": 0.42031275272413154,
+        "dT30_sign_agreement": 0.9642857142857143
+      },
+      "test_charge_from_rest": {
+        "n_segments": 1,
+        "rmse_c": 0.6852593188950485,
+        "mae_c": 0.5219380179468559,
+        "dT30_sign_agreement": 1.0
+      }
+    },
+    "RW10": {
+      "params": {
+        "c_th_j_per_k": 88.53482573359368,
+        "g_th_w_per_k": 0.09409646604303545,
+        "entropic_poly_v_per_k": [
+          0.0008080001989193827,
+          -0.000898988424147851,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "tau_s": 940.8942700685684,
+      "t_env_c_median": 28.328454999999998,
+      "train": {
+        "n_segments": 62,
+        "rmse_c": 0.9698494345192947,
+        "mae_c": 0.6053298353830822,
+        "dT30_sign_agreement": 0.8709677419354839
+      },
+      "test": {
+        "n_segments": 28,
+        "rmse_c": 0.5620546574670766,
+        "mae_c": 0.4284184596008916,
+        "dT30_sign_agreement": 0.9642857142857143
+      },
+      "test_charge_from_rest": {
+        "n_segments": 3,
+        "rmse_c": 0.877481931150299,
+        "mae_c": 0.6323754541823642,
+        "dT30_sign_agreement": 1.0
+      }
+    },
+    "RW11": {
+      "params": {
+        "c_th_j_per_k": 80.68861985814512,
+        "g_th_w_per_k": 0.08473635756974336,
+        "entropic_poly_v_per_k": [
+          0.0006455456454055778,
+          -0.0006945789793050718,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "tau_s": 952.2313936108629,
+      "t_env_c_median": 19.26116,
+      "train": {
+        "n_segments": 69,
+        "rmse_c": 0.35801139278547833,
+        "mae_c": 0.2740217774794299,
+        "dT30_sign_agreement": 0.927536231884058
+      },
+      "test": {
+        "n_segments": 30,
+        "rmse_c": 0.40353142444109535,
+        "mae_c": 0.30983228766041904,
+        "dT30_sign_agreement": 0.9333333333333333
+      },
+      "test_charge_from_rest": {
+        "n_segments": 7,
+        "rmse_c": 0.38302455961643084,
+        "mae_c": 0.31625016988505533,
+        "dT30_sign_agreement": 1.0
+      }
+    },
+    "RW12": {
+      "params": {
+        "c_th_j_per_k": 70.3923861350922,
+        "g_th_w_per_k": 0.08531052960239616,
+        "entropic_poly_v_per_k": [
+          0.0006073445004984892,
+          -0.0006277758787396543,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "tau_s": 825.1312758597041,
+      "t_env_c_median": 19.4985,
+      "train": {
+        "n_segments": 72,
+        "rmse_c": 0.4112897705858188,
+        "mae_c": 0.29620327879494623,
+        "dT30_sign_agreement": 0.9444444444444444
+      },
+      "test": {
+        "n_segments": 31,
+        "rmse_c": 0.3279932220436388,
+        "mae_c": 0.24263572988906676,
+        "dT30_sign_agreement": 0.967741935483871
+      },
+      "test_charge_from_rest": {
+        "n_segments": 9,
+        "rmse_c": 0.2842687471215938,
+        "mae_c": 0.24419319930442598,
+        "dT30_sign_agreement": 1.0
+      }
+    }
+  }
+}
