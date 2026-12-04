@@ -935,7 +935,6 @@ class ChargingSimulator:
         family = family or get_family(params.family_id)
         sess = self.session
         state = dict(initial_state)
-        state.setdefault("prev_i", 0.0)
         state.setdefault("age", 0.0)
         state["soc"] = float(state.get("soc", sess.soc_start))
         soc0 = state["soc"]
@@ -963,30 +962,48 @@ class ChargingSimulator:
             rem = family.phase_remaining(ctx)
             if rem is not None:
                 n_req = min(n_req, rem)
-            next_state, v_traj, t_traj, hit = self.bdt.single_step(
-                state, -i_now, n_steps=n_req, v_ceiling=v_lim, switch_pad=sess.bdt_switch_pad,
-            )
+            # One decision block at constant current. The twin runs in its
+            # 150 s training windows (twin.FrozenBDT.step_profile); a block that
+            # reaches a window edge is finished in the next window with the same
+            # command, so decisions stay on the 30 s grid.
+            parts_v: List[np.ndarray] = []
+            parts_t: List[np.ndarray] = []
+            hit, left = False, n_req
+            while left > 0 and not hit:
+                n_piece = min(left, self.bdt.window_room(state))
+                next_state, v_traj, t_traj, hit = self.bdt.single_step(
+                    state, -i_now, n_steps=n_piece, v_ceiling=v_lim,
+                )
+                n_got = int(v_traj.size)
+                if n_got == 0:
+                    break
+                piece = np.full(n_got, -i_now, dtype=np.float64)
+                next_state = dict(next_state)
+                if self.thermal is not None:
+                    # Temperature from the lumped energy balance, Eq. (1) with Eq. (2)
+                    # heat generation and Eq. (3) dissipation (Xue et al. 2026),
+                    # driven by the twin's terminal voltage.
+                    soc_k = np.clip(state["soc"] - np.cumsum(piece) / self.q_rated_as, 0.0, 1.0)
+                    t_traj = self.thermal.rollout(
+                        state["t0"], sess.ambient_t0_c, piece, v_traj,
+                        self.ocv.voltage_from_soc(soc_k), soc_k,
+                    )
+                    next_state["t0"] = float(t_traj[-1])
+                next_state["soc"] = float(np.clip(
+                    state["soc"] + float(np.sum(-piece)) / self.q_rated_as, 0.0, 1.0,
+                ))
+                parts_v.append(np.asarray(v_traj, dtype=np.float64))
+                parts_t.append(np.asarray(t_traj, dtype=np.float64))
+                state = next_state
+                left -= n_got
+            v_traj = np.concatenate(parts_v) if parts_v else np.empty(0)
+            t_traj = np.concatenate(parts_t) if parts_t else np.empty(0)
             n = int(v_traj.size)
             profile = np.full(n, -i_now, dtype=np.float64)
-            next_state = dict(next_state)
-            if self.thermal is not None and n > 0:
-                # Temperature from the lumped energy balance, Eq. (1) with Eq. (2)
-                # heat generation and Eq. (3) dissipation (Xue et al. 2026),
-                # driven by the twin's terminal voltage.
-                soc_k = np.clip(state["soc"] - np.cumsum(profile) / self.q_rated_as, 0.0, 1.0)
-                t_traj = self.thermal.rollout(
-                    state["t0"], sess.ambient_t0_c, profile, v_traj,
-                    self.ocv.voltage_from_soc(soc_k), soc_k,
-                )
-                next_state["t0"] = float(t_traj[-1])
-            next_state["soc"] = float(np.clip(
-                state["soc"] + float(np.sum(-profile)) / self.q_rated_as, 0.0, 1.0,
-            ))
             family.advance(ctx, n)
             i_all.extend(profile.tolist())
-            v_all.extend(np.asarray(v_traj, dtype=np.float64).tolist())
-            t_all.extend(np.asarray(t_traj, dtype=np.float64).tolist())
-            state = next_state
+            v_all.extend(v_traj.tolist())
+            t_all.extend(t_traj.tolist())
 
             if sess.constraint_mode == "energy" and n > 0:
                 cut = self._cut_at_energy(i_all, v_all, t_all, n)
@@ -1047,7 +1064,7 @@ def start_state_and_vnom(cell: str, session: SessionSpec) -> Tuple[Dict[str, flo
         "v0": v0,
         "t0": float(session.ambient_t0_c),
         "age": 0.0,
-        "prev_i": 0.0,
+        "i_last": 0.0,  # the session starts at rest (OCV)
     }, v_nom
 
 
@@ -1125,7 +1142,10 @@ def evaluate_baselines(simulator, initial_state, *, model, spec) -> List[Dict[st
     """CCCV baselines, plus the reward reference when this session has a tighter time limit.
 
     The reference is ``REFERENCE_BASELINE`` (CCCV 1.0 A) with the same energy
-    target and the default time limit, so it always finishes its charge.
+    target and the default time limit (150 min), so time is never what stops it.
+    It can still miss the target when the twin reaches the voltage limit at
+    1.0 A (CCCV below 1.0 A is not simulated); its ``metrics["feasible"]``
+    says so, and the reward shift is then relative to that partial charge.
     """
     opt = OptimizationSpec.load()
     rows = [
@@ -1395,11 +1415,16 @@ def run_cell(
     baselines = evaluate_baselines(simulator, state, model=model, spec=reward)
     ref = reference_of(baselines)
     delta = -float(ref["metrics"]["reward"])
+    ref_ok = bool(ref["metrics"]["feasible"])
+    if not ref_ok:
+        print(f"    note: reward reference {ref['name']!r} misses the energy target on {cell} "
+              f"({ref['end_reason']}); reward 0 is that partial charge", flush=True)
     for row in baselines:
         _shift_reward_fields(row, delta)
     for fid in fresh:
         _shift_reward_fields(family_results[fid], delta)
         family_results[fid]["reward_reference"] = ref["name"]
+        family_results[fid]["reward_reference_feasible"] = ref_ok
         write_json(_out(fid), family_results[fid])
     write_json(_out("baselines"), baselines)
 
@@ -1428,6 +1453,7 @@ def run_cell(
         "n_evals_per_family": n_calls,
         "reward_scale": REWARD_SCALE,
         "reward_reference": ref["name"],
+        "reward_reference_feasible": ref_ok,
         "reward_shift_added": delta,
         "gp_bo_seed": GP_BO_SEED,
         "device": str(simulator.bdt.device),

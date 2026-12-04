@@ -5,7 +5,7 @@ seed: 42
 data:
   matlab_dir: "NASA_RW/dataset/Battery_Uniform_Distribution_Charge_Discharge_DataSet_2Post/Battery_Uniform_Distribution_Charge_Discharge_DataSet_2Post/data/Matlab"
   step_mode: "rw_operational"
-  decimation: 10
+  decimation: 1   # 1 s steps, matching the charging simulator (was 10)
   soc_step_mode: "rw_operational"
   soc_label_stride: 200
   cells:

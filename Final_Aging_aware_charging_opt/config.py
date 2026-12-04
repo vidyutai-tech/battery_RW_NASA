@@ -39,7 +39,7 @@ CURRENT_LEVELS_A = (1.0, 1.5, 2.0, 3.0, 4.5)
 DISCRETE_CURRENT = True
 
 # Bump when the simulator or scoring changes, so saved searches are not reused.
-SIM_VERSION = "2026-12-03 discrete step-down, lumped thermal, effective stages"
+SIM_VERSION = "2026-12-04 anchored 150 s twin windows, discrete step-down, lumped thermal, effective stages"
 
 
 def set_discrete_current(enabled: bool) -> None:
@@ -127,7 +127,6 @@ class SessionSpec:
     v_nom_fallback: float = 3.70
     max_duration_min: float = 150.0
     decision_interval_s: int = 30
-    bdt_switch_pad: int = 5
     constraint_mode: str = "energy"
     energy_fraction: float = 0.40
     # "lumped": temperature from the energy balance in thermal.py (Xue et al.,

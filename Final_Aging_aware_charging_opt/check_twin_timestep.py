@@ -1,7 +1,8 @@
 """Which time step does one twin step represent?
 
-The twin config says ``decimation: 10``, but the charging simulator feeds the
-twin one current sample per second. This script settles which spacing the
+The twin config said ``decimation: 10`` when the current checkpoints were made
+(it now says 1), but the charging simulator feeds the twin one current sample
+per second. This script settles which spacing the
 frozen twins actually reproduce.
 
 For each cell it takes the last 10% of the ``rw_operational`` series (the

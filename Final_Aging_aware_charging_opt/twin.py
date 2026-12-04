@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Dict, Optional, Tuple
+from typing import Dict, Tuple
 
 import numpy as np
 
@@ -115,61 +115,31 @@ class BatteryDigitalTwin(nn.Module):
         temperature = base_temperature + residual[:, :, 1] * self.temp_delta_scale
         return voltage, temperature
 
-    def _predict_chunk(
-        self,
-        relative_age: float,
-        v0: float,
-        t0: float,
-        current_chunk: np.ndarray,
-        v_stats: Tuple[float, float],
-        t_stats: Tuple[float, float],
-    ) -> Tuple[np.ndarray, np.ndarray]:
-        device = next(self.parameters()).device
-        chunk_len = len(current_chunk)
-        padded = np.zeros(self.seq_len, dtype=np.float32)
-        padded[:chunk_len] = current_chunk
-        age_t = torch.tensor([relative_age], dtype=torch.float32, device=device)
-        v0_t = torch.tensor([v0], dtype=torch.float32, device=device)
-        t0_t = torch.tensor([t0], dtype=torch.float32, device=device)
-        curr_t = torch.from_numpy(padded[np.newaxis]).to(dtype=torch.float32, device=device)
-        voltage, temperature = self.forward(age_t, v0_t, t0_t, curr_t)
-        volt = voltage[0, :chunk_len].detach().cpu().numpy()
-        temp = temperature[0, :chunk_len].detach().cpu().numpy()
-        volt_scale = float(v_stats[1]) if abs(v_stats[1] - 1.0) > 1e-8 else 1.0
-        temp_scale = float(t_stats[1]) if abs(t_stats[1] - 1.0) > 1e-8 else 1.0
-        if volt_scale != 1.0:
-            volt = v0 + (volt - v0) * volt_scale
-        if temp_scale != 1.0:
-            temp = t0 + (temp - t0) * temp_scale
-        return volt, temp
-
     @torch.no_grad()
-    def predict(
-        self,
-        relative_age: float,
-        v0: float,
-        t0: float,
-        current_profile: np.ndarray,
-        v_stats: Tuple[float, float] = (0.0, 1.0),
-        t_stats: Tuple[float, float] = (0.0, 1.0),
+    def predict_window(
+        self, relative_age: float, v0: float, t0: float, currents: np.ndarray,
     ) -> Tuple[np.ndarray, np.ndarray]:
+        """One full training-layout window (``rw_transfer.data.windows``).
+
+        ``v0``/``t0`` are the measured values at the window's first sample and
+        ``currents`` are the ``seq_len`` currents from that sample on (A, < 0 on
+        charge). Returns the ``seq_len`` voltages and temperatures of the same
+        samples, so output 0 is the first sample itself. The decoder's
+        cross-attention sees the whole window at once, so every slot must hold
+        a real (or planned) current: a zero-padded tail would read as rest.
+        """
+        cur = np.asarray(currents, dtype=np.float32)
+        if cur.shape != (self.seq_len,):
+            raise ValueError(f"expected {self.seq_len} currents, got shape {cur.shape}")
         self.eval()
-        profile = np.asarray(current_profile, dtype=np.float32)
-        if profile.size == 0:
-            return np.array([], dtype=np.float32), np.array([], dtype=np.float32)
-        volt_parts, temp_parts = [], []
-        cursor_v, cursor_t = float(v0), float(t0)
-        for start in range(0, profile.shape[0], self.seq_len):
-            chunk = profile[start: start + self.seq_len]
-            volt_chunk, temp_chunk = self._predict_chunk(
-                relative_age=relative_age, v0=cursor_v, t0=cursor_t,
-                current_chunk=chunk, v_stats=v_stats, t_stats=t_stats,
-            )
-            volt_parts.append(volt_chunk)
-            temp_parts.append(temp_chunk)
-            cursor_v = float(volt_chunk[-1])
-            cursor_t = float(temp_chunk[-1])
-        return np.concatenate(volt_parts), np.concatenate(temp_parts)
+        device = next(self.parameters()).device
+        voltage, temperature = self.forward(
+            torch.tensor([relative_age], dtype=torch.float32, device=device),
+            torch.tensor([v0], dtype=torch.float32, device=device),
+            torch.tensor([t0], dtype=torch.float32, device=device),
+            torch.from_numpy(cur[np.newaxis]).to(device),
+        )
+        return voltage[0].cpu().numpy(), temperature[0].cpu().numpy()
 
 
 def resolve_device(device: str = "auto") -> torch.device:
@@ -207,44 +177,86 @@ class FrozenBDT:
         self.device = next(self.model.parameters()).device
         self.seq_len = self.model.seq_len
 
-    def predict_traj(
-        self, age: float, v0: float, t0: float, current_profile: np.ndarray,
-    ) -> Tuple[np.ndarray, np.ndarray]:
-        return self.model.predict(
-            relative_age=float(age), v0=float(v0), t0=float(t0),
-            current_profile=np.asarray(current_profile, dtype=np.float32),
-        )
+    # ── closed-loop rollout in anchored training windows ──────────────────
+    #
+    # The twins were trained on 150-sample (150 s) windows laid out as in
+    # rw_transfer.data.windows: V0, T0 = the window's first sample, input = the
+    # 150 currents from that sample on, target = the 150 voltages and
+    # temperatures of the same samples. The rollout keeps that layout:
+    #
+    #   * A window opens on the last simulated sample: V0, T0 = its values,
+    #     slot 0 = the current applied at it (``state["i_last"]``, 0 A at the
+    #     start of a session, which begins at rest). Slots 1..149 are new
+    #     samples, so one window yields 149 new samples.
+    #   * Every call re-runs the twin over the whole window: the currents
+    #     already applied in it, then the new current held to the window's end
+    #     (the plan if nothing changes). Only the new block's samples are kept;
+    #     samples already emitted are never rewritten.
+    #   * When the window is full, the next call opens a new one.
+    #
+    # The open window travels in ``state["twin_window"]``.
 
-    def single_step(
+    def window_room(self, state: Dict[str, object]) -> int:
+        """New samples left in the open window (``seq_len - 1`` when a new one would open)."""
+        win = state.get("twin_window")
+        if not win or len(win["i"]) >= self.seq_len:
+            return self.seq_len - 1
+        return self.seq_len - len(win["i"])
+
+    def step_profile(
         self,
-        state: Dict[str, float],
-        action_a: float,
-        n_steps: int,
-        v_ceiling: float = 4.2,
-        switch_pad: int = 5,
-    ) -> Tuple[Dict[str, float], np.ndarray, np.ndarray, bool]:
-        prev_i = float(state.get("prev_i", 0.0))
-        pad = int(switch_pad) if abs(prev_i - float(action_a)) > 1e-9 else 0
-        profile = np.concatenate([
-            np.full(pad, prev_i, dtype=np.float32),
-            np.full(int(n_steps), float(action_a), dtype=np.float32),
-        ])
-        v_pred, t_pred = self.predict_traj(state["age"], state["v0"], state["t0"], profile)
-        v_traj, t_traj = v_pred[pad:], t_pred[pad:]
-        # Keep only the samples below the ceiling: the caller steps the current
-        # down instead of letting the voltage cross the limit.
+        state: Dict[str, object],
+        currents: np.ndarray,
+        v_ceiling: float = float("inf"),
+    ) -> Tuple[Dict[str, object], np.ndarray, np.ndarray, bool]:
+        """Advance by ``currents`` (A per 1 s sample, < 0 on charge).
+
+        ``len(currents)`` must fit in the open window (``window_room``). The
+        trajectory is cut before the first sample at or above ``v_ceiling``;
+        ``terminated`` is True when that happened. Nothing in ``state`` changes
+        when no sample is kept.
+        """
+        cur = np.asarray(currents, dtype=np.float64).reshape(-1)
+        n = int(cur.size)
+        if not 0 < n <= self.window_room(state):
+            raise ValueError(f"block of {n} samples does not fit the open twin window")
+        win = state.get("twin_window")
+        if not win or len(win["i"]) >= self.seq_len:
+            win = {"v0": float(state["v0"]), "t0": float(state["t0"]),
+                   "i": [float(state.get("i_last", 0.0))]}
+        k = len(win["i"])
+        window = np.concatenate([win["i"], cur, np.full(self.seq_len - k - n, cur[-1])])
+        v_win, t_win = self.model.predict_window(float(state["age"]), win["v0"], win["t0"], window)
+        v_traj = v_win[k:k + n].astype(np.float64)
+        t_traj = t_win[k:k + n].astype(np.float64)
         over = np.flatnonzero(v_traj >= v_ceiling)
         terminated = bool(over.size)
         if terminated:
             cut = int(over[0])
             v_traj, t_traj = v_traj[:cut], t_traj[:cut]
-        next_state = {
-            "v0": float(v_traj[-1]) if v_traj.size else state["v0"],
-            "t0": float(t_traj[-1]) if t_traj.size else state["t0"],
-            "age": state["age"],
-            "prev_i": float(action_a) if v_traj.size else prev_i,
-        }
+        kept = int(v_traj.size)
+        next_state = dict(state)
+        if kept:
+            next_state["v0"] = float(v_traj[-1])
+            next_state["t0"] = float(t_traj[-1])
+            next_state["i_last"] = float(cur[kept - 1])
+            next_state["twin_window"] = {"v0": win["v0"], "t0": win["t0"],
+                                         "i": list(win["i"]) + cur[:kept].tolist()}
         return next_state, v_traj, t_traj, terminated
+
+    def single_step(
+        self,
+        state: Dict[str, object],
+        action_a: float,
+        n_steps: int,
+        v_ceiling: float = 4.2,
+    ) -> Tuple[Dict[str, object], np.ndarray, np.ndarray, bool]:
+        """``n_steps`` samples at constant ``action_a``; see ``step_profile``.
+
+        Samples at or above ``v_ceiling`` are dropped: the caller steps the
+        current down instead of letting the voltage cross the limit.
+        """
+        return self.step_profile(state, np.full(int(n_steps), float(action_a)), v_ceiling)
 
     @torch.no_grad()
     def predict_windows(self, X: np.ndarray, batch_size: int = 64) -> Tuple[np.ndarray, np.ndarray]:

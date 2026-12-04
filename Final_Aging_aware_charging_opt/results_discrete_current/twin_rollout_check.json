@@ -1,0 +1,212 @@
+{
+  "horizon_s": 600,
+  "block_s": 30,
+  "test_tail": 0.1,
+  "n_sequences": 4,
+  "by_cell": {
+    "RW9": {
+      "layout": {
+        "n_windows": 3734,
+        "first_sample_v0_rmse_v": 0.02560356833991095,
+        "first_sample_v0_rmse_v_sample0": 0.008264044108416031,
+        "sample_before_v0_rmse_v": 0.02736218502236579,
+        "sample_before_v0_rmse_v_sample0": 0.016252062731613063
+      },
+      "cc_1a": {
+        "n_stretches": 96,
+        "legacy": {
+          "rmse_v": 0.0621544352246987,
+          "share_30s_steps_falling": 0.0010964912280701754
+        },
+        "anchored": {
+          "rmse_v": 0.06966036501502973,
+          "share_30s_steps_falling": 0.011513157894736841
+        },
+        "measured": {
+          "share_30s_steps_falling": 0.0
+        }
+      },
+      "rw_tail": {
+        "n_stretches": 60,
+        "legacy": {
+          "rmse_v": 0.08159269864304573
+        },
+        "anchored": {
+          "rmse_v": 0.042445247384336866
+        }
+      },
+      "pulsed_seq": {
+        "n_sequences": 4,
+        "ages": [
+          0.027,
+          0.293,
+          0.517,
+          0.784
+        ],
+        "legacy": {
+          "rmse_v": 0.12118665059586892,
+          "rmse_v_charging": 0.0786679819032264,
+          "bias_v_charging": 0.029116399515480073
+        },
+        "anchored": {
+          "rmse_v": 0.048751663586938686,
+          "rmse_v_charging": 0.041623447538613904,
+          "bias_v_charging": 0.006395010599652813
+        }
+      }
+    },
+    "RW10": {
+      "layout": {
+        "n_windows": 3826,
+        "first_sample_v0_rmse_v": 0.030010818609369765,
+        "first_sample_v0_rmse_v_sample0": 0.0074558209938482,
+        "sample_before_v0_rmse_v": 0.031810442480296346,
+        "sample_before_v0_rmse_v_sample0": 0.014740221806084626
+      },
+      "cc_1a": {
+        "n_stretches": 100,
+        "legacy": {
+          "rmse_v": 0.06935352568854093,
+          "share_30s_steps_falling": 0.024736842105263158
+        },
+        "anchored": {
+          "rmse_v": 0.0668894455955179,
+          "share_30s_steps_falling": 0.04157894736842104
+        },
+        "measured": {
+          "share_30s_steps_falling": 0.0
+        }
+      },
+      "rw_tail": {
+        "n_stretches": 60,
+        "legacy": {
+          "rmse_v": 0.083671156227727
+        },
+        "anchored": {
+          "rmse_v": 0.049713162516191955
+        }
+      },
+      "pulsed_seq": {
+        "n_sequences": 4,
+        "ages": [
+          0.027,
+          0.3,
+          0.581,
+          0.836
+        ],
+        "legacy": {
+          "rmse_v": 0.19804352149447693,
+          "rmse_v_charging": 0.15702251107937898,
+          "bias_v_charging": 0.10174006919721328
+        },
+        "anchored": {
+          "rmse_v": 0.14805817013634123,
+          "rmse_v_charging": 0.15267107009327277,
+          "bias_v_charging": 0.10342981449630209
+        }
+      }
+    },
+    "RW11": {
+      "layout": {
+        "n_windows": 3994,
+        "first_sample_v0_rmse_v": 0.052240220053686295,
+        "first_sample_v0_rmse_v_sample0": 0.05076242159799968,
+        "sample_before_v0_rmse_v": 0.05379065309369682,
+        "sample_before_v0_rmse_v_sample0": 0.05147593713010862
+      },
+      "cc_1a": {
+        "n_stretches": 104,
+        "legacy": {
+          "rmse_v": 0.21721638705559887,
+          "share_30s_steps_falling": 0.6751012145748988
+        },
+        "anchored": {
+          "rmse_v": 0.08482149562779137,
+          "share_30s_steps_falling": 0.23532388663967607
+        },
+        "measured": {
+          "share_30s_steps_falling": 0.0
+        }
+      },
+      "rw_tail": {
+        "n_stretches": 60,
+        "legacy": {
+          "rmse_v": 0.11433415643213422
+        },
+        "anchored": {
+          "rmse_v": 0.08468885799414015
+        }
+      },
+      "pulsed_seq": {
+        "n_sequences": 4,
+        "ages": [
+          0.028,
+          0.304,
+          0.583,
+          0.834
+        ],
+        "legacy": {
+          "rmse_v": 0.644779202493322,
+          "rmse_v_charging": 0.6697028429598055,
+          "bias_v_charging": -0.6328352144900691
+        },
+        "anchored": {
+          "rmse_v": 0.26403224713083023,
+          "rmse_v_charging": 0.18397725037494778,
+          "bias_v_charging": 0.1312944968878913
+        }
+      }
+    },
+    "RW12": {
+      "layout": {
+        "n_windows": 4111,
+        "first_sample_v0_rmse_v": 0.06467247276475883,
+        "first_sample_v0_rmse_v_sample0": 0.009654890613804458,
+        "sample_before_v0_rmse_v": 0.06614818161679378,
+        "sample_before_v0_rmse_v_sample0": 0.03011088893170761
+      },
+      "cc_1a": {
+        "n_stretches": 128,
+        "legacy": {
+          "rmse_v": 0.2191218879436569,
+          "share_30s_steps_falling": 0.5291940789473685
+        },
+        "anchored": {
+          "rmse_v": 0.13389395778786392,
+          "share_30s_steps_falling": 0.08141447368421052
+        },
+        "measured": {
+          "share_30s_steps_falling": 0.0
+        }
+      },
+      "rw_tail": {
+        "n_stretches": 60,
+        "legacy": {
+          "rmse_v": 0.10426357810762722
+        },
+        "anchored": {
+          "rmse_v": 0.10251919414440963
+        }
+      },
+      "pulsed_seq": {
+        "n_sequences": 4,
+        "ages": [
+          0.028,
+          0.358,
+          0.609,
+          0.965
+        ],
+        "legacy": {
+          "rmse_v": 0.9165983131772674,
+          "rmse_v_charging": 1.0235790940320093,
+          "bias_v_charging": -1.018900443475988
+        },
+        "anchored": {
+          "rmse_v": 0.22517353173728166,
+          "rmse_v_charging": 0.2721144227541901,
+          "bias_v_charging": 0.10767027013894095
+        }
+      }
+    }
+  }
+}

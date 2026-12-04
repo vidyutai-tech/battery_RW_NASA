@@ -16,6 +16,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
+from matplotlib.lines import Line2D
 from matplotlib.patches import Patch
 
 import config
@@ -29,10 +30,8 @@ from optimization import (
     load_degradation_model, make_simulator, params_from_dict, profile_text,
 )
 
-REF = REFERENCE_BASELINE                 # "CCCV 1.0 A" (0.45C)
+REF = REFERENCE_BASELINE                 # "CCCV 1.0 A" (0.45C), the only baseline
 REF_NO_LIMIT = f"{REFERENCE_BASELINE}, no time limit"
-MID = "CCCV 2.0 A"                       # 0.91C
-HIGH = "CCCV 4.5 A"                      # 2.05C
 INDEX_LABEL = "Relative capacity index [%]"
 INDEX_NOTE = (f"Index: cumulative session Q_loss, scaled so {REF} reaches 80% at 600 cycles "
               "(an assumed anchor, not a fitted capacity fade)")
@@ -65,8 +64,6 @@ FAMILY_LABELS = {
 GROUP_COLORS = {
     "CCCV 1.0 A": "#64748b",
     "CCCV 1.0 A, no time limit": "#64748b",
-    "CCCV 2.0 A": "#2563eb",
-    "CCCV 4.5 A": "#1e40af",
     "Random": "#f59e0b",
     "GP-BO": "#16a34a",
     "GP-BO (min Q)": "#16a34a",
@@ -76,8 +73,6 @@ GROUP_COLORS = {
 POLICY_STYLE = {
     "CCCV 1.0 A": {"color": "#64748b", "ls": "-", "lw": 2.2},
     "CCCV 1.0 A, no time limit": {"color": "#64748b", "ls": "-", "lw": 2.2},
-    "CCCV 2.0 A": {"color": "#2563eb", "ls": "--", "lw": 1.6},
-    "CCCV 4.5 A": {"color": "#1e3a8a", "ls": ":", "lw": 1.6},
     "Random": {"color": "#f59e0b", "ls": "-", "lw": 2.4},
     "GP-BO": {"color": "#16a34a", "ls": "-", "lw": 2.6},
     "GP-BO (min Q)": {"color": "#16a34a", "ls": "-", "lw": 2.6},
@@ -223,13 +218,21 @@ def _draw_multiaxis_session(
     family_id: str,
     method_name: str,
     v_max: float = 4.20,
+    reference: Optional[Dict[str, Any]] = None,
+    reference_label: str = REF,
 ) -> None:
-    """One time axis, four colour-coded y-axes (solid lines)."""
-    t_min = _as_array(session["time_s"]) / 60.0
-    i_a = _charge_current(session["current_a"])
-    v = _as_array(session["voltage_v"])
-    soc = _as_array(session["soc"]) * 100.0
-    temp = _as_array(session["temperature_c"])
+    """One time axis, four colour-coded y-axes.
+
+    ``session`` is drawn solid. ``reference`` (the CCCV baseline), when given,
+    is drawn dashed on the same four axes, and the limits cover both.
+    """
+    def _traces(sess):
+        return (_as_array(sess["time_s"]) / 60.0, _charge_current(sess["current_a"]),
+                _as_array(sess["voltage_v"]), _as_array(sess["soc"]) * 100.0,
+                _as_array(sess["temperature_c"]))
+
+    t_min, i_a, v, soc, temp = _traces(session)
+    ref = _traces(reference) if reference is not None else None
     host.set_facecolor(PAPER_LIGHT_BG)
     host.set_xlabel("Time (min)", fontsize=18)
     host.tick_params(axis="x", labelsize=15)
@@ -249,6 +252,23 @@ def _draw_multiaxis_session(
     p_v.plot(t_min, v, color=_AXIS_V, lw=2.1, zorder=2)
     p_soc.plot(t_min, soc, color=_AXIS_SOC, lw=2.1, zorder=2)
     p_t.plot(t_min, temp, color=_AXIS_T, lw=2.1, zorder=2)
+    t_min_all = t_min
+    if ref is not None:
+        r_t, r_i, r_v, r_soc, r_temp = ref
+        dash = dict(lw=1.7, ls="--", alpha=0.85, zorder=1)
+        host.plot(r_t, r_i, color=_AXIS_I, drawstyle="steps-post", **dash)
+        p_v.plot(r_t, r_v, color=_AXIS_V, **dash)
+        p_soc.plot(r_t, r_soc, color=_AXIS_SOC, **dash)
+        p_t.plot(r_t, r_temp, color=_AXIS_T, **dash)
+        host.legend(
+            handles=[Line2D([], [], color="#334155", lw=2.2, label=method_name or "Searched profile"),
+                     Line2D([], [], color="#334155", lw=1.7, ls="--", label=reference_label)],
+            loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=2, fontsize=13, framealpha=0.95,
+        )
+        # The limits below cover both traces.
+        t_min_all = np.concatenate([t_min, r_t])
+        i_a, v, soc, temp = (np.concatenate([i_a, r_i]), np.concatenate([v, r_v]),
+                             np.concatenate([soc, r_soc]), np.concatenate([temp, r_temp]))
 
     host.set_ylabel("Current (A)", fontsize=18, fontweight="bold", labelpad=12)
     p_v.set_ylabel("Voltage (V)", fontsize=18, fontweight="bold", labelpad=12)
@@ -268,35 +288,32 @@ def _draw_multiaxis_session(
     t_lo, t_hi = float(np.nanmin(temp)), float(np.nanmax(temp))
     t_pad = max(0.25, 0.25 * (t_hi - t_lo + 0.2))
     p_t.set_ylim(t_lo - t_pad, t_hi + t_pad)
-    if t_min.size:
-        host.set_xlim(0.0, float(t_min[-1]) * 1.02)
+    if t_min_all.size:
+        host.set_xlim(0.0, float(np.nanmax(t_min_all)) * 1.02)
 
-def plot_gpbo_vs_random_multiaxis(
-    *,
-    cell_id: str,
-    gpbo_session: Dict[str, Any],
-    gpbo_metrics: Dict[str, Any],
-    gpbo_family: str,
-    random_session: Dict[str, Any],
-    random_metrics: Dict[str, Any],
-    random_family: str,
-    out_path: Path,
-) -> None:
+def _draw_pair_vs_cccv(axes, pack: Dict[str, Any], cell: str) -> None:
+    """Top: Random best vs CCCV. Bottom: GP-BO best vs CCCV."""
+    for ax, key, method in ((axes[0], "random", "Random"), (axes[1], "gpbo", "GP-BO (max R)")):
+        _draw_multiaxis_session(
+            ax, pack[f"{key}_session"], pack[f"{key}_metrics"],
+            family_id=pack[f"{key}_family"], method_name=method,
+            reference=pack["ref_session"], reference_label=REF,
+        )
+        fam = FAMILY_LABELS.get(pack[f"{key}_family"], pack[f"{key}_family"])
+        ax.set_title(f"{cell}: {method} ({fam}) vs {REF}", fontsize=16, fontweight="bold",
+                     color="#14532d", pad=40)
+
+
+def plot_profiles_vs_cccv(pack: Dict[str, Any], *, cell_id: str, out_path: Path) -> None:
+    """Charging profiles of the best Random and GP-BO trials, each against CCCV 1.0 A."""
     apply_paper_style()
-    fig, axes = plt.subplots(2, 1, figsize=(12.4, 13.4), facecolor=PAPER_LIGHT_BG)
-    fig.subplots_adjust(left=0.22, right=0.76, hspace=0.32, top=0.97, bottom=0.06)
-    _draw_multiaxis_session(
-        axes[0], random_session, random_metrics,
-        family_id=random_family, method_name="Random",
-    )
-    _draw_multiaxis_session(
-        axes[1], gpbo_session, gpbo_metrics,
-        family_id=gpbo_family, method_name="GP-BO (max R)",
-    )
+    fig, axes = plt.subplots(2, 1, figsize=(12.4, 14.0), facecolor=PAPER_LIGHT_BG)
+    fig.subplots_adjust(left=0.22, right=0.76, hspace=0.45, top=0.92, bottom=0.06)
+    _draw_pair_vs_cccv(axes, pack, cell_id)
     savefig(fig, out_path, pad_inches=0.35)
 
 
-def plot_all_cells_gpbo_vs_random_multiaxis(
+def plot_all_cells_profiles_vs_cccv(
     packs: Dict[str, Dict[str, Any]],
     *,
     out_path: Path,
@@ -304,20 +321,12 @@ def plot_all_cells_gpbo_vs_random_multiaxis(
     apply_paper_style()
     cells = list(packs.keys())
     n = len(cells)
-    fig, axes = plt.subplots(2 * n, 1, figsize=(12.4, 6.9 * n), facecolor=PAPER_LIGHT_BG)
-    if 2 * n == 1:
-        axes = np.array([axes])
-    fig.subplots_adjust(left=0.22, right=0.76, hspace=0.32, top=0.99, bottom=0.03)
+    fig, axes = plt.subplots(2 * n, 1, figsize=(12.4, 7.4 * n), facecolor=PAPER_LIGHT_BG,
+                             squeeze=False)
+    axes = axes[:, 0]
+    fig.subplots_adjust(left=0.22, right=0.76, hspace=0.5, top=0.98, bottom=0.03)
     for i, cell in enumerate(cells):
-        p = packs[cell]
-        _draw_multiaxis_session(
-            axes[2 * i], p["random_session"], p["random_metrics"],
-            family_id=p["random_family"], method_name=f"{cell}  Random",
-        )
-        _draw_multiaxis_session(
-            axes[2 * i + 1], p["gpbo_session"], p["gpbo_metrics"],
-            family_id=p["gpbo_family"], method_name=f"{cell}  GP-BO (max R)",
-        )
+        _draw_pair_vs_cccv(axes[2 * i: 2 * i + 2], packs[cell], cell)
     savefig(fig, out_path, pad_inches=0.35)
 
 
@@ -362,8 +371,6 @@ def plot_metric_bars(
         ax.set_ylim(lo - pad, hi + pad)
     legend_items = [
         Patch(facecolor="#64748b", label=REF),
-        Patch(facecolor="#2563eb", label=MID),
-        Patch(facecolor="#1e40af", label=HIGH),
         Patch(facecolor="#f59e0b", label="Random best"),
         Patch(facecolor="#16a34a", label="GP-BO best"),
     ]
@@ -683,10 +690,10 @@ def plot_consolidated_comparison(
     *,
     out_path: Path,
 ) -> None:
-    """Three-panel: time, peak T, reward for CCCV 1.0 A / 2.0 A / Random / GP-BO."""
+    """Three-panel: time, peak T, reward for CCCV 1.0 A / Random / GP-BO."""
     apply_paper_style()
     cells = list(per_cell.keys())
-    series = (REF, MID, "Random", "GP-BO")
+    series = (REF, "Random", "GP-BO")
     colors = [GROUP_COLORS[s] for s in series]
     metrics = [
         ("duration_min", "Charging time (min)", "(a) Charging time"),
@@ -695,16 +702,20 @@ def plot_consolidated_comparison(
     ]
     fig, axes = plt.subplots(1, 3, figsize=(14.5, 4.8), facecolor=PAPER_LIGHT_BG)
     x = np.arange(len(cells))
-    width = 0.18
+    width = 0.24
     n_s = len(series)
     for ax, (key, ylabel, title) in zip(axes, metrics):
         ax.set_facecolor(PAPER_LIGHT_BG)
         for k, (name, color) in enumerate(zip(series, colors)):
             vals = [float(per_cell[c][name][key]) for c in cells]
-            ax.bar(
+            bars = ax.bar(
                 x + (k - (n_s - 1) / 2.0) * width, vals, width=width,
                 color=color, edgecolor="k", lw=0.4, label=name,
             )
+            for bar, c in zip(bars, cells):
+                if not per_cell[c][name].get("feasible", True):
+                    bar.set_hatch("//")
+                    bar.set_alpha(0.55)
         ax.set_xticks(x)
         ax.set_xticklabels(cells, fontsize=12)
         ax.set_ylabel(ylabel, fontsize=12)
@@ -720,7 +731,11 @@ def plot_consolidated_comparison(
             lo, hi = min(vals_all), max(vals_all)
             pad = max(0.005, 0.25 * (hi - lo))
             ax.set_ylim(lo - pad, hi + pad)
-    axes[0].legend(fontsize=10, loc="best")
+    handles, labels = axes[0].get_legend_handles_labels()
+    if any(not per_cell[c][s_].get("feasible", True) for c in cells for s_ in series):
+        handles.append(Patch(facecolor="#94a3b8", hatch="//", label="misses energy target"))
+        labels.append("misses energy target")
+    axes[0].legend(handles, labels, fontsize=10, loc="best")
     fig.tight_layout()
     savefig(fig, out_path)
 
@@ -962,10 +977,10 @@ def plot_paper_table_image(rows: List[Dict[str, Any]], *, out_path: Path) -> Non
             r["cell"],
             r["family"],
             f"{r['duration_min']:.2f}",
-            f"{r['time_vs_halfc']:+.1f}%",
-            f"{r['deg_vs_halfc']:+.1f}%",
-            f"{r['time_vs_random']:+.1f}%",
-            f"{r['deg_vs_random']:+.1f}%",
+            _fmt_pct(r["time_vs_halfc"]),
+            _fmt_pct(r["deg_vs_halfc"]),
+            _fmt_pct(r["time_vs_random"]),
+            _fmt_pct(r["deg_vs_random"]),
             f"{r['reward']:.1f}",
         ])
     fig, ax = plt.subplots(figsize=(14.0, 2.2 + 0.45 * len(rows)), facecolor=PAPER_LIGHT_BG)
@@ -1010,6 +1025,17 @@ def _pct(num: float, den: float) -> float:
     if den is None or not np.isfinite(den) or abs(den) < 1e-18:
         return float("nan")
     return 100.0 * float(num) / float(den)
+
+
+def _pct_both(base: Dict[str, Any], new: Dict[str, Any], key: str) -> float:
+    """Reduction of ``key`` from ``base`` to ``new`` in %, or NaN unless both meet the energy target."""
+    if not (base.get("feasible") and new.get("feasible")):
+        return float("nan")
+    return _pct(float(base[key]) - float(new[key]), float(base[key]))
+
+
+def _fmt_pct(v: float) -> str:
+    return f"{v:+.1f}%" if np.isfinite(v) else "n/a"
 
 
 class _Flat:
@@ -1112,6 +1138,17 @@ def baseline_row(item: Dict[str, Any]) -> Dict[str, Any]:
     }
 
 
+def baseline_session(baselines: List[Dict[str, Any]], name: str, cell: str) -> Dict[str, Any]:
+    """The stored trace of baseline ``name`` (written by optimization.evaluate_baselines)."""
+    row = next((b for b in baselines if b.get("name") == name), None)
+    if row is None or not row.get("session"):
+        raise ValueError(
+            f"{cell}: no stored trace for {name!r} in the baselines file; "
+            "rerun optimization.py with --no-resume (older runs did not save baseline traces)"
+        )
+    return row["session"]
+
+
 def winner_row(label: str, fid: str, blob: Dict[str, Any]) -> Dict[str, Any]:
     m = blob["best_metrics"]
     eff = m.get("effective_family", fid)
@@ -1179,10 +1216,21 @@ def anchor_retention(
     anchor: str = REF,
     soh_ref: float = 80.0,
     n_cycles: int = 600,
+    anchor_curve: Optional[Dict[str, np.ndarray]] = None,
 ) -> float:
-    if anchor not in curves:
-        anchor = next(iter(curves))
-    q_anchor = float(curves[anchor]["q_total"][int(n_cycles)])
+    """Scale every curve so the anchor policy reaches ``soh_ref`` at ``n_cycles``.
+
+    The anchor is ``curves[anchor]``, or ``anchor_curve`` when the anchor is not
+    plotted (it missed the energy target on this cell). There is no fallback
+    to another policy: the index is always defined by the named anchor.
+    """
+    if anchor in curves:
+        ref_curve = curves[anchor]
+    elif anchor_curve is not None:
+        ref_curve = anchor_curve
+    else:
+        raise ValueError(f"lifetime anchor {anchor!r} has no curve")
+    q_anchor = float(ref_curve["q_total"][int(n_cycles)])
     scale = (100.0 - float(soh_ref)) / q_anchor if q_anchor > 0 else 1.0
     for d in curves.values():
         d["retention_pct"] = np.clip(100.0 - scale * d["q_total"], 0.0, 100.0)
@@ -1233,6 +1281,7 @@ def process_cell(
     bo = load_families("08_gp_bo", cell)
     baselines_raw = read_json(result_path(f"gp_bo_{cell}_baselines.json"))
     baseline_rows = [baseline_row(b) for b in baselines_raw]
+    ref_session = baseline_session(baselines_raw, REF, cell)
 
     rs_fid, rs_blob = pick_best_family(rs)
     bo_fid, bo_blob = pick_best_family(bo)
@@ -1255,15 +1304,11 @@ def process_cell(
         bo, cell_id=cell, method_title="GP-BO",
         out_path=out_dir / "gp_bo_best_profiles.png",
     )
-    plot_gpbo_vs_random_multiaxis(
-        cell_id=cell,
-        gpbo_session=bo_blob["best_session"],
-        gpbo_metrics=bo_blob["best_metrics"],
-        gpbo_family=bo_fid,
-        random_session=rs_blob["best_session"],
-        random_metrics=rs_blob["best_metrics"],
-        random_family=rs_fid,
-        out_path=out_dir / "gpbo_vs_random_best_profile.png",
+    plot_profiles_vs_cccv(
+        {"random_session": rs_blob["best_session"], "random_metrics": rs_blob["best_metrics"],
+         "random_family": rs_fid, "gpbo_session": bo_blob["best_session"],
+         "gpbo_metrics": bo_blob["best_metrics"], "gpbo_family": bo_fid, "ref_session": ref_session},
+        cell_id=cell, out_path=out_dir / "profiles_vs_cccv.png",
     )
     plot_metric_bars(
         compare_rows, value_key="duration_min", ylabel="Duration (min)",
@@ -1313,7 +1358,9 @@ def process_cell(
         seen.add(name)
         policies.append({"name": name, "feasible": bool(row.get("feasible", True)), **row})
         curves[name] = project_session_index(row, n_cycles)
-    scale = anchor_retention(curves, anchor=REF, soh_ref=soh_ref, n_cycles=n_cycles)
+    ref_row = next(r for r in baseline_rows if r["label"] == REF)
+    scale = anchor_retention(curves, anchor=REF, soh_ref=soh_ref, n_cycles=n_cycles,
+                             anchor_curve=project_session_index(ref_row, n_cycles))
 
     plot_lifetime_vs_cycles(
         policies, curves, cell_id=cell, n_cycles=n_cycles, soh_ref=soh_ref,
@@ -1351,7 +1398,10 @@ def process_cell(
         "n_cycles": n_cycles,
         "lifetime_mode": "session_Q_index_affine",
         "lifetime_anchor": REF,
-        "lifetime_note": INDEX_NOTE,
+        "lifetime_anchor_feasible": bool(ref_row.get("feasible")),
+        "lifetime_note": INDEX_NOTE + ("" if ref_row.get("feasible") else
+                                       f"; on this cell {REF} misses the energy target, so the "
+                                       "scale uses its partial-charge session Q_loss and its curve is not drawn"),
         "lifetime_scale": float(scale),
     }
     write_json(out_dir / "lifetime_fade_projection_meta.json", meta)
@@ -1362,7 +1412,7 @@ def process_cell(
         "bo_row": opt_row,
         "health_row": health_row,
         "halfc": next(r for r in baseline_rows if r["label"] == REF),
-        "onec": next(r for r in baseline_rows if r["label"] == MID),
+        "ref_session": ref_session,
         "policies": policies,
         "curves": curves,
         "family_bo": family_summary(bo),
@@ -1407,26 +1457,23 @@ def make_figures(cells=None) -> int:
         per_cell_pack[cell] = pack
         all_curves[cell] = pack["curves"]
         all_policies[cell] = pack["policies"]
-        halfc, onec, rs_row, bo_row = (
-            pack["halfc"], pack["onec"], pack["rs_row"], pack["bo_row"],
-        )
+        halfc, rs_row, bo_row = pack["halfc"], pack["rs_row"], pack["bo_row"]
         health = pack["health_row"]
         consolidated[cell] = {
             REF: halfc,
-            MID: onec,
             "Random": rs_row,
             "GP-BO": bo_row,
         }
         paper_rows.append({
             "cell": cell,
             # Every column describes the same profile: the GP-BO reward maximiser.
-            "family": bo_row["profile"],
+            "family": bo_row["profile"] + ("" if bo_row.get("feasible") else " (misses target)"),
             "duration_min": bo_row["duration_min"],
             "reward": bo_row["reward"],
-            "time_vs_halfc": _pct(halfc["duration_min"] - bo_row["duration_min"], halfc["duration_min"]),
-            "deg_vs_halfc": _pct(halfc["q_total"] - bo_row["q_total"], halfc["q_total"]),
-            "time_vs_random": _pct(rs_row["duration_min"] - bo_row["duration_min"], rs_row["duration_min"]),
-            "deg_vs_random": _pct(rs_row["q_total"] - bo_row["q_total"], rs_row["q_total"]),
+            "time_vs_halfc": _pct_both(halfc, bo_row, "duration_min"),
+            "deg_vs_halfc": _pct_both(halfc, bo_row, "q_total"),
+            "time_vs_random": _pct_both(rs_row, bo_row, "duration_min"),
+            "deg_vs_random": _pct_both(rs_row, bo_row, "q_total"),
         })
         print(
             f"  GP-BO (max R) ({bo_row['family_label']}): t={bo_row['duration_min']:.2f} min  "
@@ -1473,8 +1520,8 @@ def make_figures(cells=None) -> int:
         all_curves, all_policies, n_cycles=n_cycles, soh_ref=soh_ref,
         out_path=out_root / "fig_lifetime_all.png",
     )
-    plot_all_cells_gpbo_vs_random_multiaxis(
-        per_cell_pack, out_path=out_root / "fig_gpbo_vs_random_best_profiles.png",
+    plot_all_cells_profiles_vs_cccv(
+        per_cell_pack, out_path=out_root / "fig_profiles_vs_cccv_all_cells.png",
     )
     plot_paper_table_image(paper_rows, out_path=out_root / "fig10_paper_comparison_table.png")
 
@@ -1483,7 +1530,8 @@ def make_figures(cells=None) -> int:
         "",
         f"Every column describes the GP-BO reward maximiser (the profile the search selects). "
         f"Percent columns use **{REF}** (0.45C) as the reference. "
-        "Positive Time ↓ / Deg. ↓ means GP-BO is faster / lower $Q_{loss}$.",
+        "Positive Time ↓ / Deg. ↓ means GP-BO is faster / lower $Q_{loss}$. "
+        "A percentage is given only when both profiles deliver the energy target (n/a otherwise).",
         "",
         f"| Cell | GP-BO profile | Time (min) | Time ↓ vs {REF} | Deg. ↓ vs {REF} | Time ↓ vs Random | Deg. ↓ vs Random | Reward |",
         "|---|---|---|---|---|---|---|---|",
@@ -1491,8 +1539,8 @@ def make_figures(cells=None) -> int:
     for r in paper_rows:
         md.append(
             f"| {r['cell']} | {r['family']} | {r['duration_min']:.2f} | "
-            f"{r['time_vs_halfc']:+.1f}% | {r['deg_vs_halfc']:+.1f}% | "
-            f"{r['time_vs_random']:+.1f}% | {r['deg_vs_random']:+.1f}% | "
+            f"{_fmt_pct(r['time_vs_halfc'])} | {_fmt_pct(r['deg_vs_halfc'])} | "
+            f"{_fmt_pct(r['time_vs_random'])} | {_fmt_pct(r['deg_vs_random'])} | "
             f"{r['reward']:.1f} |"
         )
     md.append("")
@@ -1779,8 +1827,8 @@ def build_report(
         h = voltage_headroom[c]
         rmse = twin_rmse.get(c, {})
         head_rows.append([
-            c, f"{h['peak_v_1c']:.3f}", f"{h['headroom_1c_mv']:.0f}",
-            f"{h['cccv_2c_feasible']}", f"{rmse.get('v_rmse_mv', float('nan')):.1f}",
+            c, f"{h['peak_v']:.3f}", f"{h['headroom_mv']:.0f}",
+            f"{h['feasible']}", f"{rmse.get('v_rmse_mv', float('nan')):.1f}",
         ])
     opt = OptimizationSpec.load()
     sess = opt.session
@@ -1845,7 +1893,7 @@ Profiles feasible on all four twins: **{n_all_feasible} / {len(elite)}**
 These numbers describe **predicted** restrictiveness, not measured impedance.
 
 {_md_table(
-    ["Cell", f"{MID} V_peak", "Headroom to 4.20 V (mV)", f"{HIGH} feasible?"],
+    ["Cell", f"{REF} V_peak", "Headroom to 4.20 V (mV)", f"{REF} feasible?"],
     [r[:4] for r in head_rows],
 )}
 
@@ -1982,12 +2030,12 @@ def make_litmus(device=None) -> int:
     for cell in CELLS:
         bl = read_json(result_path(f"gp_bo_{cell}_baselines.json"))
         by_name = {b["name"]: b for b in bl}
-        p1 = float(by_name[MID]["metrics"]["peak_v"])
-        feas2 = bool(by_name[HIGH]["metrics"]["feasible"])
+        p_ref = float(by_name[REF]["metrics"]["peak_v"])
         voltage_headroom[cell] = {
-            "peak_v_1c": p1,
-            "headroom_1c_mv": 1000.0 * (4.20 - p1),
-            "cccv_2c_feasible": feas2,
+            "baseline": REF,
+            "peak_v": p_ref,
+            "headroom_mv": 1000.0 * (4.20 - p_ref),
+            "feasible": bool(by_name[REF]["metrics"]["feasible"]),
         }
 
     twin_rmse: Dict[str, Dict[str, float]] = {}
@@ -2126,25 +2174,27 @@ def _random_rows_within(cell: str, case: str) -> List[Dict[str, Any]]:
     return out
 
 
-def _poster(session: Dict[str, Any], metrics: Dict[str, Any], *, title: str, out_path: Path) -> None:
+def _poster(session: Dict[str, Any], metrics: Dict[str, Any], *, title: str, out_path: Path,
+            reference: Optional[Dict[str, Any]] = None, method_name: str = "") -> None:
     apply_paper_style()
     fig, ax = plt.subplots(figsize=(12.4, 6.9), facecolor=PAPER_LIGHT_BG)
-    fig.subplots_adjust(left=0.22, right=0.76, top=0.88, bottom=0.12)
+    fig.subplots_adjust(left=0.22, right=0.76, top=0.82, bottom=0.12)
     _draw_multiaxis_session(ax, session, metrics, family_id=str(metrics.get("effective_family")),
-                            method_name="")
+                            method_name=method_name, reference=reference, reference_label=REF)
     fig.suptitle(title, fontsize=20, fontweight="bold", color="#14532d")
     savefig(fig, out_path, pad_inches=0.35)
 
 
-def _poster_grid(items: List[Tuple[str, Dict[str, Any], Dict[str, Any], str]], *, out_path: Path) -> None:
+def _poster_grid(items: List[Tuple[str, Dict[str, Any], Dict[str, Any], str, Optional[Dict[str, Any]], str]],
+                 *, out_path: Path) -> None:
     apply_paper_style()
     fig, axes = plt.subplots(len(items), 1, figsize=(12.4, 6.6 * len(items)), facecolor=PAPER_LIGHT_BG,
                              squeeze=False)
     fig.subplots_adjust(left=0.22, right=0.76, hspace=0.42, top=0.97, bottom=0.04)
-    for ax, (cell, session, metrics, title) in zip(axes[:, 0], items):
+    for ax, (cell, session, metrics, title, reference, method) in zip(axes[:, 0], items):
         _draw_multiaxis_session(ax, session, metrics, family_id=str(metrics.get("effective_family")),
-                                method_name="")
-        ax.set_title(title, fontsize=16, fontweight="bold", color="#14532d", pad=12)
+                                method_name=method, reference=reference, reference_label=REF)
+        ax.set_title(title, fontsize=16, fontweight="bold", color="#14532d", pad=40)
     savefig(fig, out_path, pad_inches=0.35)
 
 
@@ -2155,7 +2205,8 @@ def make_case_figures(case: str = HEADLINE_CASE, device: Optional[str] = None) -
       real two-step (both steps reached); the overall best is in the table too.
     * Random: the best main random-search trial that already delivers the energy
       within the time limit (only when the case has the main energy target).
-    * Reference: CCCV 1.0 A with the same energy target and no time limit.
+    * Reference: CCCV 1.0 A with the same energy target and the main search's
+      150 min limit. It is the only baseline, and every poster draws it dashed.
     """
     opt = OptimizationSpec.load()
     device = device or opt.device
@@ -2176,7 +2227,9 @@ def make_case_figures(case: str = HEADLINE_CASE, device: Optional[str] = None) -
           "- **GP-BO (best)**: best feasible trial of this case's GP-BO search, any family.",
           "- **Random**: best main random-search trial (same energy target) that finishes within the time limit."
           if same_energy else "- **Random**: not shown (no random search with this energy target).",
-          f"- **{REF_NO_LIMIT}**: the reward reference; it needs more than the time limit.",
+          f"- **{REF_NO_LIMIT}**: the reward reference (reward 0), run with the main search's 150 min limit instead of this case's limit. "
+          "Where its row is marked infeasible, the twin reaches the voltage limit at 1.0 A before the "
+          "energy target, so reward 0 is a partial charge.",
           f"- **Index @ {n_cycles}**: relative capacity index after {n_cycles} sessions. {INDEX_NOTE}.",
           ""]
     index: Dict[str, Any] = {"case": case, "label": spec["label"], "energy_fraction": session.energy_fraction,
@@ -2196,8 +2249,7 @@ def make_case_figures(case: str = HEADLINE_CASE, device: Optional[str] = None) -
         rows: List[Dict[str, Any]] = []
         ref = baseline_row(by_name[REF_NO_LIMIT])
         rows.append({**ref, "label": REF_NO_LIMIT})
-        mid = baseline_row(by_name[MID])
-        rows.append({**mid, "label": MID})
+        ref_session = baseline_session(baselines, REF_NO_LIMIT, cell)
         picks = [("GP-BO (two-step)", gp_two, session), ("GP-BO (best)", gp_best, session),
                  ("Random", rs_two, session)]
         sessions = {}
@@ -2211,7 +2263,8 @@ def make_case_figures(case: str = HEADLINE_CASE, device: Optional[str] = None) -
                          "peak_t": float(m["peak_t"]), "ah_throughput": float(m["ah_throughput"]),
                          "feasible": bool(m["feasible"]), "params": row["params"]})
         curves = {r["label"]: project_session_index(r, n_cycles) for r in rows if r.get("feasible")}
-        anchor_retention(curves, anchor=REF_NO_LIMIT, soh_ref=soh_ref, n_cycles=n_cycles)
+        anchor_retention(curves, anchor=REF_NO_LIMIT, soh_ref=soh_ref, n_cycles=n_cycles,
+                         anchor_curve=project_session_index(ref, n_cycles))
         for r in rows:
             r["index_at_n"] = float(curves[r["label"]]["retention_pct"][n_cycles]) if r["label"] in curves else None
         policies = [{"name": r["label"]} for r in rows if r["label"] in curves and r["label"] != "GP-BO (best)"]
@@ -2225,9 +2278,11 @@ def make_case_figures(case: str = HEADLINE_CASE, device: Optional[str] = None) -
             s, m = sessions[label]
             levels = " then ".join(f"{x:.1f} A" for x in m["levels_used"])
             method = "GP-BO" if prefix == "gpbo" else "Random search"
-            title = f"{FAMILY_TEXT.get(m['effective_family'], '')} charging profile — {cell} · {method} · {levels}"
-            _poster(s, m, title=title, out_path=out_root / f"poster_{prefix}_{cell}.png")
-            store.append((cell, s, m, title))
+            title = (f"{FAMILY_TEXT.get(m['effective_family'], '')} charging profile — {cell} · "
+                     f"{method} · {levels} vs {REF}")
+            _poster(s, m, title=title, out_path=out_root / f"poster_{prefix}_{cell}.png",
+                    reference=ref_session, method_name=method)
+            store.append((cell, s, m, title, ref_session, method))
 
         md += [f"## {cell}", "",
                "| Method | Profile (levels used) | Time (min) | Peak T (°C) | Reward | Q_loss | Index @ %d |" % n_cycles,
