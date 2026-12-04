@@ -1135,6 +1135,7 @@ def _baseline_row(name: str, i_cc: float, v_cv: float, simulator, state, *, mode
         "metrics": metrics,
         "end_reason": session.get("end_reason"),
         "duration_s": int(session["current_a"].size),
+        "session": jsonable_session(session),  # the trace visualization.py plots against
     }
 
 
