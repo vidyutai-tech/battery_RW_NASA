@@ -11,16 +11,17 @@
   "n_evals_per_family": 40,
   "reward_scale": 1000.0,
   "reward_reference": "CCCV 1.0 A, no time limit",
-  "reward_shift_added": 1378.7733329455507,
+  "reward_reference_feasible": true,
+  "reward_shift_added": 1387.5255028665608,
   "gp_bo_seed": 42,
   "device": "cuda:0",
-  "checkpoint": "/data/battery_RW_NASA/.claude/worktrees/temperature-digital-twin-review-aecde3/outputs/finetune_two_stage_RW10/registry/finetune_RW10_frac0.60.pt",
+  "checkpoint": "/data/battery_RW_NASA/outputs/finetune_two_stage_RW10/registry/finetune_RW10_frac0.60.pt",
   "start_state": {
     "soc": 0.2,
     "v0": 3.735862307051581,
     "t0": 24.0,
     "age": 0.0,
-    "prev_i": 0.0
+    "i_last": 0.0
   },
   "v_nom": 3.844605812924015,
   "session": {
@@ -30,7 +31,6 @@
     "v_nom_fallback": 3.7,
     "max_duration_min": 20.0,
     "decision_interval_s": 30,
-    "bdt_switch_pad": 5,
     "constraint_mode": "energy",
     "energy_fraction": 0.5,
     "thermal_model": "lumped"
@@ -56,47 +56,47 @@
         "i_cc": 1.0,
         "v_cv": 4.2
       },
-      "loss": 208162.8999766356,
+      "loss": 208095.92653290898,
       "metrics": {
-        "reward": 489.54151166019267,
-        "loss": 208162.8999766356,
+        "reward": 497.9598291000832,
+        "loss": 208095.92653290898,
         "feasible": false,
         "soc_reward": 0.37878787878787873,
-        "qloss_penalty": 0.6668791905949834,
+        "qloss_penalty": 0.6672130430761029,
         "time_penalty": 0.6011405094782535,
         "time_penalty_raw": 0.5464913722529576,
-        "e_delivered_j": 4635.779693722725,
+        "e_delivered_j": 4638.751295924187,
         "e_required_j": 15224.6390191791,
-        "e_norm": 0.30449192837234723,
+        "e_norm": 0.30468711212663646,
         "delta_soc": 0.1515151515151515,
         "soc_end": 0.3515151515151515,
-        "q_calendar": 8.833082556392399e-05,
-        "q_cyclic": 5.863998487404592e-07,
-        "q_total": 8.891722541266445e-05,
+        "q_calendar": 8.837493327100885e-05,
+        "q_cyclic": 5.868058058048653e-07,
+        "q_total": 8.896173907681371e-05,
         "ah_throughput": 0.3333333333333333,
         "nominal_c_rate": 0.45454545454545453,
         "mean_soc": 0.2758207070707071,
         "duration_s": 1200.0,
         "duration_h": 0.3333333333333333,
         "duration_min": 20.0,
-        "peak_v": 3.8863258361816406,
-        "peak_t": 23.998183672141938,
-        "mean_t": 23.707387774405902,
+        "peak_v": 3.895620584487915,
+        "peak_t": 23.99829362550419,
+        "mean_t": 23.714703210556497,
         "end_reason": "time limit",
-        "energy_shortfall": 0.6955080716276527,
-        "penalty": 208652.4214882958,
+        "energy_shortfall": 0.6953128878733635,
+        "penalty": 208593.86636200908,
         "levels_used": [
           1.0
         ],
         "stages_reached": 1,
         "n_stages": 1,
         "effective_family": "cccv",
-        "reward_raw": -889.231821285358,
-        "loss_raw": 209541.67330958115
+        "reward_raw": -889.5656737664776,
+        "loss_raw": 209483.45203577555
       },
       "end_reason": "time limit",
       "duration_s": 1200,
-      "loss_raw": 209541.67330958115
+      "loss_raw": 209483.45203577555
     },
     {
       "name": "CCCV 2.0 A",
@@ -108,47 +108,47 @@
         "i_cc": 2.0,
         "v_cv": 4.2
       },
-      "loss": 106950.61010793227,
+      "loss": 106215.86416096082,
       "metrics": {
-        "reward": 690.6158192426176,
-        "loss": 106950.61010793227,
+        "reward": 698.2967530982171,
+        "loss": 106215.86416096082,
         "feasible": false,
         "soc_reward": 0.7575757575757573,
-        "qloss_penalty": 0.844592761800437,
+        "qloss_penalty": 0.8456639978658476,
         "time_penalty": 0.6011405094782535,
         "time_penalty_raw": 0.5464913722529576,
-        "e_delivered_j": 9761.977339744568,
+        "e_delivered_j": 9798.875014305115,
         "e_required_j": 15224.6390191791,
-        "e_norm": 0.6411959802427504,
+        "e_norm": 0.6436195302864699,
         "delta_soc": 0.3030303030303029,
         "soc_end": 0.5030303030303029,
-        "q_calendar": 0.00010653086191264847,
-        "q_cyclic": 6.081506327409796e-06,
-        "q_total": 0.00011261236824005826,
+        "q_calendar": 0.00010666321675104366,
+        "q_cyclic": 6.0919829644026844e-06,
+        "q_total": 0.00011275519971544634,
         "ah_throughput": 0.6666666666666666,
         "nominal_c_rate": 0.9090909090909091,
         "mean_soc": 0.35164141414141414,
         "duration_s": 1200.0,
         "duration_h": 0.3333333333333333,
         "duration_min": 20.0,
-        "peak_v": 4.109647750854492,
-        "peak_t": 26.50826650286237,
-        "mean_t": 25.239906610025532,
+        "peak_v": 4.1792778968811035,
+        "peak_t": 26.90300888947245,
+        "mean_t": 25.258290176249133,
         "end_reason": "time limit",
-        "energy_shortfall": 0.3588040197572496,
-        "penalty": 107641.20592717489,
+        "energy_shortfall": 0.3563804697135301,
+        "penalty": 106914.14091405903,
         "levels_used": [
           2.0
         ],
         "stages_reached": 1,
         "n_stages": 1,
         "effective_family": "cccv",
-        "reward_raw": -688.1575137029331,
-        "loss_raw": 108329.38344087782
+        "reward_raw": -689.2287497683437,
+        "loss_raw": 107603.38966382737
       },
       "end_reason": "time limit",
       "duration_s": 1200,
-      "loss_raw": 108329.38344087782
+      "loss_raw": 107603.38966382737
     },
     {
       "name": "CCCV 4.5 A",
@@ -160,35 +160,35 @@
         "i_cc": 4.5,
         "v_cv": 4.2
       },
-      "loss": 83438.5091083139,
+      "loss": 42103.63010020126,
       "metrics": {
-        "reward": 659.1417948760379,
-        "loss": 83438.5091083139,
+        "reward": 674.3639176552027,
+        "loss": 42103.63010020126,
         "feasible": false,
-        "soc_reward": 0.8396464646464645,
-        "qloss_penalty": 0.9581374932377238,
+        "soc_reward": 0.9957386363636362,
+        "qloss_penalty": 1.1077597120967408,
         "time_penalty": 0.6011405094782535,
         "time_penalty_raw": 0.5464913722529576,
-        "e_delivered_j": 10956.785442948341,
+        "e_delivered_j": 13053.708311200142,
         "e_required_j": 15224.6390191791,
-        "e_norm": 0.7196745636560336,
-        "delta_soc": 0.3358585858585858,
-        "soc_end": 0.5358585858585858,
-        "q_calendar": 0.00011786771501268926,
-        "q_cyclic": 9.88395075234058e-06,
-        "q_total": 0.00012775166576502983,
-        "ah_throughput": 0.7388888888888889,
-        "nominal_c_rate": 1.0075757575757576,
-        "mean_soc": 0.3819804819023569,
+        "e_norm": 0.8574067532738118,
+        "delta_soc": 0.3982954545454545,
+        "soc_end": 0.5982954545454545,
+        "q_calendar": 0.00013159238308583688,
+        "q_cyclic": 1.6108911860395252e-05,
+        "q_total": 0.00014770129494623213,
+        "ah_throughput": 0.87625,
+        "nominal_c_rate": 1.1948863636363636,
+        "mean_soc": 0.4320877525252525,
         "duration_s": 1200.0,
         "duration_h": 0.3333333333333333,
         "duration_min": 20.0,
-        "peak_v": 4.199971675872803,
-        "peak_t": 27.21337858686513,
-        "mean_t": 26.247033694121626,
+        "peak_v": 4.1998138427734375,
+        "peak_t": 27.798337030105976,
+        "mean_t": 27.070530024311907,
         "end_reason": "time limit",
-        "energy_shortfall": 0.28032543634396645,
-        "penalty": 84097.63090318994,
+        "energy_shortfall": 0.14259324672618823,
+        "penalty": 42777.97401785647,
         "levels_used": [
           4.5,
           3.0,
@@ -197,12 +197,12 @@
         "stages_reached": 1,
         "n_stages": 1,
         "effective_family": "cccv",
-        "reward_raw": -719.6315380695128,
-        "loss_raw": 84817.28244125945
+        "reward_raw": -713.1615852113581,
+        "loss_raw": 43491.155603067826
       },
       "end_reason": "time limit",
       "duration_s": 1200,
-      "loss_raw": 84817.28244125945
+      "loss_raw": 43491.155603067826
     },
     {
       "name": "CCCV 1.0 A, no time limit",
@@ -214,32 +214,32 @@
         "i_cc": 1.0,
         "v_cv": 4.2
       },
-      "loss": 0.06531666666660385,
+      "loss": 0.06501666666667916,
       "metrics": {
         "reward": 0.0,
-        "loss": 0.06531666666660385,
+        "loss": 0.06501666666667916,
         "feasible": true,
-        "soc_reward": 1.2370580808080807,
-        "qloss_penalty": 1.4632471001301897,
-        "time_penalty": 1.1525843136234417,
-        "time_penalty_raw": 1.047803921475856,
-        "e_delivered_j": 15228.124444127083,
+        "soc_reward": 1.2313762626262623,
+        "qloss_penalty": 1.4692320737018838,
+        "time_penalty": 1.1496696917909393,
+        "time_penalty_raw": 1.04515426526449,
+        "e_delivered_j": 15225.678858757019,
         "e_required_j": 15224.6390191791,
-        "e_norm": 1.0002289331749405,
-        "delta_soc": 0.4948232323232323,
-        "soc_end": 0.6948232323232323,
-        "q_calendar": 0.00019204049477226928,
-        "q_cyclic": 3.059118578422666e-06,
-        "q_total": 0.00019509961335069194,
-        "ah_throughput": 1.0886111111111112,
+        "e_norm": 1.0000682997854078,
+        "delta_soc": 0.49255050505050496,
+        "soc_end": 0.692550505050505,
+        "q_calendar": 0.00019282582064798401,
+        "q_cyclic": 3.071789178933825e-06,
+        "q_total": 0.00019589760982691783,
+        "ah_throughput": 1.083611111111111,
         "nominal_c_rate": 0.45454545454545453,
-        "mean_soc": 0.4474747474747475,
-        "duration_s": 3919.0,
-        "duration_h": 1.0886111111111112,
-        "duration_min": 65.31666666666666,
-        "peak_v": 3.902114152908325,
-        "peak_t": 23.998183672141938,
-        "mean_t": 23.652863938043335,
+        "mean_soc": 0.4463383838383838,
+        "duration_s": 3901.0,
+        "duration_h": 1.083611111111111,
+        "duration_min": 65.01666666666667,
+        "peak_v": 3.9408769607543945,
+        "peak_t": 23.99829362550419,
+        "mean_t": 23.76468812658404,
         "end_reason": "energy target",
         "energy_shortfall": 0.0,
         "penalty": 0.0,
@@ -249,13 +249,13 @@
         "stages_reached": 1,
         "n_stages": 1,
         "effective_family": "cccv",
-        "reward_raw": -1378.7733329455507,
-        "loss_raw": 1378.8386496122173
+        "reward_raw": -1387.5255028665608,
+        "loss_raw": 1387.5905195332275
       },
       "end_reason": "energy target",
-      "duration_s": 3919,
+      "duration_s": 3901,
       "reference": true,
-      "loss_raw": 1378.8386496122173
+      "loss_raw": 1387.5905195332275
     }
   ],
   "best_by_family": {
@@ -265,8 +265,8 @@
         "i_cc": 4.5,
         "v_cv": 4.2
       },
-      "best_loss": 83438.5091083139,
-      "best_reward": 659.1417948760379,
+      "best_loss": 42103.63010020126,
+      "best_reward": 674.3639176552027,
       "feasible": false,
       "effective_family": "cccv",
       "levels_used": [
@@ -274,21 +274,21 @@
         3.0,
         2.0
       ],
-      "q_total": 0.00012775166576502983,
+      "q_total": 0.00014770129494623213,
       "duration_min": 20.0,
-      "peak_t": 27.21337858686513,
-      "peak_v": 4.199971675872803,
+      "peak_t": 27.798337030105976,
+      "peak_v": 4.1998138427734375,
       "end_reason": "time limit"
     },
     "two_step": {
       "best_params": {
         "family_id": "two_step",
         "i1": 4.5,
-        "i2": 2.0,
-        "soc_switch": 0.32
+        "i2": 1.0,
+        "soc_switch": 0.654722649987338
       },
-      "best_loss": 83438.5091083139,
-      "best_reward": 659.1417948760379,
+      "best_loss": 42103.63010020126,
+      "best_reward": 674.3639176552027,
       "feasible": false,
       "effective_family": "cccv",
       "levels_used": [
@@ -296,10 +296,10 @@
         3.0,
         2.0
       ],
-      "q_total": 0.00012775166576502983,
+      "q_total": 0.00014770129494623213,
       "duration_min": 20.0,
-      "peak_t": 27.21337858686513,
-      "peak_v": 4.199971675872803,
+      "peak_t": 27.798337030105976,
+      "peak_v": 4.1998138427734375,
       "end_reason": "time limit"
     },
     "three_step": {
@@ -311,8 +311,8 @@
         "soc1": 0.5236316631168492,
         "soc2": 0.6436316631168492
       },
-      "best_loss": 83438.5091083139,
-      "best_reward": 659.1417948760379,
+      "best_loss": 42103.63010020126,
+      "best_reward": 674.3639176552027,
       "feasible": false,
       "effective_family": "cccv",
       "levels_used": [
@@ -320,10 +320,10 @@
         3.0,
         2.0
       ],
-      "q_total": 0.00012775166576502983,
+      "q_total": 0.00014770129494623213,
       "duration_min": 20.0,
-      "peak_t": 27.21337858686513,
-      "peak_v": 4.199971675872803,
+      "peak_t": 27.798337030105976,
+      "peak_v": 4.1998138427734375,
       "end_reason": "time limit"
     },
     "pulsed": {
@@ -333,25 +333,25 @@
         "pulse_on_min": 1.0,
         "rest_fraction": 0.5,
         "pulse_rest_min": 0.5,
-        "i_floor": 1.0
+        "i_floor": 2.0
       },
-      "best_loss": 100004.66610335934,
-      "best_reward": 617.0444896758922,
+      "best_loss": 90900.29230186313,
+      "best_reward": 597.5260042407929,
       "feasible": false,
       "effective_family": "pulsed",
       "levels_used": [
         4.5,
         3.0
       ],
-      "q_total": 0.00012557844450552066,
+      "q_total": 0.00013307261269441607,
       "duration_min": 20.0,
-      "peak_t": 26.676701045326496,
-      "peak_v": 4.196204662322998,
+      "peak_t": 27.381724743364497,
+      "peak_v": 4.199089050292969,
       "end_reason": "time limit"
     }
   },
   "any_feasible": false,
-  "wall_clock_s": 29.89343659579754,
+  "wall_clock_s": 30.491056632250547,
   "energy_fraction": 0.5,
   "max_duration_min": 20.0,
   "discrete_current": true,
@@ -362,12 +362,12 @@
     3.0,
     4.5
   ],
-  "fingerprint": "74a047105a7a960f37ee6a1d24d1755ff06f0195d1e51757128c40ba96430ac3",
+  "fingerprint": "38af9769564d4c15f416ddf453d725551fb9651f9728705fff683b8d176b9694",
   "provenance": {
     "stage": "gp_bo",
     "project": "Final_Aging_aware_charging_opt",
-    "created_utc": "2026-12-03T10:13:14+00:00",
-    "git_commit": "4bf210397eb5523e035b6793954c7f61eaee0282",
+    "created_utc": "2026-12-04T12:07:01+00:00",
+    "git_commit": "89636631dc4c1acf7d90f6a8ef8aa160a915156d",
     "host": "gpu-infer-4.cdis.local",
     "packages": {
       "python": "3.12.3",
@@ -377,18 +377,18 @@
       "torch": "2.12.0+cu130",
       "skopt": "0.10.2"
     },
-    "settings_sha256": "54361436c14ecd4c09f9b7dc417a25e2e03059a07759b2d0e6874ab509568fdd",
+    "settings_sha256": "5a25cd17ec26c6e55bb04902faa8f09e3b3c0d05af455df39c378208e1b453aa",
     "inputs": [
       {
-        "path": "/data/battery_RW_NASA/.claude/worktrees/temperature-digital-twin-review-aecde3/outputs/finetune_two_stage_RW10/registry/finetune_RW10_frac0.60.pt",
+        "path": "/data/battery_RW_NASA/outputs/finetune_two_stage_RW10/registry/finetune_RW10_frac0.60.pt",
         "sha256": "096b7e25e16a35f4da245ec839ca963110e07b6734073bed3a7acdb5f559f48f"
       },
       {
-        "path": "/data/battery_RW_NASA/.claude/worktrees/temperature-digital-twin-review-aecde3/Final_Aging_aware_charging_opt/thermal_params.json",
+        "path": "/data/battery_RW_NASA/Final_Aging_aware_charging_opt/thermal_params.json",
         "sha256": "e4c1e1ed5654fb582234a9498ac7482724aa265a54519534030627d0799e7390"
       },
       {
-        "path": "/data/battery_RW_NASA/.claude/worktrees/temperature-digital-twin-review-aecde3/Final_Aging_aware_charging_opt/ocv_curves.npz",
+        "path": "/data/battery_RW_NASA/Final_Aging_aware_charging_opt/ocv_curves.npz",
         "sha256": "9ea63807818f20692cf80dcf599df01bc1e74294a6e65677ae1bfc6fcc9b65b6"
       }
     ]

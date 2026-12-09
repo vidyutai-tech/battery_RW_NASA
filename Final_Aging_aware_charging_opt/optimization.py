@@ -36,7 +36,7 @@ from config import (
     discrete_current, file_hash, family_result_name, provenance, read_json,
     result_path, set_discrete_current, set_results_dir, snap_current, write_json,
 )
-from thermal import THERMAL_PARAMS_JSON, LumpedThermalModel, load_thermal_model
+from thermal import THERMAL_PARAMS_JSON, LumpedThermalModel, available_capacity_as, load_thermal_model
 from twin import FrozenBDT, OcvCurve, load_ocv
 
 
@@ -548,6 +548,13 @@ def params_from_dict(raw: Dict[str, Any]) -> ProfileParams:
 # outside the grid. A session is scored with the session-mean closed form
 # (``session_closed_form``): mean SOC and mean temperature over the session,
 # charge-only Ah, and the mean charging C-rate.
+#
+# C-rate is nominal-capacity normalized: ``|I| / q_nominal_ah`` with
+# ``q_nominal_ah = 2.2``. That is the denominator these coefficients were
+# fitted with. A 1.0 A charge is 1/2.2 = 0.4545 C, which is the value stored
+# on the saved CCCV baselines. SOC integration and task energy use
+# ``Q_available`` from the reference discharge. Those two capacities are not
+# interchangeable, and ``q_nominal_ah`` is not replaced by ``Q_available``.
 
 R_UNIVERSAL = 8.314          # J mol^-1 K^-1
 KELVIN_OFFSET = 273.15
@@ -732,6 +739,12 @@ class HybridDegradationModel:
         Calendar uses full-session mean SOC / T and elapsed hours.
         Cyclic uses charge-only Ah and mean charge C-rate, with the calibrated
         C-rate grid (tent interpolation of B_cyc, Ea_cyc, z_cyc).
+
+        Inputs follow the calibration convention. ``current_a`` uses the NASA
+        sign (negative on charge). ``soc`` is the caller trajectory; the
+        simulator builds it with ``Q_available``. ``temperature_c`` is Celsius.
+        The C-rate is ``|I| / q_nominal_ah`` (2.2 Ah), not ``|I| / Q_available``.
+        Ah throughput is the measured charge ∫|I| dt and does not use either capacity.
         """
         i = np.asarray(current_a, dtype=np.float64)
         t_c = np.asarray(temperature_c, dtype=np.float64)
@@ -739,10 +752,11 @@ class HybridDegradationModel:
         n = int(i.size)
         duration_h = n * float(dt_s) / 3600.0
         charging = i < -abs(float(rest_current_threshold_a))
-        q_ah = float(self.p.q_nominal_ah)
+        # Nominal-capacity C-rate. Do not substitute Q_available.
+        q_nominal_ah = float(self.p.q_nominal_ah)
         if charging.any():
             ah = float(np.sum(np.abs(i[charging])) * float(dt_s) / 3600.0)
-            c_rate = float(np.mean(np.abs(i[charging])) / max(q_ah, 1e-12))
+            c_rate = float(np.mean(np.abs(i[charging])) / max(q_nominal_ah, 1e-12))
         else:
             ah, c_rate = 0.0, 0.0
         mean_soc = float(s.mean()) if s.size else 0.0
@@ -945,6 +959,7 @@ class ChargingSimulator:
         i_all: List[float] = []
         v_all: List[float] = []
         t_all: List[float] = []
+        n_unstable = 0
         end_reason = "time limit"
 
         while len(i_all) < max_s:
@@ -980,15 +995,19 @@ class ChargingSimulator:
                 piece = np.full(n_got, -i_now, dtype=np.float64)
                 next_state = dict(next_state)
                 if self.thermal is not None:
-                    # Temperature from the lumped energy balance, Eq. (1) with Eq. (2)
-                    # heat generation and Eq. (3) dissipation (Xue et al. 2026),
-                    # driven by the twin's terminal voltage.
+                    # Temperature from Eq. (1)–(3) (Xue et al. 2026), driven by the
+                    # twin's terminal voltage. T_bat comes from state["t0"]; T_env
+                    # is the session ambient and is not reset to the battery temperature.
+                    # SOC uses this simulator's Q_available, the same capacity the
+                    # thermal calibration counts with.
+                    t_env = float(state.get("t_env", sess.ambient_t0_c))
                     soc_k = np.clip(state["soc"] - np.cumsum(piece) / self.q_rated_as, 0.0, 1.0)
                     t_traj = self.thermal.rollout(
-                        state["t0"], sess.ambient_t0_c, piece, v_traj,
+                        state["t0"], t_env, piece, v_traj,
                         self.ocv.voltage_from_soc(soc_k), soc_k,
                     )
                     next_state["t0"] = float(t_traj[-1])
+                    n_unstable += int(self.thermal.last_stability["n_unstable"])
                 next_state["soc"] = float(np.clip(
                     state["soc"] + float(np.sum(-piece)) / self.q_rated_as, 0.0, 1.0,
                 ))
@@ -1042,6 +1061,9 @@ class ChargingSimulator:
             "stages_reached": int(ctx.stages_effective),
             "n_stages": int(family.n_stages),
             "q_rated_as": self.q_rated_as,
+            "q_available_as": self.q_rated_as,
+            "t_env_c": float(initial_state.get("t_env", sess.ambient_t0_c)),
+            "thermal_unstable_steps": int(n_unstable),
             "constraint_mode": sess.constraint_mode,
             "energy_fraction": sess.energy_fraction,
             "max_duration_min": sess.max_duration_min,
@@ -1062,7 +1084,8 @@ def start_state_and_vnom(cell: str, session: SessionSpec) -> Tuple[Dict[str, flo
     return {
         "soc": float(session.soc_start),
         "v0": v0,
-        "t0": float(session.ambient_t0_c),
+        "t0": float(session.battery_temperature0_c()),
+        "t_env": float(session.ambient_t0_c),
         "age": 0.0,
         "i_last": 0.0,  # the session starts at rest (OCV)
     }, v_nom
@@ -1093,7 +1116,11 @@ def make_simulator(cell: str, device: str = "auto", session: Optional[SessionSpe
     bind_search(spec, session=sess)
     paths = Paths.load()
     state, v_nom = start_state_and_vnom(cell, sess)
-    q_ah = float(DEGRADATION["q_nominal_ah"])
+    # SOC and the energy target use the reference-discharge capacity at this
+    # age. The degradation model's C-rate grid stays on its fitted nominal
+    # capacity (DEGRADATION["q_nominal_ah"]).
+    q_as = available_capacity_as(cell, relative_age=float(state["age"]))
+    state["q_available_as"] = q_as
     bdt = FrozenBDT(paths.checkpoint(cell), device=device)
     if sess.thermal_model == "lumped":
         thermal, ocv = load_thermal_model(cell), load_ocv(cell)
@@ -1102,7 +1129,7 @@ def make_simulator(cell: str, device: str = "auto", session: Optional[SessionSpe
     else:
         raise ValueError(f"unknown thermal_model {sess.thermal_model!r} (use 'lumped' or 'twin')")
     sim = ChargingSimulator(
-        bdt, q_rated_as=q_ah * 3600.0, session=sess, v_nom=v_nom, thermal=thermal, ocv=ocv,
+        bdt, q_rated_as=q_as, session=sess, v_nom=v_nom, thermal=thermal, ocv=ocv,
     )
     return sim, state
 

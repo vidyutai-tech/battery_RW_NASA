@@ -1,0 +1,38 @@
+{
+  "cell": "RW11",
+  "random_winner": {
+    "family": "pulsed",
+    "reward": 36.939536904665715,
+    "q_total": 0.00016200954996761535,
+    "duration_min": 29.033333333333335,
+    "peak_t": 27.392374871720676,
+    "feasible": true
+  },
+  "gp_bo_winner": {
+    "family": "pulsed",
+    "reward": 242.66148207327058,
+    "q_total": 0.00014619499642981495,
+    "duration_min": 23.233333333333334,
+    "peak_t": 27.598698829716255,
+    "feasible": true
+  },
+  "gp_bo_health": {
+    "family": "pulsed",
+    "reward": 237.59887718688617,
+    "q_total": 0.00014602096644250072,
+    "duration_min": 24.3,
+    "peak_t": 26.82370245164644,
+    "feasible": true
+  },
+  "retention_pct_at_600": {
+    "Random": 72.76297735012596,
+    "GP-BO (min Q)": 75.45097575330652,
+    "GP-BO (max R)": 75.42171785642833
+  },
+  "n_cycles": 600,
+  "lifetime_mode": "session_Q_index_affine",
+  "lifetime_anchor": "CCCV 1.0 A",
+  "lifetime_anchor_feasible": false,
+  "lifetime_note": "Index: cumulative session Q_loss, scaled so CCCV 1.0 A reaches 80% at 600 cycles (an assumed anchor, not a fitted capacity fade); on this cell CCCV 1.0 A misses the energy target, so the scale uses its partial-charge session Q_loss and its curve is not drawn",
+  "lifetime_scale": 280.19976451304393
+}

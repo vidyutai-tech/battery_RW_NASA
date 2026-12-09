@@ -39,7 +39,7 @@ CURRENT_LEVELS_A = (1.0, 1.5, 2.0, 3.0, 4.5)
 DISCRETE_CURRENT = True
 
 # Bump when the simulator or scoring changes, so saved searches are not reused.
-SIM_VERSION = "2026-12-04 anchored 150 s twin windows, discrete step-down, lumped thermal, effective stages"
+SIM_VERSION = "2026-12-06 hybrid thermal, separate T0 and ambient, reference capacity"
 
 
 def set_discrete_current(enabled: bool) -> None:
@@ -78,6 +78,8 @@ CHECKPOINTS = {
 }
 
 # Frozen operating-window fit (calendar literature-anchored, cyclic on NASA RW).
+# q_nominal_ah is the C-rate denominator used when these coefficients were
+# fitted: C = |I| / 2.2 Ah. It is not the cell's reference-discharge capacity.
 DEGRADATION = {
     "A_cal": 71011.01912693257,
     "B_cal": 1.0986122886681098,
@@ -122,7 +124,10 @@ class Paths:
 @dataclass(frozen=True)
 class SessionSpec:
     soc_start: float = 0.20
+    # Estimated ambient in Eq. (3). Not a chamber measurement.
     ambient_t0_c: float = 24.0
+    # Initial battery temperature. None starts equilibrated at ambient_t0_c.
+    t_bat0_c: Optional[float] = None
     v_max: float = 4.20
     v_nom_fallback: float = 3.70
     max_duration_min: float = 150.0
@@ -130,10 +135,17 @@ class SessionSpec:
     constraint_mode: str = "energy"
     energy_fraction: float = 0.40
     # "lumped": temperature from the energy balance in thermal.py (Xue et al.,
-    # J. Energy Storage 180 (2026) 123989, Eqs. (1)-(3), (1.7)), driven by the
-    # twin's voltage; ambient_t0_c is both the start temperature and Tenv.
-    # "twin": the twin's own temperature head (the earlier behaviour).
+    # J. Energy Storage 180 (2026) 123989, Eqs. (1)-(3)), driven by the twin's
+    # voltage. b(SOC) is an effective fit, not a measured entropic coefficient.
+    # T_bat(0) is t_bat0_c; T_env is ambient_t0_c. They are separate inputs.
+    # "twin": the twin's own temperature head.
     thermal_model: str = "lumped"
+
+    def battery_temperature0_c(self) -> float:
+        """T_bat(0). Falls back to the estimated ambient when no separate start is set."""
+        if self.t_bat0_c is None:
+            return float(self.ambient_t0_c)
+        return float(self.t_bat0_c)
 
 
 @dataclass(frozen=True)
