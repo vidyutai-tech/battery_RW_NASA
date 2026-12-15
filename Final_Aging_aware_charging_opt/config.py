@@ -143,6 +143,8 @@ class SessionSpec:
     # J. Energy Storage 180 (2026) 123989, Eqs. (1)-(3)), driven by the twin's
     # voltage. b(SOC) is an effective fit, not a measured entropic coefficient.
     # T_bat(0) is t_bat0_c; T_env is ambient_t0_c. They are separate inputs.
+    # "lumped_residual": same lumped model plus the residual Transformer in
+    # thermal_transformer.py (T_hat = T_physics + r̂). Used inside GP-BO when set.
     # "twin": the twin's own temperature head.
     thermal_model: str = "lumped"
 

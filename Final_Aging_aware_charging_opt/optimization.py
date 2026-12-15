@@ -909,6 +909,7 @@ class ChargingSimulator:
         v_nom: float,
         thermal: Optional[LumpedThermalModel] = None,
         ocv: Optional[OcvCurve] = None,
+        thermal_residual: Optional[Any] = None,
     ):
         self.bdt = bdt
         self.q_rated_as = float(q_rated_as)
@@ -918,6 +919,10 @@ class ChargingSimulator:
             raise ValueError("the lumped thermal model needs both `thermal` and `ocv`")
         self.thermal = thermal
         self.ocv = ocv
+        # Optional residual Transformer (4b). Applied once on the finished
+        # lumped temperature trajectory so physics T carries closed-loop state;
+        # aging / reward then see T_hat = T_physics + residual.
+        self.thermal_residual = thermal_residual
         self.energy_full_j = full_capacity_joules(self.q_rated_as, self.v_nom)
         self.energy_required_j = energy_required_j(self.q_rated_as, session.energy_fraction, self.v_nom)
 
@@ -925,7 +930,7 @@ class ChargingSimulator:
         """Same cell and twin, different session (energy target or time limit)."""
         return ChargingSimulator(
             self.bdt, q_rated_as=self.q_rated_as, session=session, v_nom=self.v_nom,
-            thermal=self.thermal, ocv=self.ocv,
+            thermal=self.thermal, ocv=self.ocv, thermal_residual=self.thermal_residual,
         )
 
     def _cut_at_energy(self, i_all, v_all, t_all, n_last: int) -> Optional[int]:
@@ -1041,8 +1046,20 @@ class ChargingSimulator:
                 break
 
         i_arr = np.asarray(i_all, dtype=np.float64)
+        v_arr = np.asarray(v_all, dtype=np.float64)
+        t_arr = np.asarray(t_all, dtype=np.float64)
         soc_traj = (np.clip(soc0 + np.cumsum(-i_arr) / self.q_rated_as, 0.0, 1.0)
                     if i_arr.size else np.asarray([soc0], dtype=np.float64))
+        if self.thermal_residual is not None and t_arr.size and self.ocv is not None:
+            from thermal_transformer import residual_on_physics
+            u = np.asarray(self.ocv.voltage_from_soc(soc_traj), dtype=np.float64)
+            t_env = float(initial_state.get("t_env", sess.ambient_t0_c))
+            age = float(initial_state.get("age", 0.0))
+            residual = residual_on_physics(
+                self.thermal_residual, i_arr, v_arr, u, soc_traj, t_arr,
+                t_ref=t_env, age=age, device=next(self.thermal_residual.parameters()).device,
+            )
+            t_arr = t_arr.astype(np.float64) + residual.astype(np.float64)
         levels: List[float] = []
         for x in np.round(-i_arr, 4):
             if x > 0.0 and (not levels or levels[-1] != float(x)):
@@ -1053,8 +1070,8 @@ class ChargingSimulator:
             "family_id": params.family_id,
             "time_s": np.arange(i_arr.size, dtype=np.float64),
             "current_a": i_arr,
-            "voltage_v": np.asarray(v_all, dtype=np.float64),
-            "temperature_c": np.asarray(t_all, dtype=np.float64),
+            "voltage_v": v_arr,
+            "temperature_c": t_arr,
             "soc": soc_traj,
             "end_reason": end_reason,
             "levels_used": levels,
@@ -1122,16 +1139,34 @@ def make_simulator(cell: str, device: str = "auto", session: Optional[SessionSpe
     q_as = available_capacity_as(cell, relative_age=float(state["age"]))
     state["q_available_as"] = q_as
     bdt = load_bdt(paths.checkpoint(cell), device=device)
+    thermal_residual = None
     if sess.thermal_model == "lumped":
         thermal, ocv = load_thermal_model(cell), load_ocv(cell)
+    elif sess.thermal_model == "lumped_residual":
+        from thermal_transformer import load_model, OUT_DIR as _THERMAL_TL_DIR
+        # Closed-loop state uses lumped physics; residual corrects the finished
+        # temperature trajectory used for aging / reward (avoids residual drift).
+        thermal, ocv = load_thermal_model(cell), load_ocv(cell)
+        ck = _THERMAL_TL_DIR / f"thermal_tl_{cell.upper()}.pt"
+        if not ck.is_file():
+            raise FileNotFoundError(f"train residual first: missing {ck}")
+        map_dev = device
+        if map_dev in (None, "auto"):
+            import torch as _torch
+            map_dev = "cuda" if _torch.cuda.is_available() else "cpu"
+        thermal_residual = load_model(ck, map_dev)
     elif sess.thermal_model == "twin":
         if not bdt.predicts_temperature:
             raise ValueError(f"{paths.checkpoint(cell).name} predicts voltage only; use thermal_model='lumped'")
         thermal, ocv = None, None
     else:
-        raise ValueError(f"unknown thermal_model {sess.thermal_model!r} (use 'lumped' or 'twin')")
+        raise ValueError(
+            f"unknown thermal_model {sess.thermal_model!r} "
+            "(use 'lumped', 'lumped_residual', or 'twin')"
+        )
     sim = ChargingSimulator(
         bdt, q_rated_as=q_as, session=sess, v_nom=v_nom, thermal=thermal, ocv=ocv,
+        thermal_residual=thermal_residual,
     )
     return sim, state
 
@@ -1766,6 +1801,8 @@ def main() -> int:
     ap.add_argument("--top6", action="store_true", help="Top-6 tables and current figures for four cases")
     ap.add_argument("--results-dir", default=None,
                     help="Write here instead of results_discrete_current/. A relative path is inside the package.")
+    ap.add_argument("--thermal-model", choices=("lumped", "lumped_residual", "twin"), default=None,
+                    help="Override SessionSpec.thermal_model (e.g. lumped_residual = physics + Transformer 4b).")
     ap.add_argument("--continuous-current", action="store_true",
                     help="Allow any current in the search bounds instead of the discrete levels.")
     args = ap.parse_args()
@@ -1775,6 +1812,10 @@ def main() -> int:
           else "continuous current", flush=True)
     if args.results_dir:
         print(f"results dir {set_results_dir(args.results_dir)}", flush=True)
+    if args.thermal_model:
+        from dataclasses import replace as _replace
+        config.OPT = _replace(config.OPT, session=_replace(config.OPT.session, thermal_model=args.thermal_model))
+        print(f"thermal_model {args.thermal_model}", flush=True)
     opt = OptimizationSpec.load()
     cells = [c.upper() for c in (args.cells or Paths.load().cells)]
     device = args.device or opt.device

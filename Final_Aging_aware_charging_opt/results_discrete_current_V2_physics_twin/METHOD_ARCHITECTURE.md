@@ -1,6 +1,11 @@
 # Full methodological architecture
 
-How `results_discrete_current_V2_physics_twin` (and the optional temperature Transformer overlays) are derived.
+Two result trees share steps 1–4; they differ in **whether 4b enters the charging search**.
+
+| Results folder | Temperature **inside** GP-BO / reward | Role of 4b |
+|---|---|---|
+| `results_discrete_current_V2_physics_twin` | **4a only** (lumped) | Optional post-search overlays |
+| `results_discrete_current_V2_physics_twin_T4b` | **4a + 4b** (`thermal_model=lumped_residual`) | Corrects finished-session \(T\) used for aging / reward |
 
 ```mermaid
 flowchart TD
@@ -33,15 +38,15 @@ flowchart TD
         T3 --> T5
     end
 
-    subgraph THERM["4a. Lumped thermal — thermal.py  (used in search)"]
+    subgraph THERM["4a. Lumped thermal — thermal.py"]
         H1["C_th dT/dt = Bernardi heat − G_th (T − T_env)<br/>heat = I(Uocv−Vt) + I·T·(b0+b1·SOC)"]
         H2["LS fit on rest-anchored windows<br/>first 70% by date fit / last 30% test"]
         H3[("thermal_params.json")]
         H1 --> H2 --> H3
     end
 
-    subgraph THERMTL["4b. Temperature residual Transformer — thermal_transformer.py  (optional, post-search)"]
-        X1["Frozen T_physics from 4a"]
+    subgraph THERMTL["4b. Temperature residual Transformer — thermal_transformer.py"]
+        X1["T_physics from 4a (frozen during residual train)"]
         X2["Causal Transformer residual<br/>r̂(I, V−Uocv, SOC, T_physics−T0, age)"]
         X3["T_hat = T_physics + r̂"]
         X4["Train: RW9 scratch → RW10–12 transfer<br/>same 70/30 thermal windows"]
@@ -54,9 +59,12 @@ flowchart TD
         S1["Session: 20% SOC rest, 24 °C, 4.2 V limit<br/>decision every 30 s; levels 1.0–4.5 A"]
         S2["Twin rollout: chained 150 s windows"]
         S3["Voltage limit → step down current / end"]
-        S4["Temperature in search = lumped model (4a)<br/>driven by twin voltage"]
+        S4a["Path A: T = lumped 4a only<br/>closed-loop state + aging"]
+        S4b["Path B: closed-loop state = 4a<br/>then T_hat = 4a + 4b on finished session<br/>aging / reward use T_hat"]
         S5["Q_loss = Q_cal + Q_cyc<br/>reward vs CCCV 1.0 A reference"]
-        S1 --> S2 --> S3 --> S4 --> S5
+        S1 --> S2 --> S3
+        S3 --> S4a --> S5
+        S3 --> S4b --> S5
     end
 
     subgraph OPT["6. Search — optimization.py"]
@@ -68,11 +76,16 @@ flowchart TD
         O1 --> O3 --> O4
     end
 
-    subgraph OUT["7. Outputs — results_discrete_current_V2_physics_twin"]
-        R1["gp_bo_* / random_search_* JSON"]
-        R2["requirements/ summaries, top6"]
-        R3["12_figures/: posters, fig9, validation tables<br/>(T from 4a in search; optional posters re-plotted with 4b)"]
-        R4["12_figures/*/thermal_transformer/: T overlays"]
+    subgraph OUTA["7A. Outputs — results_discrete_current_V2_physics_twin"]
+        RA1["Search with Path A (4a only)"]
+        RA2["12_figures + optional<br/>thermal_transformer/ overlays from 4b"]
+        RA1 --> RA2
+    end
+
+    subgraph OUTB["7B. Outputs — results_discrete_current_V2_physics_twin_T4b"]
+        RB1["Search with Path B (4a + 4b in reward)"]
+        RB2["12_figures / posters use T_hat from search"]
+        RB1 --> RB2
     end
 
     D2 --> P3
@@ -87,18 +100,19 @@ flowchart TD
     H3 --> X1
     D3 --> X4
     T5 --> S2
-    H3 --> S4
+    H3 --> S4a
+    H3 --> S4b
+    X5 --> S4b
     D4 --> S2
     S5 --> O2
     S5 --> O3
-    O2 --> R1
-    O3 --> R2
-    O4 --> R2
-    R1 --> R3
-    R2 --> R3
-    X5 --> R3
-    X5 --> R4
-    R1 --> R4
+    O2 --> RA1
+    O3 --> RA1
+    O4 --> RA1
+    O2 --> RB1
+    O3 --> RB1
+    O4 --> RB1
+    X5 --> RA2
 ```
 
 ## Reading order
@@ -106,11 +120,13 @@ flowchart TD
 1. **Data** — NASA RW on a 1 s timeline; train / val / test blocks.
 2. **Circuit** — ten physical parameters identified per cell.
 3. **Voltage twin** — Transformer learns circuit physics (Phase 1), adapts to measured V on RW9, transfers to RW10–12 (Phase 2).
-4a. **Lumped thermal** — Bernardi energy balance fitted by LS; this is the temperature used **inside** GP-BO.
-4b. **Thermal residual Transformer** — learns \(r = T_\text{meas} - T_\text{physics}\); \(T_\text{hat} = T_\text{physics} + \hat{r}\). Optional / post-search; does not change saved rewards or currents.
-5. **Simulator** — twin voltage + lumped T + V-limit + aging reward.
+4a. **Lumped thermal** — Bernardi energy balance; **always** used for closed-loop \(T\) state in the simulator.
+4b. **Thermal residual Transformer** — \(T_\text{hat} = T_\text{physics} + \hat{r}\).
+   - **7A** (`…_physics_twin`): search uses 4a; 4b only for overlays.
+   - **7B** (`…_physics_twin_T4b`): after each finished session, replace \(T\) with \(T_\text{hat}\) before aging/reward; GP-BO therefore optimizes under 4b.
+5. **Simulator** — twin voltage + thermal path A or B + V-limit + aging reward.
 6. **Search** — GP-BO over profile families for main and energy/time cases.
-7. **Outputs** — JSON results and `12_figures` posters.
+7. **Outputs** — two parallel result folders (baseline vs T4b).
 
 ## Residual temperature (4b) in one line
 
@@ -118,4 +134,4 @@ flowchart TD
 T_\text{hat} = T_\text{physics} + \hat{r}(I,\ V-U_\text{ocv},\ \mathrm{SOC},\ T_\text{physics}-T_0,\ \text{age})
 \]
 
-\(\hat{r}\) is the learned correction to the lumped model (sensor/packaging bias, unmodeled heat paths, cell/age mismatch)—not a second full thermal model.
+\(\hat{r}\) is the learned correction to the lumped model (sensor/packaging bias, unmodeled heat paths, cell/age mismatch)—not a second full thermal model. In T4b search, closed-loop battery state still advances with \(T_\text{physics}\) so the residual does not accumulate drift; aging and reward see \(T_\text{hat}\).

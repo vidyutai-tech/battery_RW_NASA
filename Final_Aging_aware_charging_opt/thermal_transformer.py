@@ -213,17 +213,19 @@ def load_model(path: Path, device) -> ThermalResidualTwin:
 
 
 @torch.no_grad()
-def predict_session(model: ThermalResidualTwin, i, v, u_ocv, soc, t0, t_env, age, th, device) -> Tuple[np.ndarray, np.ndarray]:
-    """Return (T_physics, T_physics + residual) for one closed charging session."""
+def residual_on_physics(model: ThermalResidualTwin, i, v, u_ocv, soc, t_phys, t_ref, age, device) -> np.ndarray:
+    """Add learned residual to a physics temperature trajectory [°C]."""
     i = np.asarray(i, np.float64)
     v = np.asarray(v, np.float64)
     u = np.asarray(u_ocv, np.float64)
     soc = np.asarray(soc, np.float64)
-    t_phys = th.rollout(float(t0), float(t_env), i, v, u, soc).astype(np.float32)
-    n = i.size
+    t_phys = np.asarray(t_phys, np.float32)
+    n = int(i.size)
     residual = np.zeros(n, np.float32)
+    if n == 0:
+        return residual
     arr = {"i": i.astype(np.float32), "dv": (v - u).astype(np.float32), "soc": soc.astype(np.float32),
-           "t_phys": t_phys, "t0": np.float32(t0), "age": np.float32(age)}
+           "t_phys": t_phys, "t0": np.float32(t_ref), "age": np.float32(age)}
     for a in range(0, n, SEQ):
         b = min(a + SEQ, n)
         L = b - a
@@ -231,7 +233,58 @@ def predict_session(model: ThermalResidualTwin, i, v, u_ocv, soc, t0, t_env, age
         if L < SEQ:
             x = torch.cat([x, x[:, -1:].expand(-1, SEQ - L, -1)], 1)
         residual[a:b] = model(x)[0, :L].cpu().numpy()
+    return residual
+
+
+@torch.no_grad()
+def predict_session(model: ThermalResidualTwin, i, v, u_ocv, soc, t0, t_env, age, th, device) -> Tuple[np.ndarray, np.ndarray]:
+    """Return (T_physics, T_physics + residual) for one closed charging session."""
+    t_phys = th.rollout(float(t0), float(t_env), i, v, u_ocv, soc).astype(np.float32)
+    residual = residual_on_physics(model, i, v, u_ocv, soc, t_phys, t_ref=t_env, age=age, device=device)
     return t_phys, t_phys + residual
+
+
+class LumpedResidualThermal:
+    """Lumped Bernardi thermal + residual Transformer (session ``thermal_model='lumped_residual'``).
+
+    Same ``rollout`` / ``last_stability`` surface as ``LumpedThermalModel``, so the
+    charging simulator can use it without further changes. Temperature returned to
+    the optimizer (and thus to aging / reward) is ``T_physics + residual``.
+    """
+
+    def __init__(self, cell: str, device, *, age: float = 0.0):
+        self.cell = cell
+        self.device = torch.device(device)
+        self.age = float(age)
+        self.base = load_thermal_model(cell)
+        path = OUT_DIR / f"thermal_tl_{cell}.pt"
+        if not path.is_file():
+            raise FileNotFoundError(f"train residual first: missing {path}")
+        self.model = load_model(path, self.device)
+        self.last_stability: Dict[str, Any] = {}
+
+    def rollout(self, t0_c: float, estimated_ambient_c: float, i_a, v_t, u_ocv, soc,
+                dt_s: float = 1.0) -> np.ndarray:
+        t_phys = self.base.rollout(t0_c, estimated_ambient_c, i_a, v_t, u_ocv, soc, dt_s=dt_s)
+        self.last_stability = dict(self.base.last_stability)
+        residual = residual_on_physics(
+            self.model, i_a, v_t, u_ocv, soc, t_phys,
+            t_ref=estimated_ambient_c, age=self.age, device=self.device,
+        )
+        return (t_phys.astype(np.float64) + residual.astype(np.float64))
+
+
+_HYBRID_CACHE: Dict[Tuple[str, str], LumpedResidualThermal] = {}
+
+
+def load_lumped_residual_thermal(cell: str, device: str = "cpu", *, age: float = 0.0) -> LumpedResidualThermal:
+    key = (cell.upper(), str(device))
+    th = _HYBRID_CACHE.get(key)
+    if th is None:
+        th = LumpedResidualThermal(cell.upper(), device, age=age)
+        _HYBRID_CACHE[key] = th
+    th.age = float(age)
+    return th
 
 
 # ── case figures (additive; does not touch existing posters) ────────────────

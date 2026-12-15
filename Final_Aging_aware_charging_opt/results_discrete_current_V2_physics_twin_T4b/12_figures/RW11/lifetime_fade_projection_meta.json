@@ -1,0 +1,41 @@
+{
+  "cell": "RW11",
+  "random_winner": {
+    "family": "cccv",
+    "reward": 622.0958062662534,
+    "q_total": 0.00013044889654571662,
+    "duration_min": 17.866666666666667,
+    "peak_t": 28.201787084278916,
+    "feasible": true
+  },
+  "gp_bo_winner": {
+    "family": "cccv",
+    "reward": 622.0958062662534,
+    "q_total": 0.00013044889654571662,
+    "duration_min": 17.866666666666667,
+    "peak_t": 28.201787084278916,
+    "feasible": true
+  },
+  "gp_bo_health": {
+    "family": "cccv",
+    "reward": 550.3641231081823,
+    "q_total": 0.0001293009202550138,
+    "duration_min": 23.783333333333335,
+    "peak_t": 26.94356502190262,
+    "feasible": true
+  },
+  "retention_pct_at_600": {
+    "CCCV 1.0 A": 80.0,
+    "CCCV 2.0 A": 84.17417147178593,
+    "CCCV 4.5 A": 83.80970626504336,
+    "Random": 84.03366453730095,
+    "GP-BO (min Q)": 84.17417147178593,
+    "GP-BO (max R)": 84.03366453730095
+  },
+  "n_cycles": 600,
+  "lifetime_mode": "session_Q_index_affine",
+  "lifetime_anchor": "CCCV 1.0 A",
+  "lifetime_anchor_feasible": true,
+  "lifetime_note": "Index: cumulative session Q_loss, scaled so CCCV 1.0 A reaches 80% at 600 cycles (an assumed anchor, not a fitted capacity fade)",
+  "lifetime_scale": 203.99221311291492
+}

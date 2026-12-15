@@ -1,0 +1,209 @@
+{
+  "case": "e60_t30",
+  "label": "60% in 30 min",
+  "energy_fraction": 0.6,
+  "max_duration_min": 30.0,
+  "shape": "stage4",
+  "per_cell": {
+    "RW9": {
+      "rows": [
+        {
+          "label": "CCCV 1.0 A, no time limit",
+          "profile": "CCCV, 1.0 A",
+          "reward": 0.0,
+          "q_total": 0.0002215439394511246,
+          "q_calendar": 0.00021785238453882135,
+          "q_cyclic": 3.6915549123032605e-06,
+          "duration_min": 72.81666666666666,
+          "peak_t": 24.72852276238487,
+          "peak_v": 4.121262550354004,
+          "ah_throughput": 1.2136111111111112,
+          "duration_h": 1.2136111111111112,
+          "mean_soc": 0.48933269419719116,
+          "mean_t": 24.03092405787758,
+          "nominal_c_rate": 0.45454545454545453,
+          "feasible": true,
+          "family": "cccv",
+          "index_at_n": 80.0
+        },
+        {
+          "label": "GP-BO (shown)",
+          "profile": "Four-stage charging, 4.5 \u2192 3.0 \u2192 2.0 \u2192 1.5 A",
+          "reward": 571.9864856828448,
+          "q_total": 0.0002063142202913646,
+          "duration_min": 29.616666666666667,
+          "peak_t": 28.70234585371319,
+          "ah_throughput": 1.1679166666666667,
+          "feasible": true,
+          "params": {
+            "family_id": "two_step",
+            "i1": 4.5,
+            "i2": 1.5,
+            "soc_switch": 0.6887597288978409
+          },
+          "index_at_n": 81.37487120590991
+        },
+        {
+          "label": "GP-BO (best)",
+          "profile": "Four-stage charging, 4.5 \u2192 3.0 \u2192 2.0 \u2192 1.5 A",
+          "reward": 580.2025782272093,
+          "q_total": 0.00020565739609541725,
+          "duration_min": 29.4,
+          "peak_t": 28.70234585371319,
+          "ah_throughput": 1.1677777777777778,
+          "feasible": true,
+          "params": {
+            "family_id": "cccv",
+            "i_cc": 4.5,
+            "v_cv": 4.2
+          },
+          "index_at_n": 81.43416636853766
+        }
+      ],
+      "gpbo_selection": "best feasible four-stage charging trial (shape shared by all cells where feasible)",
+      "random_selection": "not available"
+    },
+    "RW10": {
+      "rows": [
+        {
+          "label": "CCCV 1.0 A, no time limit",
+          "profile": "CCCV, 1.0 A",
+          "reward": 0.0,
+          "q_total": 0.0002133039892328717,
+          "q_calendar": 0.00020980195671473862,
+          "q_cyclic": 3.5020325181330842e-06,
+          "duration_min": 72.83333333333333,
+          "peak_t": 24.236382240834182,
+          "peak_v": 4.114134311676025,
+          "ah_throughput": 1.2138888888888888,
+          "duration_h": 1.2138888888888888,
+          "mean_soc": 0.4897716763599746,
+          "mean_t": 23.47026675848804,
+          "nominal_c_rate": 0.45454545454545453,
+          "feasible": true,
+          "family": "cccv",
+          "index_at_n": 80.0
+        },
+        {
+          "label": "GP-BO (shown)",
+          "profile": "Four-stage charging, 4.5 \u2192 3.0 \u2192 2.0 \u2192 1.5 A",
+          "reward": 616.1723044570809,
+          "q_total": 0.00019896867988730162,
+          "duration_min": 29.55,
+          "peak_t": 28.065541511214317,
+          "ah_throughput": 1.1675,
+          "feasible": true,
+          "params": {
+            "family_id": "two_step",
+            "i1": 4.5,
+            "i2": 1.5,
+            "soc_switch": 0.6887597288978409
+          },
+          "index_at_n": 81.3441201355048
+        },
+        {
+          "label": "GP-BO (best)",
+          "profile": "Three-stage charging, 3.0 \u2192 2.0 \u2192 1.5 A",
+          "reward": 646.7785742978033,
+          "q_total": 0.00019499281549641842,
+          "duration_min": 29.516666666666666,
+          "peak_t": 28.039877698879884,
+          "ah_throughput": 1.1683333333333332,
+          "feasible": true,
+          "params": {
+            "family_id": "cccv",
+            "i_cc": 3.0,
+            "v_cv": 4.2
+          },
+          "index_at_n": 81.7169086993926
+        }
+      ],
+      "gpbo_selection": "best feasible four-stage charging trial (shape shared by all cells where feasible)",
+      "random_selection": "not available"
+    },
+    "RW11": {
+      "rows": [
+        {
+          "label": "CCCV 1.0 A, no time limit",
+          "profile": "CCCV, 1.0 A",
+          "reward": 0.0,
+          "q_total": 0.00022670282929250496,
+          "q_calendar": 0.00022289688060248269,
+          "q_cyclic": 3.8059486900222834e-06,
+          "duration_min": 72.7,
+          "peak_t": 25.268037817825892,
+          "peak_v": 4.120573043823242,
+          "ah_throughput": 1.2116666666666667,
+          "duration_h": 1.2116666666666667,
+          "mean_soc": 0.48938673422623163,
+          "mean_t": 24.378400305530185,
+          "nominal_c_rate": 0.45454545454545453,
+          "feasible": true,
+          "family": "cccv",
+          "index_at_n": 80.0
+        }
+      ],
+      "gpbo_selection": "no feasible trial",
+      "random_selection": "not available"
+    },
+    "RW12": {
+      "rows": [
+        {
+          "label": "CCCV 1.0 A, no time limit",
+          "profile": "CCCV, 1.0 A",
+          "reward": 0.0,
+          "q_total": 0.0002251324589216321,
+          "q_calendar": 0.00022136320863895667,
+          "q_cyclic": 3.7692502826754333e-06,
+          "duration_min": 72.68333333333334,
+          "peak_t": 25.16524750883074,
+          "peak_v": 4.1282477378845215,
+          "ah_throughput": 1.2113888888888888,
+          "duration_h": 1.2113888888888888,
+          "mean_soc": 0.4893577222825723,
+          "mean_t": 24.278959727501597,
+          "nominal_c_rate": 0.45454545454545453,
+          "feasible": true,
+          "family": "cccv",
+          "index_at_n": 80.0
+        }
+      ],
+      "gpbo_selection": "no feasible trial",
+      "random_selection": "not available"
+    }
+  },
+  "provenance": {
+    "stage": "case_figures",
+    "project": "Final_Aging_aware_charging_opt",
+    "created_utc": "2026-12-15T08:51:50+00:00",
+    "git_commit": "8e571ea8213c66f29e17ace1ade480605168c90d",
+    "host": "gpu-infer-4.cdis.local",
+    "packages": {
+      "python": "3.12.3",
+      "numpy": "1.26.4",
+      "scipy": "1.17.1",
+      "matplotlib": "3.10.9",
+      "torch": "2.12.0+cu130",
+      "skopt": "0.10.2"
+    },
+    "settings_sha256": "f727927ea2427152fda8daeb8c62e96fa5caf55fee8c80ab3031bfbc1620e691",
+    "inputs": [
+      {
+        "path": "/data/battery_RW_NASA/Final_Aging_aware_charging_opt/results_discrete_current_V2_physics_twin_T4b/requirements/e60_t30_gp_bo_RW9_summary.json",
+        "sha256": "a0a217bb7ce53a147fd3db277ca90a6585771dcc87f95db2184ad6430f96e2c6"
+      },
+      {
+        "path": "/data/battery_RW_NASA/Final_Aging_aware_charging_opt/results_discrete_current_V2_physics_twin_T4b/requirements/e60_t30_gp_bo_RW10_summary.json",
+        "sha256": "8be901c9b9253b18f1b9bb0fbe665c99147da907e373f0d50eadd1de2d89a03f"
+      },
+      {
+        "path": "/data/battery_RW_NASA/Final_Aging_aware_charging_opt/results_discrete_current_V2_physics_twin_T4b/requirements/e60_t30_gp_bo_RW11_summary.json",
+        "sha256": "c31f098c9ffcf8276bfdeffe445fd7f1a0317cd0216f31fdad84e4df68e2a7b6"
+      },
+      {
+        "path": "/data/battery_RW_NASA/Final_Aging_aware_charging_opt/results_discrete_current_V2_physics_twin_T4b/requirements/e60_t30_gp_bo_RW12_summary.json",
+        "sha256": "737b1fcb9e037bcea76092c0151003ff083ee46aa99a9daa16ac5fb9a123cc55"
+      }
+    ]
+  }
+}

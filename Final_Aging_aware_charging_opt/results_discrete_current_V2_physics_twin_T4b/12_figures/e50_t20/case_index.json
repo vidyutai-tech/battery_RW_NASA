@@ -1,0 +1,143 @@
+{
+  "case": "e50_t20",
+  "label": "50% in 20 min",
+  "energy_fraction": 0.5,
+  "max_duration_min": 20.0,
+  "shape": null,
+  "per_cell": {
+    "RW9": {
+      "rows": [
+        {
+          "label": "CCCV 1.0 A, no time limit",
+          "profile": "CCCV, 1.0 A",
+          "reward": 0.0,
+          "q_total": 0.0001908536979681789,
+          "q_calendar": 0.0001880015698376029,
+          "q_cyclic": 2.852128130576031e-06,
+          "duration_min": 61.0,
+          "peak_t": 24.450094342476643,
+          "peak_v": 4.067943096160889,
+          "ah_throughput": 1.0166666666666666,
+          "duration_h": 1.0166666666666666,
+          "mean_soc": 0.4423906163514683,
+          "mean_t": 23.924336382214523,
+          "nominal_c_rate": 0.45454545454545453,
+          "feasible": true,
+          "family": "cccv",
+          "index_at_n": 80.0
+        }
+      ],
+      "gpbo_selection": "no feasible trial",
+      "random_selection": "not available"
+    },
+    "RW10": {
+      "rows": [
+        {
+          "label": "CCCV 1.0 A, no time limit",
+          "profile": "CCCV, 1.0 A",
+          "reward": 0.0,
+          "q_total": 0.00018364657788631943,
+          "q_calendar": 0.00018094285000847877,
+          "q_cyclic": 2.7037278778406695e-06,
+          "duration_min": 61.016666666666666,
+          "peak_t": 23.89872699554268,
+          "peak_v": 4.06144905090332,
+          "ah_throughput": 1.0169444444444444,
+          "duration_h": 1.0169444444444444,
+          "mean_soc": 0.4427691326539069,
+          "mean_t": 23.355731340786484,
+          "nominal_c_rate": 0.45454545454545453,
+          "feasible": true,
+          "family": "cccv",
+          "index_at_n": 80.0
+        }
+      ],
+      "gpbo_selection": "no feasible trial",
+      "random_selection": "not available"
+    },
+    "RW11": {
+      "rows": [
+        {
+          "label": "CCCV 1.0 A, no time limit",
+          "profile": "CCCV, 1.0 A",
+          "reward": 0.0,
+          "q_total": 0.0001946830686498294,
+          "q_calendar": 0.00019175525538211308,
+          "q_cyclic": 2.92781326771633e-06,
+          "duration_min": 60.9,
+          "peak_t": 25.086406898139327,
+          "peak_v": 4.066720962524414,
+          "ah_throughput": 1.015,
+          "duration_h": 1.015,
+          "mean_soc": 0.4424268882871595,
+          "mean_t": 24.226209081700492,
+          "nominal_c_rate": 0.45454545454545453,
+          "feasible": true,
+          "family": "cccv",
+          "index_at_n": 80.0
+        }
+      ],
+      "gpbo_selection": "no feasible trial",
+      "random_selection": "not available"
+    },
+    "RW12": {
+      "rows": [
+        {
+          "label": "CCCV 1.0 A, no time limit",
+          "profile": "CCCV, 1.0 A",
+          "reward": 0.0,
+          "q_total": 0.0001935283470639249,
+          "q_calendar": 0.00019062483967820365,
+          "q_cyclic": 2.903507385721269e-06,
+          "duration_min": 60.88333333333333,
+          "peak_t": 24.832042046667723,
+          "peak_v": 4.072581768035889,
+          "ah_throughput": 1.0147222222222223,
+          "duration_h": 1.0147222222222223,
+          "mean_soc": 0.4423918196287298,
+          "mean_t": 24.141870525416568,
+          "nominal_c_rate": 0.45454545454545453,
+          "feasible": true,
+          "family": "cccv",
+          "index_at_n": 80.0
+        }
+      ],
+      "gpbo_selection": "no feasible trial",
+      "random_selection": "not available"
+    }
+  },
+  "provenance": {
+    "stage": "case_figures",
+    "project": "Final_Aging_aware_charging_opt",
+    "created_utc": "2026-12-15T08:49:46+00:00",
+    "git_commit": "8e571ea8213c66f29e17ace1ade480605168c90d",
+    "host": "gpu-infer-4.cdis.local",
+    "packages": {
+      "python": "3.12.3",
+      "numpy": "1.26.4",
+      "scipy": "1.17.1",
+      "matplotlib": "3.10.9",
+      "torch": "2.12.0+cu130",
+      "skopt": "0.10.2"
+    },
+    "settings_sha256": "f727927ea2427152fda8daeb8c62e96fa5caf55fee8c80ab3031bfbc1620e691",
+    "inputs": [
+      {
+        "path": "/data/battery_RW_NASA/Final_Aging_aware_charging_opt/results_discrete_current_V2_physics_twin_T4b/requirements/e50_t20_gp_bo_RW9_summary.json",
+        "sha256": "90a7f47332c52f188e1ad727c81669c3c4ae67d1470cd24e6d59e3310d1ef8cd"
+      },
+      {
+        "path": "/data/battery_RW_NASA/Final_Aging_aware_charging_opt/results_discrete_current_V2_physics_twin_T4b/requirements/e50_t20_gp_bo_RW10_summary.json",
+        "sha256": "8d857f748fd1457b143dd00cae27aea0a8f96a5b121e008eff680032acdee1d7"
+      },
+      {
+        "path": "/data/battery_RW_NASA/Final_Aging_aware_charging_opt/results_discrete_current_V2_physics_twin_T4b/requirements/e50_t20_gp_bo_RW11_summary.json",
+        "sha256": "0cc9bf81e8b0a2ab1e1c0d6c61115d9379f5757ddf21cf867b6a22c497298cb5"
+      },
+      {
+        "path": "/data/battery_RW_NASA/Final_Aging_aware_charging_opt/results_discrete_current_V2_physics_twin_T4b/requirements/e50_t20_gp_bo_RW12_summary.json",
+        "sha256": "e2edfee6d1fa4e20df12445216fbd6e97973b1909e326d9a4c13038ce5a0aae5"
+      }
+    ]
+  }
+}
