@@ -23,7 +23,7 @@ PKG = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(PKG))
 
-from config import CHECKPOINTS, MATLAB_DIR  # noqa: E402
+from config import TRANSFORMER_CHECKPOINTS as CHECKPOINTS, MATLAB_DIR  # noqa: E402
 from rw_transfer.data.author_dataset import AuthorChunkDataset  # noqa: E402
 from rw_transfer.data.author_loader import load_author_stitched_series  # noqa: E402
 from rw_transfer.training.twin_trainer import TwinTrainer  # noqa: E402

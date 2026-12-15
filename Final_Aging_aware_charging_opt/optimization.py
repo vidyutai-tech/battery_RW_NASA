@@ -37,7 +37,7 @@ from config import (
     result_path, set_discrete_current, set_results_dir, snap_current, write_json,
 )
 from thermal import THERMAL_PARAMS_JSON, LumpedThermalModel, available_capacity_as, load_thermal_model
-from twin import FrozenBDT, OcvCurve, load_ocv
+from twin import FrozenBDT, OcvCurve, load_bdt, load_ocv
 
 
 # ── search space binding ─────────────────────────────────────────────────────
@@ -1121,10 +1121,12 @@ def make_simulator(cell: str, device: str = "auto", session: Optional[SessionSpe
     # capacity (DEGRADATION["q_nominal_ah"]).
     q_as = available_capacity_as(cell, relative_age=float(state["age"]))
     state["q_available_as"] = q_as
-    bdt = FrozenBDT(paths.checkpoint(cell), device=device)
+    bdt = load_bdt(paths.checkpoint(cell), device=device)
     if sess.thermal_model == "lumped":
         thermal, ocv = load_thermal_model(cell), load_ocv(cell)
     elif sess.thermal_model == "twin":
+        if not bdt.predicts_temperature:
+            raise ValueError(f"{paths.checkpoint(cell).name} predicts voltage only; use thermal_model='lumped'")
         thermal, ocv = None, None
     else:
         raise ValueError(f"unknown thermal_model {sess.thermal_model!r} (use 'lumped' or 'twin')")

@@ -1,0 +1,12 @@
+09:13:34 start main_RW9: main:RW9
+09:14:04 start nohyst: nohyst:RW9 nohyst:RW10 nohyst:RW11 nohyst:RW12
+09:14:34 start noaging: noaging:RW9 noaging:RW10 noaging:RW11 noaging:RW12
+09:15:04 start notransfer: notransfer:RW10 notransfer:RW11 notransfer:RW12
+10:07:34 main_RW9 exit 0
+10:07:34 start nophase1_a: nophase1:RW9 nophase1:RW10
+10:20:44 noaging exit 0
+10:20:44 start fracnt_RW10: frac0.1nt:RW10 frac0.3nt:RW10
+10:23:14 nohyst exit 0
+10:23:14 start fracnt_RW11: frac0.1nt:RW11 frac0.3nt:RW11
+10:49:44 notransfer exit 0
+10:49:44 start fracnt_RW12: frac0.1nt:RW12 frac0.3nt:RW12

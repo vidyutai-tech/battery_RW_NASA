@@ -39,7 +39,7 @@ CURRENT_LEVELS_A = (1.0, 1.5, 2.0, 3.0, 4.5)
 DISCRETE_CURRENT = True
 
 # Bump when the simulator or scoring changes, so saved searches are not reused.
-SIM_VERSION = "2026-12-06 hybrid thermal, separate T0 and ambient, reference capacity"
+SIM_VERSION = "2026-12-10 physics-informed voltage twin (circuit model + Transformer, two-phase transfer)"
 
 
 def set_discrete_current(enabled: bool) -> None:
@@ -70,12 +70,17 @@ MATLAB_DIR = (
     / "Battery_Uniform_Distribution_Charge_Discharge_DataSet_2Post/data/Matlab"
 )
 
-CHECKPOINTS = {
+# Inherited v9 Transformer twins (voltage and temperature heads).
+TRANSFORMER_CHECKPOINTS = {
     "RW9": REPO_ROOT / "outputs/twin_source/20260610_111409/twin_source_RW9.pt",
     "RW10": REPO_ROOT / "outputs/finetune_two_stage_RW10/registry/finetune_RW10_frac0.60.pt",
     "RW11": REPO_ROOT / "outputs/finetune_two_stage_RW11/registry/finetune_RW11_frac0.60.pt",
     "RW12": REPO_ROOT / "outputs/finetune_two_stage_RW12/registry/finetune_RW12_frac0.60.pt",
 }
+# Physics-informed voltage twins (twin_physics.py): RW9 source, RW10–RW12 transferred.
+PHYSICS_TWIN_CHECKPOINTS = {c: PACKAGE_DIR / "twins_physics_v1" / f"pi_twin_{c}.pt" for c in CELLS}
+# The twins the charging simulator uses.
+CHECKPOINTS = dict(PHYSICS_TWIN_CHECKPOINTS)
 
 # Frozen operating-window fit (calendar literature-anchored, cyclic on NASA RW).
 # q_nominal_ah is the C-rate denominator used when these coefficients were

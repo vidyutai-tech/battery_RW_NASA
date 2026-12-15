@@ -1,0 +1,152 @@
+{
+  "k": 6,
+  "n_elite": 24,
+  "family_counts": {
+    "RW9": {
+      "cccv": 4,
+      "two_step": 2
+    },
+    "RW10": {
+      "cccv": 4,
+      "two_step": 2
+    },
+    "RW11": {
+      "cccv": 3,
+      "two_step": 2,
+      "three_step": 1
+    },
+    "RW12": {
+      "cccv": 4,
+      "two_step": 2
+    }
+  },
+  "spread": {
+    "I_mean (A)": {
+      "n": 24,
+      "mean": 2.6200108588562503,
+      "std": 0.1588427538360377,
+      "cv_pct": 6.0626754007187404,
+      "min": 2.3781725888324874,
+      "max": 2.8316532258064515
+    },
+    "I_max (A)": {
+      "n": 24,
+      "mean": 3.3125,
+      "std": 0.6222766754985801,
+      "cv_pct": 18.7857109584477,
+      "min": 3.0,
+      "max": 4.5
+    },
+    "Time (min)": {
+      "n": 24,
+      "mean": 17.947916666666668,
+      "std": 1.115560911534191,
+      "cv_pct": 6.215545415396536,
+      "min": 16.533333333333335,
+      "max": 19.7
+    },
+    "Q_loss": {
+      "n": 24,
+      "mean": 0.0001341252966786454,
+      "std": 5.75239308811087e-06,
+      "cv_pct": 4.288820401935953,
+      "min": 0.00012601758042895658,
+      "max": 0.00014228399660544242
+    },
+    "Reward": {
+      "n": 24,
+      "mean": -640.2653889822785,
+      "std": 61.19143922510492,
+      "cv_pct": 9.55719929237009,
+      "min": -730.6062787899928,
+      "max": -562.6693771333103
+    },
+    "V_peak (V)": {
+      "n": 24,
+      "mean": 4.197629729906718,
+      "std": 0.003129295332243605,
+      "cv_pct": 0.07454910350830647,
+      "min": 4.190469264984131,
+      "max": 4.199948310852051
+    }
+  },
+  "within_cell_rmse_A": {
+    "RW9": 0.30645936612617664,
+    "RW10": 0.2840064614375198,
+    "RW11": 0.24991539418563102,
+    "RW12": 0.06902734644166458
+  },
+  "between_cell_rmse_A": 0.47643705405355063,
+  "n_profiles_feasible_on_all_twins": 24,
+  "voltage_headroom": {
+    "RW9": {
+      "baseline": "CCCV 1.0 A",
+      "peak_v": 4.024311065673828,
+      "headroom_mv": 175.68893432617205,
+      "feasible": true
+    },
+    "RW10": {
+      "baseline": "CCCV 1.0 A",
+      "peak_v": 4.017611026763916,
+      "headroom_mv": 182.38897323608415,
+      "feasible": true
+    },
+    "RW11": {
+      "baseline": "CCCV 1.0 A",
+      "peak_v": 4.0208611488342285,
+      "headroom_mv": 179.13885116577165,
+      "feasible": true
+    },
+    "RW12": {
+      "baseline": "CCCV 1.0 A",
+      "peak_v": 4.027314186096191,
+      "headroom_mv": 172.68581390380876,
+      "feasible": true
+    }
+  },
+  "twin_voltage_rmse_mv": {},
+  "operating_box": {
+    "soc_start": 0.2,
+    "t_bat0_c": 24.0,
+    "t_env_c": 24.0,
+    "v_max": 4.2,
+    "energy_fraction": 0.4,
+    "i_min_a": 0.75,
+    "i_max_a": 4.616000175476074,
+    "n_evals_per_family": 80
+  },
+  "provenance": {
+    "stage": "14_litmus_top6",
+    "project": "Final_Aging_aware_charging_opt",
+    "created_utc": "2026-12-10T14:38:48+00:00",
+    "git_commit": "54d06d8669e22b043691d974121d330b4615dd3f",
+    "host": "gpu-infer-4.cdis.local",
+    "packages": {
+      "python": "3.12.3",
+      "numpy": "1.26.4",
+      "scipy": "1.17.1",
+      "matplotlib": "3.10.9",
+      "torch": "2.12.0+cu130",
+      "skopt": "0.10.2"
+    },
+    "settings_sha256": "f727927ea2427152fda8daeb8c62e96fa5caf55fee8c80ab3031bfbc1620e691",
+    "inputs": [
+      {
+        "path": "/data/battery_RW_NASA/Final_Aging_aware_charging_opt/results_discrete_current_V2_physics_twin/gp_bo_RW9_summary.json",
+        "sha256": "daabdf4398f0afdd395603c2174cce6ea4d46653fc7ef96ac65c0c9b98792dbf"
+      },
+      {
+        "path": "/data/battery_RW_NASA/Final_Aging_aware_charging_opt/results_discrete_current_V2_physics_twin/gp_bo_RW10_summary.json",
+        "sha256": "a80d4d066c91f23fa70dc1860d6b6ff337921da5f4b7357770fcce17d184c99a"
+      },
+      {
+        "path": "/data/battery_RW_NASA/Final_Aging_aware_charging_opt/results_discrete_current_V2_physics_twin/gp_bo_RW11_summary.json",
+        "sha256": "87981e8100da77de89b75a9fcb636be3e035187f93d682299f579bd3abfd8f6e"
+      },
+      {
+        "path": "/data/battery_RW_NASA/Final_Aging_aware_charging_opt/results_discrete_current_V2_physics_twin/gp_bo_RW12_summary.json",
+        "sha256": "860579b8f0466421a15542248b68292b89eb27b46e6bfb3188f3de777539c478"
+      }
+    ]
+  }
+}

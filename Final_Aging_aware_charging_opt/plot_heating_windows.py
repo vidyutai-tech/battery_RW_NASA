@@ -21,7 +21,7 @@ PKG = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(PKG))
 
-from config import CHECKPOINTS, MATLAB_DIR  # noqa: E402
+from config import TRANSFORMER_CHECKPOINTS as CHECKPOINTS, MATLAB_DIR  # noqa: E402
 from plot_thermal_windows import (  # noqa: E402
     ACCENT,
     BURN_IN,

@@ -27,7 +27,7 @@ from typing import Dict, List
 
 import numpy as np
 
-from config import CELLS, Paths, REPO_ROOT, result_path, write_json
+from config import CELLS, TRANSFORMER_CHECKPOINTS, Paths, REPO_ROOT, result_path, write_json
 from twin import FrozenBDT
 
 sys.path.insert(0, str(REPO_ROOT))
@@ -66,7 +66,7 @@ def main() -> int:
     paths = Paths.load()
     out: Dict[str, List[Dict[str, float]]] = {}
     for cell in CELLS:
-        bdt = FrozenBDT(paths.checkpoint(cell), device="auto")
+        bdt = FrozenBDT(TRANSFORMER_CHECKPOINTS[cell], device="auto")
         series = load_battery_series(paths.matlab_dir, cell, step_mode="rw_operational")
         start = int((1.0 - TEST_TAIL) * series.time_s.size)
         rows = []

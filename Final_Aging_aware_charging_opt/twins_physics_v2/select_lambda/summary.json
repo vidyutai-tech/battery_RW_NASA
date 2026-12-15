@@ -1,0 +1,46 @@
+{
+ "1": {
+  "best_val": 24.06,
+  "step": 1450,
+  "charge_rmse_mv": 42.6,
+  "charge_bias_mv": -2.0,
+  "rw_rmse_mv": 43.1,
+  "rest_end_mae_mv": 29.2,
+  "seg_inconsistency_mv": 3.3,
+  "edge_mv": 2.31,
+  "ratio": 5.7
+ },
+ "10": {
+  "best_val": 25.7,
+  "step": 750,
+  "charge_rmse_mv": 41.3,
+  "charge_bias_mv": -6.5,
+  "rw_rmse_mv": 43.2,
+  "rest_end_mae_mv": 35.5,
+  "seg_inconsistency_mv": 2.0,
+  "edge_mv": 2.19,
+  "ratio": 6.69
+ },
+ "100": {
+  "best_val": 27.39,
+  "step": 350,
+  "charge_rmse_mv": 42.9,
+  "charge_bias_mv": -1.5,
+  "rw_rmse_mv": 51.6,
+  "rest_end_mae_mv": 40.0,
+  "seg_inconsistency_mv": 0.9,
+  "edge_mv": 0.98,
+  "ratio": 3.09
+ },
+ "1000": {
+  "best_val": 27.29,
+  "step": 1500,
+  "charge_rmse_mv": 45.9,
+  "charge_bias_mv": 0.6,
+  "rw_rmse_mv": 48.0,
+  "rest_end_mae_mv": 41.5,
+  "seg_inconsistency_mv": 0.5,
+  "edge_mv": 0.59,
+  "ratio": 1.86
+ }
+}

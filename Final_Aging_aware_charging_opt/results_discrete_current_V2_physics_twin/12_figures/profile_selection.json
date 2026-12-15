@@ -1,0 +1,21 @@
+{
+  "shape": "stage2",
+  "per_cell": {
+    "RW9": {
+      "gpbo": "best feasible two-stage charging trial (shape shared by all cells where feasible)",
+      "random": "best feasible two-stage charging trial (shape shared by all cells where feasible)"
+    },
+    "RW10": {
+      "gpbo": "best feasible two-stage charging trial (shape shared by all cells where feasible)",
+      "random": "best feasible two-stage charging trial (shape shared by all cells where feasible)"
+    },
+    "RW11": {
+      "gpbo": "best feasible two-stage charging trial (shape shared by all cells where feasible)",
+      "random": "best feasible two-stage charging trial (shape shared by all cells where feasible)"
+    },
+    "RW12": {
+      "gpbo": "best feasible two-stage charging trial (shape shared by all cells where feasible)",
+      "random": "best feasible two-stage charging trial (shape shared by all cells where feasible)"
+    }
+  }
+}

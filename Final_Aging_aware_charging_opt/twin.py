@@ -168,8 +168,19 @@ def load_twin(checkpoint: Path, device: str = "auto") -> BatteryDigitalTwin:
     return model
 
 
+def load_bdt(checkpoint: str | Path, device: str = "auto"):
+    """Simulator twin for ``checkpoint``: ``FrozenBDT`` or ``twin_physics.PhysicsTwinBDT``."""
+    ckpt = torch.load(Path(checkpoint), map_location="cpu", weights_only=False)
+    if ckpt.get("physics_twin"):
+        from twin_physics import PhysicsTwinBDT
+        return PhysicsTwinBDT(checkpoint, device=device)
+    return FrozenBDT(checkpoint, device=device)
+
+
 class FrozenBDT:
     """Closed-loop wrapper used by the charging simulator."""
+
+    predicts_temperature = True
 
     def __init__(self, checkpoint: str | Path, device: str = "auto"):
         self.checkpoint = Path(checkpoint)
@@ -334,12 +345,12 @@ def load_ocv(cell: str) -> OcvCurve:
 def main() -> int:
     paths = Paths.load()
     for cell in paths.cells:
-        bdt_wrap = FrozenBDT(paths.checkpoint(cell), device="auto")
+        bdt_wrap = load_bdt(paths.checkpoint(cell), device="auto")
         ocv = load_ocv(cell)
         v0 = float(np.asarray(ocv.voltage_from_soc(0.2)).reshape(-1)[0])
         n_param = sum(p.numel() for p in bdt_wrap.model.parameters())
         print(
-            f"{cell}  device={bdt_wrap.device}  eval={not bdt_wrap.model.training}  "
+            f"{cell}  {type(bdt_wrap).__name__}  device={bdt_wrap.device}  eval={not bdt_wrap.model.training}  "
             f"params={n_param}  V0(SOC=0.2)={v0:.4f} V",
             flush=True,
         )

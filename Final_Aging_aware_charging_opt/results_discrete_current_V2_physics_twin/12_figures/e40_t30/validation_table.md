@@ -1,0 +1,26 @@
+# Validation: 40% in 30 min, shown shape: Three-stage charging
+
+Every row is re-simulated from the saved parameters with the current code. Rows of one cell share the start state, ambient, age, available capacity, energy target and voltage limit with CCCV 1.0 A (column *Same cond.*). Current is negative on charge (NASA convention); the plots show the charge magnitude. No battery temperature limit is configured in the optimizer, so T_max is reported, not checked. *V<OCV* is the share of charging samples where the twin's terminal voltage is below the OCV at the same SOC, which is not physical on charge; the irreversible heat is clipped to zero there.
+
+| Cell | Method | Profile | SOC₀ → SOC_end (%) | E del / req (Wh) | Time (min) | V₀ → first sample (V) | V_max ≤ limit (V) | T₀ / T_env → T_max (°C) | Unstable steps | V<OCV (%) | Q_cal | Q_cyc | Q_total | Feasible | Same cond. |
+|---|---|---|---|---|---:|---|---|---|---:|---:|---:|---:|---:|---|---|
+| RW9 | GP-BO (shown) | Three-stage charging (4.5 → 3.0 → 2.0 A) | 20.0 → 57.2 | 3.228 / 3.227 | 16.9 | 3.737 → 4.094 | 4.199 ≤ 4.20 | 24.0 / 24.0 → 28.59 | 0 | 0.0 | 1.177e-04 | 1.552e-05 | 1.332e-04 | yes | yes |
+| RW9 | GP-BO (best) | Two-stage charging (3.0 → 2.0 A) | 20.0 → 57.3 | 3.227 / 3.227 | 17.3 | 3.737 → 3.975 | 4.198 ≤ 4.20 | 24.0 / 24.0 → 28.45 | 0 | 0.0 | 1.163e-04 | 1.442e-05 | 1.307e-04 | yes | yes |
+| RW9 | Random | Three-stage charging (4.5 → 3.0 → 2.0 A) | 20.0 → 57.2 | 3.228 / 3.227 | 16.6 | 3.737 → 4.094 | 4.200 ≤ 4.20 | 24.0 / 24.0 → 28.70 | 0 | 0.0 | 1.170e-04 | 1.593e-05 | 1.329e-04 | yes | yes |
+| RW9 | CCCV 1.0 A | CCCV (discrete step-down) (1.0 A) | 20.0 → 43.8 | 1.961 / 3.227 | 30.0 | 3.737 → 3.817 | 3.962 ≤ 4.20 | 24.0 / 24.0 → 24.33 | 0 | 0.0 | 1.164e-04 | 1.072e-06 | 1.175e-04 | no (time limit) | yes |
+| RW9 | CCCV 1.0 A, no time limit | Constant-current charging (1.0 A) | 20.0 → 59.0 | 3.227 / 3.227 | 49.0 | 3.737 → 3.817 | 4.024 ≤ 4.20 | 24.0 / 24.0 → 24.62 | 0 | 0.0 | 1.634e-04 | 2.163e-06 | 1.655e-04 | yes | NO |
+| RW10 | GP-BO (shown) | Three-stage charging (3.0 → 2.0 → 1.5 A) | 20.0 → 57.4 | 3.222 / 3.222 | 17.8 | 3.736 → 3.983 | 4.200 ≤ 4.20 | 24.0 / 24.0 → 27.86 | 0 | 0.0 | 1.155e-04 | 1.299e-05 | 1.285e-04 | yes | yes |
+| RW10 | GP-BO (best) | Two-stage charging (3.0 → 2.0 A) | 20.0 → 57.3 | 3.223 / 3.222 | 17.1 | 3.736 → 3.983 | 4.200 ≤ 4.20 | 24.0 / 24.0 → 27.86 | 0 | 0.0 | 1.119e-04 | 1.415e-05 | 1.260e-04 | yes | yes |
+| RW10 | Random | Three-stage charging (4.5 → 3.0 → 2.0 A) | 20.0 → 57.2 | 3.224 / 3.222 | 16.5 | 3.736 → 4.106 | 4.200 ≤ 4.20 | 24.0 / 24.0 → 28.02 | 0 | 0.0 | 1.126e-04 | 1.542e-05 | 1.280e-04 | yes | yes |
+| RW10 | CCCV 1.0 A | CCCV (discrete step-down) (1.0 A) | 20.0 → 43.9 | 1.958 / 3.222 | 30.0 | 3.736 → 3.819 | 3.952 ≤ 4.20 | 24.0 / 24.0 → 24.11 | 0 | 0.0 | 1.152e-04 | 1.057e-06 | 1.163e-04 | no (time limit) | yes |
+| RW10 | CCCV 1.0 A, no time limit | Constant-current charging (1.0 A) | 20.0 → 59.0 | 3.223 / 3.222 | 49.0 | 3.736 → 3.819 | 4.018 ≤ 4.20 | 24.0 / 24.0 → 24.44 | 0 | 0.0 | 1.616e-04 | 2.130e-06 | 1.637e-04 | yes | NO |
+| RW11 | GP-BO (shown) | Three-stage charging (3.0 → 2.0 → 1.0 A) | 20.0 → 57.2 | 3.218 / 3.218 | 18.2 | 3.729 → 3.983 | 4.200 ≤ 4.20 | 24.0 / 24.0 → 28.70 | 0 | 0.0 | 1.230e-04 | 1.328e-05 | 1.363e-04 | yes | yes |
+| RW11 | GP-BO (best) | Two-stage charging (3.0 → 2.0 A) | 20.0 → 57.2 | 3.220 / 3.218 | 17.9 | 3.729 → 3.983 | 4.200 ≤ 4.20 | 24.0 / 24.0 → 28.71 | 0 | 0.0 | 1.213e-04 | 1.370e-05 | 1.350e-04 | yes | yes |
+| RW11 | Random | Three-stage charging (4.5 → 3.0 → 2.0 A) | 20.0 → 57.1 | 3.219 / 3.218 | 17.4 | 3.729 → 4.109 | 4.200 ≤ 4.20 | 24.0 / 24.0 → 28.82 | 0 | 0.0 | 1.224e-04 | 1.461e-05 | 1.370e-04 | yes | yes |
+| RW11 | CCCV 1.0 A | CCCV (discrete step-down) (1.0 A) | 20.0 → 43.9 | 1.959 / 3.218 | 30.0 | 3.729 → 3.814 | 3.957 ≤ 4.20 | 24.0 / 24.0 → 24.43 | 0 | 0.0 | 1.170e-04 | 1.079e-06 | 1.180e-04 | no (time limit) | yes |
+| RW11 | CCCV 1.0 A, no time limit | Constant-current charging (1.0 A) | 20.0 → 59.0 | 3.219 / 3.218 | 49.0 | 3.729 → 3.814 | 4.021 ≤ 4.20 | 24.0 / 24.0 → 24.75 | 0 | 0.0 | 1.643e-04 | 2.177e-06 | 1.665e-04 | yes | NO |
+| RW12 | GP-BO (shown) | Three-stage charging (3.0 → 2.0 → 1.5 A) | 20.0 → 57.3 | 3.225 / 3.224 | 19.6 | 3.740 → 4.062 | 4.200 ≤ 4.20 | 24.0 / 24.0 → 28.50 | 0 | 0.0 | 1.300e-04 | 1.226e-05 | 1.423e-04 | yes | yes |
+| RW12 | GP-BO (best) | Two-stage charging (3.0 → 2.0 A) | 20.0 → 57.3 | 3.225 / 3.224 | 19.6 | 3.740 → 4.062 | 4.200 ≤ 4.20 | 24.0 / 24.0 → 28.51 | 0 | 0.0 | 1.299e-04 | 1.228e-05 | 1.422e-04 | yes | yes |
+| RW12 | Random | Three-stage charging (3.0 → 2.0 → 1.0 A) | 20.0 → 57.3 | 3.224 / 3.224 | 19.7 | 3.740 → 4.062 | 4.200 ≤ 4.20 | 24.0 / 24.0 → 28.50 | 0 | 0.0 | 1.302e-04 | 1.224e-05 | 1.424e-04 | yes | yes |
+| RW12 | CCCV 1.0 A | CCCV (discrete step-down) (1.0 A) | 20.0 → 43.9 | 1.963 / 3.224 | 30.0 | 3.740 → 3.850 | 3.961 ≤ 4.20 | 24.0 / 24.0 → 24.53 | 0 | 0.0 | 1.177e-04 | 1.088e-06 | 1.188e-04 | no (time limit) | yes |
+| RW12 | CCCV 1.0 A, no time limit | Constant-current charging (1.0 A) | 20.0 → 59.0 | 3.224 / 3.224 | 49.0 | 3.740 → 3.850 | 4.027 ≤ 4.20 | 24.0 / 24.0 → 24.80 | 0 | 0.0 | 1.652e-04 | 2.194e-06 | 1.674e-04 | yes | NO |

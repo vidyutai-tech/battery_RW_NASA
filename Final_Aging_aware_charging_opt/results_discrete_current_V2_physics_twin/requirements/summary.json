@@ -1,0 +1,1233 @@
+[
+  {
+    "case": "e30_t20",
+    "label": "30% in 20 min",
+    "cell": "RW9",
+    "energy_fraction": 0.3,
+    "max_duration_min": 20.0,
+    "reward_reference": "CCCV 1.0 A, no time limit",
+    "winner_family": "cccv",
+    "winner_effective_family": "cccv",
+    "reward": 647.0545176954226,
+    "duration_min": 11.766666666666667,
+    "q_total": 9.692588574736323e-05,
+    "levels_used": [
+      3.0
+    ],
+    "feasible": true,
+    "best_params": {
+      "family_id": "cccv",
+      "i_cc": 3.0,
+      "v_cv": 4.2
+    },
+    "by_family": {
+      "cccv": {
+        "feasible": true,
+        "effective_family": "cccv",
+        "best_reward": 647.0545176954226,
+        "duration_min": 11.766666666666667,
+        "best_loss": -647.042751028756
+      },
+      "two_step": {
+        "feasible": true,
+        "effective_family": "cccv",
+        "best_reward": 647.0545176954226,
+        "duration_min": 11.766666666666667,
+        "best_loss": -647.042751028756
+      },
+      "three_step": {
+        "feasible": true,
+        "effective_family": "cccv",
+        "best_reward": 639.8781051149858,
+        "duration_min": 11.283333333333333,
+        "best_loss": -639.8668217816526
+      },
+      "pulsed": {
+        "feasible": true,
+        "effective_family": "pulsed",
+        "best_reward": 647.0545176954226,
+        "duration_min": 11.766666666666667,
+        "best_loss": -647.042751028756
+      }
+    }
+  },
+  {
+    "case": "e30_t20",
+    "label": "30% in 20 min",
+    "cell": "RW10",
+    "energy_fraction": 0.3,
+    "max_duration_min": 20.0,
+    "reward_reference": "CCCV 1.0 A, no time limit",
+    "winner_family": "cccv",
+    "winner_effective_family": "cccv",
+    "reward": 655.5459043189321,
+    "duration_min": 11.75,
+    "q_total": 9.425494639871933e-05,
+    "levels_used": [
+      3.0
+    ],
+    "feasible": true,
+    "best_params": {
+      "family_id": "cccv",
+      "i_cc": 3.0,
+      "v_cv": 4.2
+    },
+    "by_family": {
+      "cccv": {
+        "feasible": true,
+        "effective_family": "cccv",
+        "best_reward": 655.5459043189321,
+        "duration_min": 11.75,
+        "best_loss": -655.534154318932
+      },
+      "two_step": {
+        "feasible": true,
+        "effective_family": "cccv",
+        "best_reward": 650.5117240130451,
+        "duration_min": 11.283333333333333,
+        "best_loss": -650.5004406797117
+      },
+      "three_step": {
+        "feasible": true,
+        "effective_family": "cccv",
+        "best_reward": 650.5117240130451,
+        "duration_min": 11.283333333333333,
+        "best_loss": -650.5004406797117
+      },
+      "pulsed": {
+        "feasible": true,
+        "effective_family": "pulsed",
+        "best_reward": 655.5459043189321,
+        "duration_min": 11.75,
+        "best_loss": -655.534154318932
+      }
+    }
+  },
+  {
+    "case": "e30_t20",
+    "label": "30% in 20 min",
+    "cell": "RW11",
+    "energy_fraction": 0.3,
+    "max_duration_min": 20.0,
+    "reward_reference": "CCCV 1.0 A, no time limit",
+    "winner_family": "cccv",
+    "winner_effective_family": "cccv",
+    "reward": 621.5994317865195,
+    "duration_min": 12.0,
+    "q_total": 9.960465131289407e-05,
+    "levels_used": [
+      3.0,
+      2.0
+    ],
+    "feasible": true,
+    "best_params": {
+      "family_id": "cccv",
+      "i_cc": 3.0,
+      "v_cv": 4.2
+    },
+    "by_family": {
+      "cccv": {
+        "feasible": true,
+        "effective_family": "cccv",
+        "best_reward": 621.5994317865195,
+        "duration_min": 12.0,
+        "best_loss": -621.5874317865196
+      },
+      "two_step": {
+        "feasible": true,
+        "effective_family": "cccv",
+        "best_reward": 621.5994317865195,
+        "duration_min": 12.0,
+        "best_loss": -621.5874317865196
+      },
+      "three_step": {
+        "feasible": true,
+        "effective_family": "cccv",
+        "best_reward": 615.6727700210458,
+        "duration_min": 11.583333333333334,
+        "best_loss": -615.6611866877126
+      },
+      "pulsed": {
+        "feasible": true,
+        "effective_family": "pulsed",
+        "best_reward": 621.5994317865195,
+        "duration_min": 12.0,
+        "best_loss": -621.5874317865196
+      }
+    }
+  },
+  {
+    "case": "e30_t20",
+    "label": "30% in 20 min",
+    "cell": "RW12",
+    "energy_fraction": 0.3,
+    "max_duration_min": 20.0,
+    "reward_reference": "CCCV 1.0 A, no time limit",
+    "winner_family": "cccv",
+    "winner_effective_family": "cccv",
+    "reward": 524.8559265714704,
+    "duration_min": 13.783333333333333,
+    "q_total": 0.00010885953778431663,
+    "levels_used": [
+      3.0,
+      2.0
+    ],
+    "feasible": true,
+    "best_params": {
+      "family_id": "cccv",
+      "i_cc": 3.0,
+      "v_cv": 4.2
+    },
+    "by_family": {
+      "cccv": {
+        "feasible": true,
+        "effective_family": "cccv",
+        "best_reward": 524.8559265714704,
+        "duration_min": 13.783333333333333,
+        "best_loss": -524.842143238137
+      },
+      "two_step": {
+        "feasible": true,
+        "effective_family": "cccv",
+        "best_reward": 524.8559265714704,
+        "duration_min": 13.783333333333333,
+        "best_loss": -524.842143238137
+      },
+      "three_step": {
+        "feasible": true,
+        "effective_family": "two_step",
+        "best_reward": 521.3378077280519,
+        "duration_min": 13.85,
+        "best_loss": -521.3239577280518
+      },
+      "pulsed": {
+        "feasible": true,
+        "effective_family": "pulsed",
+        "best_reward": 524.8559265714704,
+        "duration_min": 13.783333333333333,
+        "best_loss": -524.842143238137
+      }
+    }
+  },
+  {
+    "case": "e40_t30",
+    "label": "40% in 30 min",
+    "cell": "RW9",
+    "energy_fraction": 0.4,
+    "max_duration_min": 30.0,
+    "reward_reference": "CCCV 1.0 A, no time limit",
+    "winner_family": "cccv",
+    "winner_effective_family": "cccv",
+    "reward": 649.6921657039289,
+    "duration_min": 17.266666666666666,
+    "q_total": 0.00013072439823701759,
+    "levels_used": [
+      3.0,
+      2.0
+    ],
+    "feasible": true,
+    "best_params": {
+      "family_id": "cccv",
+      "i_cc": 3.0,
+      "v_cv": 4.2
+    },
+    "by_family": {
+      "cccv": {
+        "feasible": true,
+        "effective_family": "cccv",
+        "best_reward": 649.6921657039289,
+        "duration_min": 17.266666666666666,
+        "best_loss": -649.6748990372623
+      },
+      "two_step": {
+        "feasible": true,
+        "effective_family": "cccv",
+        "best_reward": 649.6921657039289,
+        "duration_min": 17.266666666666666,
+        "best_loss": -649.6748990372623
+      },
+      "three_step": {
+        "feasible": true,
+        "effective_family": "cccv",
+        "best_reward": 642.0799881182367,
+        "duration_min": 16.65,
+        "best_loss": -642.0633381182366
+      },
+      "pulsed": {
+        "feasible": true,
+        "effective_family": "pulsed",
+        "best_reward": 476.69623650791095,
+        "duration_min": 21.583333333333332,
+        "best_loss": -476.67465317457766
+      }
+    }
+  },
+  {
+    "case": "e40_t30",
+    "label": "40% in 30 min",
+    "cell": "RW10",
+    "energy_fraction": 0.4,
+    "max_duration_min": 30.0,
+    "reward_reference": "CCCV 1.0 A, no time limit",
+    "winner_family": "cccv",
+    "winner_effective_family": "cccv",
+    "reward": 674.3305658156291,
+    "duration_min": 17.05,
+    "q_total": 0.00012601758042895658,
+    "levels_used": [
+      3.0,
+      2.0
+    ],
+    "feasible": true,
+    "best_params": {
+      "family_id": "cccv",
+      "i_cc": 3.0,
+      "v_cv": 4.2
+    },
+    "by_family": {
+      "cccv": {
+        "feasible": true,
+        "effective_family": "cccv",
+        "best_reward": 674.3305658156291,
+        "duration_min": 17.05,
+        "best_loss": -674.3135158156291
+      },
+      "two_step": {
+        "feasible": true,
+        "effective_family": "cccv",
+        "best_reward": 674.3305658156291,
+        "duration_min": 17.05,
+        "best_loss": -674.3135158156291
+      },
+      "three_step": {
+        "feasible": true,
+        "effective_family": "cccv",
+        "best_reward": 666.6203913022805,
+        "duration_min": 16.533333333333335,
+        "best_loss": -666.6038579689472
+      },
+      "pulsed": {
+        "feasible": true,
+        "effective_family": "pulsed",
+        "best_reward": 503.199351974724,
+        "duration_min": 21.266666666666666,
+        "best_loss": -503.17808530805735
+      }
+    }
+  },
+  {
+    "case": "e40_t30",
+    "label": "40% in 30 min",
+    "cell": "RW11",
+    "energy_fraction": 0.4,
+    "max_duration_min": 30.0,
+    "reward_reference": "CCCV 1.0 A, no time limit",
+    "winner_family": "cccv",
+    "winner_effective_family": "cccv",
+    "reward": 610.4964693090486,
+    "duration_min": 17.866666666666667,
+    "q_total": 0.00013504068255587064,
+    "levels_used": [
+      3.0,
+      2.0
+    ],
+    "feasible": true,
+    "best_params": {
+      "family_id": "cccv",
+      "i_cc": 3.0,
+      "v_cv": 4.2
+    },
+    "by_family": {
+      "cccv": {
+        "feasible": true,
+        "effective_family": "cccv",
+        "best_reward": 610.4964693090486,
+        "duration_min": 17.866666666666667,
+        "best_loss": -610.4786026423819
+      },
+      "two_step": {
+        "feasible": true,
+        "effective_family": "cccv",
+        "best_reward": 610.4964693090486,
+        "duration_min": 17.866666666666667,
+        "best_loss": -610.4786026423819
+      },
+      "three_step": {
+        "feasible": true,
+        "effective_family": "cccv",
+        "best_reward": 601.2170026070046,
+        "duration_min": 17.433333333333334,
+        "best_loss": -601.1995692736713
+      },
+      "pulsed": {
+        "feasible": true,
+        "effective_family": "pulsed",
+        "best_reward": 444.65781385037474,
+        "duration_min": 21.85,
+        "best_loss": -444.63596385037476
+      }
+    }
+  },
+  {
+    "case": "e40_t30",
+    "label": "40% in 30 min",
+    "cell": "RW12",
+    "energy_fraction": 0.4,
+    "max_duration_min": 30.0,
+    "reward_reference": "CCCV 1.0 A, no time limit",
+    "winner_family": "cccv",
+    "winner_effective_family": "cccv",
+    "reward": 535.2351291721252,
+    "duration_min": 19.633333333333333,
+    "q_total": 0.00014221571321362272,
+    "levels_used": [
+      3.0,
+      2.0
+    ],
+    "feasible": true,
+    "best_params": {
+      "family_id": "cccv",
+      "i_cc": 3.0,
+      "v_cv": 4.2
+    },
+    "by_family": {
+      "cccv": {
+        "feasible": true,
+        "effective_family": "cccv",
+        "best_reward": 535.2351291721252,
+        "duration_min": 19.633333333333333,
+        "best_loss": -535.2154958387919
+      },
+      "two_step": {
+        "feasible": true,
+        "effective_family": "cccv",
+        "best_reward": 535.2351291721252,
+        "duration_min": 19.633333333333333,
+        "best_loss": -535.2154958387919
+      },
+      "three_step": {
+        "feasible": true,
+        "effective_family": "cccv",
+        "best_reward": 535.2351291721252,
+        "duration_min": 19.633333333333333,
+        "best_loss": -535.2154958387919
+      },
+      "pulsed": {
+        "feasible": true,
+        "effective_family": "pulsed",
+        "best_reward": 366.9746473979186,
+        "duration_min": 24.666666666666668,
+        "best_loss": -366.9499807312519
+      }
+    }
+  },
+  {
+    "case": "e50_t30",
+    "label": "50% in 30 min",
+    "cell": "RW9",
+    "energy_fraction": 0.5,
+    "max_duration_min": 30.0,
+    "reward_reference": "CCCV 1.0 A, no time limit",
+    "winner_family": "cccv",
+    "winner_effective_family": "cccv",
+    "reward": 648.0844768921024,
+    "duration_min": 23.1,
+    "q_total": 0.0001646388271467552,
+    "levels_used": [
+      3.0,
+      2.0
+    ],
+    "feasible": true,
+    "best_params": {
+      "family_id": "cccv",
+      "i_cc": 3.0,
+      "v_cv": 4.197342667980843
+    },
+    "by_family": {
+      "cccv": {
+        "feasible": true,
+        "effective_family": "cccv",
+        "best_reward": 648.0844768921024,
+        "duration_min": 23.1,
+        "best_loss": -648.0613768921024
+      },
+      "two_step": {
+        "feasible": true,
+        "effective_family": "cccv",
+        "best_reward": 648.0435834590618,
+        "duration_min": 23.1,
+        "best_loss": -648.0204834590618
+      },
+      "three_step": {
+        "feasible": true,
+        "effective_family": "two_step",
+        "best_reward": 645.5820610978948,
+        "duration_min": 23.15,
+        "best_loss": -645.5589110978948
+      },
+      "pulsed": {
+        "feasible": false,
+        "effective_family": "pulsed",
+        "best_reward": 359.2283160395044,
+        "duration_min": 30.0,
+        "best_loss": -166.8055255840511
+      }
+    }
+  },
+  {
+    "case": "e50_t30",
+    "label": "50% in 30 min",
+    "cell": "RW10",
+    "energy_fraction": 0.5,
+    "max_duration_min": 30.0,
+    "reward_reference": "CCCV 1.0 A, no time limit",
+    "winner_family": "cccv",
+    "winner_effective_family": "cccv",
+    "reward": 679.2162161253524,
+    "duration_min": 22.866666666666667,
+    "q_total": 0.00015868961834790692,
+    "levels_used": [
+      3.0,
+      2.0
+    ],
+    "feasible": true,
+    "best_params": {
+      "family_id": "cccv",
+      "i_cc": 3.0,
+      "v_cv": 4.2
+    },
+    "by_family": {
+      "cccv": {
+        "feasible": true,
+        "effective_family": "cccv",
+        "best_reward": 679.2162161253524,
+        "duration_min": 22.866666666666667,
+        "best_loss": -679.1933494586857
+      },
+      "two_step": {
+        "feasible": true,
+        "effective_family": "cccv",
+        "best_reward": 679.2162161253524,
+        "duration_min": 22.866666666666667,
+        "best_loss": -679.1933494586857
+      },
+      "three_step": {
+        "feasible": true,
+        "effective_family": "two_step",
+        "best_reward": 678.4853022281012,
+        "duration_min": 22.883333333333333,
+        "best_loss": -678.4624188947679
+      },
+      "pulsed": {
+        "feasible": true,
+        "effective_family": "pulsed",
+        "best_reward": 389.19866106081406,
+        "duration_min": 29.9,
+        "best_loss": -389.16876106081406
+      }
+    }
+  },
+  {
+    "case": "e50_t30",
+    "label": "50% in 30 min",
+    "cell": "RW11",
+    "energy_fraction": 0.5,
+    "max_duration_min": 30.0,
+    "reward_reference": "CCCV 1.0 A, no time limit",
+    "winner_family": "cccv",
+    "winner_effective_family": "cccv",
+    "reward": 608.5045251254717,
+    "duration_min": 23.65,
+    "q_total": 0.00016938971018851145,
+    "levels_used": [
+      3.0,
+      2.0
+    ],
+    "feasible": true,
+    "best_params": {
+      "family_id": "cccv",
+      "i_cc": 3.0,
+      "v_cv": 4.2
+    },
+    "by_family": {
+      "cccv": {
+        "feasible": true,
+        "effective_family": "cccv",
+        "best_reward": 608.5045251254717,
+        "duration_min": 23.65,
+        "best_loss": -608.4808751254717
+      },
+      "two_step": {
+        "feasible": true,
+        "effective_family": "cccv",
+        "best_reward": 596.4029276749096,
+        "duration_min": 23.233333333333334,
+        "best_loss": -596.3796943415763
+      },
+      "three_step": {
+        "feasible": true,
+        "effective_family": "two_step",
+        "best_reward": 606.8105823366684,
+        "duration_min": 23.683333333333334,
+        "best_loss": -606.7868990033351
+      },
+      "pulsed": {
+        "feasible": false,
+        "effective_family": "pulsed",
+        "best_reward": 338.38110186365134,
+        "duration_min": 30.0,
+        "best_loss": 7711.647097224142
+      }
+    }
+  },
+  {
+    "case": "e50_t30",
+    "label": "50% in 30 min",
+    "cell": "RW12",
+    "energy_fraction": 0.5,
+    "max_duration_min": 30.0,
+    "reward_reference": "CCCV 1.0 A, no time limit",
+    "winner_family": "cccv",
+    "winner_effective_family": "cccv",
+    "reward": 571.7323511620132,
+    "duration_min": 29.516666666666666,
+    "q_total": 0.000165773438256672,
+    "levels_used": [
+      2.0
+    ],
+    "feasible": true,
+    "best_params": {
+      "family_id": "cccv",
+      "i_cc": 2.0,
+      "v_cv": 4.2
+    },
+    "by_family": {
+      "cccv": {
+        "feasible": true,
+        "effective_family": "cccv",
+        "best_reward": 571.7323511620132,
+        "duration_min": 29.516666666666666,
+        "best_loss": -571.7028344953465
+      },
+      "two_step": {
+        "feasible": true,
+        "effective_family": "two_step",
+        "best_reward": 564.6459416215424,
+        "duration_min": 29.7,
+        "best_loss": -564.6162416215424
+      },
+      "three_step": {
+        "feasible": true,
+        "effective_family": "two_step",
+        "best_reward": 539.5288403720848,
+        "duration_min": 25.55,
+        "best_loss": -539.5032903720848
+      },
+      "pulsed": {
+        "feasible": false,
+        "effective_family": "pulsed",
+        "best_reward": 375.36246671837887,
+        "duration_min": 30.0,
+        "best_loss": 20725.86360976745
+      }
+    }
+  },
+  {
+    "case": "e50_t20",
+    "label": "50% in 20 min",
+    "cell": "RW9",
+    "energy_fraction": 0.5,
+    "max_duration_min": 20.0,
+    "reward_reference": "CCCV 1.0 A, no time limit",
+    "winner_family": null,
+    "winner_effective_family": null,
+    "reward": null,
+    "duration_min": null,
+    "q_total": null,
+    "levels_used": null,
+    "feasible": false,
+    "best_params": null,
+    "by_family": {
+      "cccv": {
+        "feasible": false,
+        "effective_family": "cccv",
+        "best_reward": 686.865590425246,
+        "duration_min": 20.0,
+        "best_loss": 24793.30340083514
+      },
+      "two_step": {
+        "feasible": false,
+        "effective_family": "cccv",
+        "best_reward": 686.865590425246,
+        "duration_min": 20.0,
+        "best_loss": 24793.30340083514
+      },
+      "three_step": {
+        "feasible": false,
+        "effective_family": "cccv",
+        "best_reward": 686.865590425246,
+        "duration_min": 20.0,
+        "best_loss": 24793.30340083514
+      },
+      "pulsed": {
+        "feasible": false,
+        "effective_family": "pulsed",
+        "best_reward": 624.5229926457108,
+        "duration_min": 20.0,
+        "best_loss": 64141.44461889209
+      }
+    }
+  },
+  {
+    "case": "e50_t20",
+    "label": "50% in 20 min",
+    "cell": "RW10",
+    "energy_fraction": 0.5,
+    "max_duration_min": 20.0,
+    "reward_reference": "CCCV 1.0 A, no time limit",
+    "winner_family": null,
+    "winner_effective_family": null,
+    "reward": null,
+    "duration_min": null,
+    "q_total": null,
+    "levels_used": null,
+    "feasible": false,
+    "best_params": null,
+    "by_family": {
+      "cccv": {
+        "feasible": false,
+        "effective_family": "cccv",
+        "best_reward": 712.7839596897069,
+        "duration_min": 20.0,
+        "best_loss": 23462.409366076703
+      },
+      "two_step": {
+        "feasible": false,
+        "effective_family": "cccv",
+        "best_reward": 712.7839596897069,
+        "duration_min": 20.0,
+        "best_loss": 23462.409366076703
+      },
+      "three_step": {
+        "feasible": false,
+        "effective_family": "cccv",
+        "best_reward": 712.7839596897069,
+        "duration_min": 20.0,
+        "best_loss": 23462.409366076703
+      },
+      "pulsed": {
+        "feasible": false,
+        "effective_family": "pulsed",
+        "best_reward": 645.657309159149,
+        "duration_min": 20.0,
+        "best_loss": 61930.5124671815
+      }
+    }
+  },
+  {
+    "case": "e50_t20",
+    "label": "50% in 20 min",
+    "cell": "RW11",
+    "energy_fraction": 0.5,
+    "max_duration_min": 20.0,
+    "reward_reference": "CCCV 1.0 A, no time limit",
+    "winner_family": null,
+    "winner_effective_family": null,
+    "reward": null,
+    "duration_min": null,
+    "q_total": null,
+    "levels_used": null,
+    "feasible": false,
+    "best_params": null,
+    "by_family": {
+      "cccv": {
+        "feasible": false,
+        "effective_family": "cccv",
+        "best_reward": 664.4221296277242,
+        "duration_min": 20.0,
+        "best_loss": 32744.354084897117
+      },
+      "two_step": {
+        "feasible": false,
+        "effective_family": "cccv",
+        "best_reward": 664.4221296277242,
+        "duration_min": 20.0,
+        "best_loss": 32744.354084897117
+      },
+      "three_step": {
+        "feasible": false,
+        "effective_family": "cccv",
+        "best_reward": 664.4221296277242,
+        "duration_min": 20.0,
+        "best_loss": 32744.354084897117
+      },
+      "pulsed": {
+        "feasible": false,
+        "effective_family": "pulsed",
+        "best_reward": 593.5404650827161,
+        "duration_min": 20.0,
+        "best_loss": 71130.79300274885
+      }
+    }
+  },
+  {
+    "case": "e50_t20",
+    "label": "50% in 20 min",
+    "cell": "RW12",
+    "energy_fraction": 0.5,
+    "max_duration_min": 20.0,
+    "reward_reference": "CCCV 1.0 A, no time limit",
+    "winner_family": null,
+    "winner_effective_family": null,
+    "reward": null,
+    "duration_min": null,
+    "q_total": null,
+    "levels_used": null,
+    "feasible": false,
+    "best_params": null,
+    "by_family": {
+      "cccv": {
+        "feasible": false,
+        "effective_family": "cccv",
+        "best_reward": 648.0891385715117,
+        "duration_min": 20.0,
+        "best_loss": 55476.100196503656
+      },
+      "two_step": {
+        "feasible": false,
+        "effective_family": "cccv",
+        "best_reward": 648.0891385715117,
+        "duration_min": 20.0,
+        "best_loss": 55476.100196503656
+      },
+      "three_step": {
+        "feasible": false,
+        "effective_family": "cccv",
+        "best_reward": 648.0891385715117,
+        "duration_min": 20.0,
+        "best_loss": 55476.100196503656
+      },
+      "pulsed": {
+        "feasible": false,
+        "effective_family": "pulsed",
+        "best_reward": 575.2609171494029,
+        "duration_min": 20.0,
+        "best_loss": 96945.78856800437
+      }
+    }
+  },
+  {
+    "case": "e60_t30",
+    "label": "60% in 30 min",
+    "cell": "RW9",
+    "energy_fraction": 0.6,
+    "max_duration_min": 30.0,
+    "reward_reference": "CCCV 1.0 A, no time limit",
+    "winner_family": "cccv",
+    "winner_effective_family": "cccv",
+    "reward": 589.1453572843052,
+    "duration_min": 29.4,
+    "q_total": 0.00020565739609541725,
+    "levels_used": [
+      4.5,
+      3.0,
+      2.0,
+      1.5
+    ],
+    "feasible": true,
+    "best_params": {
+      "family_id": "cccv",
+      "i_cc": 4.5,
+      "v_cv": 4.2
+    },
+    "by_family": {
+      "cccv": {
+        "feasible": true,
+        "effective_family": "cccv",
+        "best_reward": 589.1453572843052,
+        "duration_min": 29.4,
+        "best_loss": -589.1159572843052
+      },
+      "two_step": {
+        "feasible": true,
+        "effective_family": "cccv",
+        "best_reward": 589.1453572843052,
+        "duration_min": 29.4,
+        "best_loss": -589.1159572843052
+      },
+      "three_step": {
+        "feasible": true,
+        "effective_family": "cccv",
+        "best_reward": 589.1453572843052,
+        "duration_min": 29.4,
+        "best_loss": -589.1159572843052
+      },
+      "pulsed": {
+        "feasible": false,
+        "effective_family": "pulsed",
+        "best_reward": 472.4671534956095,
+        "duration_min": 30.0,
+        "best_loss": 49687.89017188393
+      }
+    }
+  },
+  {
+    "case": "e60_t30",
+    "label": "60% in 30 min",
+    "cell": "RW10",
+    "energy_fraction": 0.6,
+    "max_duration_min": 30.0,
+    "reward_reference": "CCCV 1.0 A, no time limit",
+    "winner_family": "cccv",
+    "winner_effective_family": "cccv",
+    "reward": 650.6501326464956,
+    "duration_min": 29.516666666666666,
+    "q_total": 0.00019499281549641842,
+    "levels_used": [
+      3.0,
+      2.0,
+      1.5
+    ],
+    "feasible": true,
+    "best_params": {
+      "family_id": "cccv",
+      "i_cc": 3.0,
+      "v_cv": 4.2
+    },
+    "by_family": {
+      "cccv": {
+        "feasible": true,
+        "effective_family": "cccv",
+        "best_reward": 650.6501326464956,
+        "duration_min": 29.516666666666666,
+        "best_loss": -650.6206159798289
+      },
+      "two_step": {
+        "feasible": true,
+        "effective_family": "cccv",
+        "best_reward": 650.6501326464956,
+        "duration_min": 29.516666666666666,
+        "best_loss": -650.6206159798289
+      },
+      "three_step": {
+        "feasible": true,
+        "effective_family": "cccv",
+        "best_reward": 650.6501326464956,
+        "duration_min": 29.516666666666666,
+        "best_loss": -650.6206159798289
+      },
+      "pulsed": {
+        "feasible": false,
+        "effective_family": "pulsed",
+        "best_reward": 499.98321112495705,
+        "duration_min": 30.0,
+        "best_loss": 48542.98374994141
+      }
+    }
+  },
+  {
+    "case": "e60_t30",
+    "label": "60% in 30 min",
+    "cell": "RW11",
+    "energy_fraction": 0.6,
+    "max_duration_min": 30.0,
+    "reward_reference": "CCCV 1.0 A, no time limit",
+    "winner_family": null,
+    "winner_effective_family": null,
+    "reward": null,
+    "duration_min": null,
+    "q_total": null,
+    "levels_used": null,
+    "feasible": false,
+    "best_params": null,
+    "by_family": {
+      "cccv": {
+        "feasible": false,
+        "effective_family": "cccv",
+        "best_reward": 544.1620025857187,
+        "duration_min": 30.0,
+        "best_loss": 1979.5205553778217
+      },
+      "two_step": {
+        "feasible": false,
+        "effective_family": "two_step",
+        "best_reward": 544.1620025857187,
+        "duration_min": 30.0,
+        "best_loss": 1979.5205553778217
+      },
+      "three_step": {
+        "feasible": false,
+        "effective_family": "cccv",
+        "best_reward": 544.1620025857187,
+        "duration_min": 30.0,
+        "best_loss": 1979.5205553778217
+      },
+      "pulsed": {
+        "feasible": false,
+        "effective_family": "pulsed",
+        "best_reward": 454.2599842934487,
+        "duration_min": 30.0,
+        "best_loss": 56254.10184827971
+      }
+    }
+  },
+  {
+    "case": "e60_t30",
+    "label": "60% in 30 min",
+    "cell": "RW12",
+    "energy_fraction": 0.6,
+    "max_duration_min": 30.0,
+    "reward_reference": "CCCV 1.0 A, no time limit",
+    "winner_family": null,
+    "winner_effective_family": null,
+    "reward": null,
+    "duration_min": null,
+    "q_total": null,
+    "levels_used": null,
+    "feasible": false,
+    "best_params": null,
+    "by_family": {
+      "cccv": {
+        "feasible": false,
+        "effective_family": "cccv",
+        "best_reward": 549.9328006466401,
+        "duration_min": 30.0,
+        "best_loss": 18006.901969433497
+      },
+      "two_step": {
+        "feasible": false,
+        "effective_family": "cccv",
+        "best_reward": 549.9328006466401,
+        "duration_min": 30.0,
+        "best_loss": 18006.901969433497
+      },
+      "three_step": {
+        "feasible": false,
+        "effective_family": "cccv",
+        "best_reward": 549.9328006466401,
+        "duration_min": 30.0,
+        "best_loss": 18006.901969433497
+      },
+      "pulsed": {
+        "feasible": false,
+        "effective_family": "pulsed",
+        "best_reward": 473.00669624662646,
+        "duration_min": 30.0,
+        "best_loss": 78116.10930577038
+      }
+    }
+  },
+  {
+    "case": "e60_t45",
+    "label": "60% in 45 min",
+    "cell": "RW9",
+    "energy_fraction": 0.6,
+    "max_duration_min": 45.0,
+    "reward_reference": "CCCV 1.0 A, no time limit",
+    "winner_family": "cccv",
+    "winner_effective_family": "cccv",
+    "reward": 620.6628283262792,
+    "duration_min": 36.65,
+    "q_total": 0.0001912466023300244,
+    "levels_used": [
+      2.0,
+      1.5
+    ],
+    "feasible": true,
+    "best_params": {
+      "family_id": "cccv",
+      "i_cc": 2.0,
+      "v_cv": 4.2
+    },
+    "by_family": {
+      "cccv": {
+        "feasible": true,
+        "effective_family": "cccv",
+        "best_reward": 620.6628283262792,
+        "duration_min": 36.65,
+        "best_loss": -620.6261783262792
+      },
+      "two_step": {
+        "feasible": true,
+        "effective_family": "cccv",
+        "best_reward": 620.6628283262792,
+        "duration_min": 36.65,
+        "best_loss": -620.6261783262792
+      },
+      "three_step": {
+        "feasible": true,
+        "effective_family": "two_step",
+        "best_reward": 601.8237245310988,
+        "duration_min": 30.033333333333335,
+        "best_loss": -601.7936911977655
+      },
+      "pulsed": {
+        "feasible": true,
+        "effective_family": "pulsed",
+        "best_reward": 407.7216451722122,
+        "duration_min": 37.2,
+        "best_loss": -407.68444517221224
+      }
+    }
+  },
+  {
+    "case": "e60_t45",
+    "label": "60% in 45 min",
+    "cell": "RW10",
+    "energy_fraction": 0.6,
+    "max_duration_min": 45.0,
+    "reward_reference": "CCCV 1.0 A, no time limit",
+    "winner_family": "cccv",
+    "winner_effective_family": "cccv",
+    "reward": 650.6501326464956,
+    "duration_min": 29.516666666666666,
+    "q_total": 0.00019499281549641842,
+    "levels_used": [
+      3.0,
+      2.0,
+      1.5
+    ],
+    "feasible": true,
+    "best_params": {
+      "family_id": "cccv",
+      "i_cc": 3.0,
+      "v_cv": 4.2
+    },
+    "by_family": {
+      "cccv": {
+        "feasible": true,
+        "effective_family": "cccv",
+        "best_reward": 650.6501326464956,
+        "duration_min": 29.516666666666666,
+        "best_loss": -650.6206159798289
+      },
+      "two_step": {
+        "feasible": true,
+        "effective_family": "cccv",
+        "best_reward": 650.6501326464956,
+        "duration_min": 29.516666666666666,
+        "best_loss": -650.6206159798289
+      },
+      "three_step": {
+        "feasible": true,
+        "effective_family": "cccv",
+        "best_reward": 650.6501326464956,
+        "duration_min": 29.516666666666666,
+        "best_loss": -650.6206159798289
+      },
+      "pulsed": {
+        "feasible": true,
+        "effective_family": "pulsed",
+        "best_reward": 443.00876076951295,
+        "duration_min": 36.833333333333336,
+        "best_loss": -442.9719274361796
+      }
+    }
+  },
+  {
+    "case": "e60_t45",
+    "label": "60% in 45 min",
+    "cell": "RW11",
+    "energy_fraction": 0.6,
+    "max_duration_min": 45.0,
+    "reward_reference": "CCCV 1.0 A, no time limit",
+    "winner_family": "cccv",
+    "winner_effective_family": "cccv",
+    "reward": 585.1549664781198,
+    "duration_min": 36.86666666666667,
+    "q_total": 0.0001964556713561354,
+    "levels_used": [
+      2.0,
+      1.5
+    ],
+    "feasible": true,
+    "best_params": {
+      "family_id": "cccv",
+      "i_cc": 2.0,
+      "v_cv": 4.2
+    },
+    "by_family": {
+      "cccv": {
+        "feasible": true,
+        "effective_family": "cccv",
+        "best_reward": 585.1549664781198,
+        "duration_min": 36.86666666666667,
+        "best_loss": -585.1180998114531
+      },
+      "two_step": {
+        "feasible": true,
+        "effective_family": "cccv",
+        "best_reward": 585.1549664781198,
+        "duration_min": 36.86666666666667,
+        "best_loss": -585.1180998114531
+      },
+      "three_step": {
+        "feasible": true,
+        "effective_family": "cccv",
+        "best_reward": 541.289047358106,
+        "duration_min": 30.95,
+        "best_loss": -541.258097358106
+      },
+      "pulsed": {
+        "feasible": true,
+        "effective_family": "pulsed",
+        "best_reward": 309.762965076759,
+        "duration_min": 39.3,
+        "best_loss": -309.72366507675906
+      }
+    }
+  },
+  {
+    "case": "e60_t45",
+    "label": "60% in 45 min",
+    "cell": "RW12",
+    "energy_fraction": 0.6,
+    "max_duration_min": 45.0,
+    "reward_reference": "CCCV 1.0 A, no time limit",
+    "winner_family": "cccv",
+    "winner_effective_family": "cccv",
+    "reward": 548.8958902764612,
+    "duration_min": 37.166666666666664,
+    "q_total": 0.00020165613218915758,
+    "levels_used": [
+      2.0,
+      1.5
+    ],
+    "feasible": true,
+    "best_params": {
+      "family_id": "cccv",
+      "i_cc": 2.0,
+      "v_cv": 4.2
+    },
+    "by_family": {
+      "cccv": {
+        "feasible": true,
+        "effective_family": "cccv",
+        "best_reward": 548.8958902764612,
+        "duration_min": 37.166666666666664,
+        "best_loss": -548.8587236097945
+      },
+      "two_step": {
+        "feasible": true,
+        "effective_family": "cccv",
+        "best_reward": 548.8958902764612,
+        "duration_min": 37.166666666666664,
+        "best_loss": -548.8587236097945
+      },
+      "three_step": {
+        "feasible": true,
+        "effective_family": "two_step",
+        "best_reward": 514.2092460013357,
+        "duration_min": 34.75,
+        "best_loss": -514.1744960013357
+      },
+      "pulsed": {
+        "feasible": false,
+        "effective_family": "pulsed",
+        "best_reward": 150.59750150117884,
+        "duration_min": 45.0,
+        "best_loss": 773.7102332245552
+      }
+    }
+  }
+]

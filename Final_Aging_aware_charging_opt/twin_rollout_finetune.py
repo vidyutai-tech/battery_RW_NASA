@@ -51,7 +51,8 @@ import numpy as np
 import torch
 import torch.utils.checkpoint
 
-from config import CELLS, CHECKPOINTS, PACKAGE_DIR, REPO_ROOT, Paths, file_hash, provenance, write_json
+from config import CELLS, PACKAGE_DIR, REPO_ROOT, Paths, file_hash, provenance, write_json
+from config import TRANSFORMER_CHECKPOINTS as CHECKPOINTS
 from thermal import available_capacity_as
 from twin import BatteryDigitalTwin, FrozenBDT, load_ocv
 

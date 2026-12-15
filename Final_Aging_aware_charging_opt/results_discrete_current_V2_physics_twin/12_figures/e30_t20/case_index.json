@@ -1,0 +1,275 @@
+{
+  "case": "e30_t20",
+  "label": "30% in 20 min",
+  "energy_fraction": 0.3,
+  "max_duration_min": 20.0,
+  "shape": "stage2",
+  "per_cell": {
+    "RW9": {
+      "rows": [
+        {
+          "label": "CCCV 1.0 A, no time limit",
+          "profile": "CCCV, 1.0 A",
+          "reward": 0.0,
+          "q_total": 0.00013509892690230664,
+          "q_calendar": 0.0001336566834485267,
+          "q_cyclic": 1.442243453779928e-06,
+          "duration_min": 36.95,
+          "peak_t": 24.437507770857636,
+          "peak_v": 3.9825949668884277,
+          "ah_throughput": 0.6158333333333333,
+          "duration_h": 0.6158333333333333,
+          "mean_soc": 0.34685123929733863,
+          "mean_t": 24.136375797517143,
+          "nominal_c_rate": 0.45454545454545453,
+          "feasible": true,
+          "family": "cccv",
+          "index_at_n": 80.0
+        },
+        {
+          "label": "GP-BO (shown)",
+          "profile": "Two-stage charging, 3.0 \u2192 2.0 A",
+          "reward": 629.5649377668888,
+          "q_total": 9.819283405202562e-05,
+          "duration_min": 12.15,
+          "peak_t": 27.985446231336912,
+          "ah_throughput": 0.5883333333333334,
+          "feasible": true,
+          "params": {
+            "family_id": "two_step",
+            "i1": 3.0,
+            "i2": 2.0,
+            "soc_switch": 0.45610093670998825
+          },
+          "index_at_n": 85.4635656546656
+        },
+        {
+          "label": "GP-BO (best)",
+          "profile": "Constant-current charging, 3.0 A",
+          "reward": 647.0545176954226,
+          "q_total": 9.692588574736323e-05,
+          "duration_min": 11.766666666666667,
+          "peak_t": 28.234154032636035,
+          "ah_throughput": 0.5883333333333334,
+          "feasible": true,
+          "params": {
+            "family_id": "cccv",
+            "i_cc": 3.0,
+            "v_cv": 4.2
+          },
+          "index_at_n": 85.65112425838102
+        }
+      ],
+      "gpbo_selection": "best feasible two-stage charging trial (shape shared by all cells where feasible)",
+      "random_selection": "not available"
+    },
+    "RW10": {
+      "rows": [
+        {
+          "label": "CCCV 1.0 A, no time limit",
+          "profile": "CCCV, 1.0 A",
+          "reward": 0.0,
+          "q_total": 0.00013365173377562719,
+          "q_calendar": 0.0001322311791022878,
+          "q_cyclic": 1.4205546733393733e-06,
+          "duration_min": 36.95,
+          "peak_t": 24.228692791579324,
+          "peak_v": 3.974008321762085,
+          "ah_throughput": 0.6158333333333333,
+          "duration_h": 0.6158333333333333,
+          "mean_soc": 0.34704039765875627,
+          "mean_t": 23.975831102655125,
+          "nominal_c_rate": 0.45454545454545453,
+          "feasible": true,
+          "family": "cccv",
+          "index_at_n": 80.0
+        },
+        {
+          "label": "GP-BO (shown)",
+          "profile": "Two-stage charging, 3.0 \u2192 2.0 A",
+          "reward": 650.0720759913631,
+          "q_total": 9.461462681488316e-05,
+          "duration_min": 11.866666666666667,
+          "peak_t": 27.469985551604427,
+          "ah_throughput": 0.5872222222222222,
+          "feasible": true,
+          "params": {
+            "family_id": "two_step",
+            "i1": 3.0,
+            "i2": 2.0,
+            "soc_switch": 0.4744100486552157
+          },
+          "index_at_n": 85.84161624514037
+        },
+        {
+          "label": "GP-BO (best)",
+          "profile": "Constant-current charging, 3.0 A",
+          "reward": 655.5459043189321,
+          "q_total": 9.425494639871933e-05,
+          "duration_min": 11.75,
+          "peak_t": 27.539488686310207,
+          "ah_throughput": 0.5875,
+          "feasible": true,
+          "params": {
+            "family_id": "cccv",
+            "i_cc": 3.0,
+            "v_cv": 4.2
+          },
+          "index_at_n": 85.89543977679281
+        }
+      ],
+      "gpbo_selection": "best feasible two-stage charging trial (shape shared by all cells where feasible)",
+      "random_selection": "not available"
+    },
+    "RW11": {
+      "rows": [
+        {
+          "label": "CCCV 1.0 A, no time limit",
+          "profile": "CCCV, 1.0 A",
+          "reward": 0.0,
+          "q_total": 0.00013568373825749582,
+          "q_calendar": 0.00013423468773324275,
+          "q_cyclic": 1.449050524253077e-06,
+          "duration_min": 36.88333333333333,
+          "peak_t": 24.55388596618527,
+          "peak_v": 3.9736850261688232,
+          "ah_throughput": 0.6147222222222222,
+          "duration_h": 0.6147222222222222,
+          "mean_soc": 0.3468490097586241,
+          "mean_t": 24.213115999530725,
+          "nominal_c_rate": 0.45454545454545453,
+          "feasible": true,
+          "family": "cccv",
+          "index_at_n": 80.0
+        },
+        {
+          "label": "GP-BO (shown)",
+          "profile": "Two-stage charging, 3.0 \u2192 2.0 A",
+          "reward": 608.9462211705339,
+          "q_total": 0.00010064109634475107,
+          "duration_min": 12.3,
+          "peak_t": 28.42277306105303,
+          "ah_throughput": 0.585,
+          "feasible": true,
+          "params": {
+            "family_id": "two_step",
+            "i1": 3.0,
+            "i2": 2.0,
+            "soc_switch": 0.44872046963034695
+          },
+          "index_at_n": 85.16534145694631
+        },
+        {
+          "label": "GP-BO (best)",
+          "profile": "Two-stage charging, 3.0 \u2192 2.0 A",
+          "reward": 621.5994317865195,
+          "q_total": 9.960465131289407e-05,
+          "duration_min": 12.0,
+          "peak_t": 28.602708045265274,
+          "ah_throughput": 0.5838888888888889,
+          "feasible": true,
+          "params": {
+            "family_id": "cccv",
+            "i_cc": 3.0,
+            "v_cv": 4.2
+          },
+          "index_at_n": 85.31811511208987
+        }
+      ],
+      "gpbo_selection": "best feasible two-stage charging trial (shape shared by all cells where feasible)",
+      "random_selection": "not available"
+    },
+    "RW12": {
+      "rows": [
+        {
+          "label": "CCCV 1.0 A, no time limit",
+          "profile": "CCCV, 1.0 A",
+          "reward": 0.0,
+          "q_total": 0.00013656693308246795,
+          "q_calendar": 0.0001351048863992989,
+          "q_cyclic": 1.4620466831690519e-06,
+          "duration_min": 36.88333333333333,
+          "peak_t": 24.633558810935554,
+          "peak_v": 3.9817540645599365,
+          "ah_throughput": 0.6147222222222222,
+          "duration_h": 0.6147222222222222,
+          "mean_soc": 0.3468679498243043,
+          "mean_t": 24.3078490558138,
+          "nominal_c_rate": 0.45454545454545453,
+          "feasible": true,
+          "family": "cccv",
+          "index_at_n": 80.0
+        },
+        {
+          "label": "GP-BO (shown)",
+          "profile": "Two-stage charging, 3.0 \u2192 2.0 A",
+          "reward": 517.288478952453,
+          "q_total": 0.00010917891918386015,
+          "duration_min": 14.083333333333334,
+          "peak_t": 28.147400071713786,
+          "ah_throughput": 0.5861111111111111,
+          "feasible": true,
+          "params": {
+            "family_id": "two_step",
+            "i1": 3.0,
+            "i2": 2.0,
+            "soc_switch": 0.3664611045193084
+          },
+          "index_at_n": 84.01092904122979
+        },
+        {
+          "label": "GP-BO (best)",
+          "profile": "Two-stage charging, 3.0 \u2192 2.0 A",
+          "reward": 524.8559265714704,
+          "q_total": 0.00010885953778431663,
+          "duration_min": 13.783333333333333,
+          "peak_t": 28.302929170613528,
+          "ah_throughput": 0.5855555555555556,
+          "feasible": true,
+          "params": {
+            "family_id": "cccv",
+            "i_cc": 3.0,
+            "v_cv": 4.2
+          },
+          "index_at_n": 84.05770191550246
+        }
+      ],
+      "gpbo_selection": "best feasible two-stage charging trial (shape shared by all cells where feasible)",
+      "random_selection": "not available"
+    }
+  },
+  "provenance": {
+    "stage": "case_figures",
+    "project": "Final_Aging_aware_charging_opt",
+    "created_utc": "2026-12-15T05:10:36+00:00",
+    "git_commit": "54d06d8669e22b043691d974121d330b4615dd3f",
+    "host": "gpu-infer-4.cdis.local",
+    "packages": {
+      "python": "3.12.3",
+      "numpy": "1.26.4",
+      "scipy": "1.17.1",
+      "matplotlib": "3.10.9",
+      "torch": "2.12.0+cu130",
+      "skopt": "0.10.2"
+    },
+    "settings_sha256": "f727927ea2427152fda8daeb8c62e96fa5caf55fee8c80ab3031bfbc1620e691",
+    "inputs": [
+      {
+        "path": "/data/battery_RW_NASA/Final_Aging_aware_charging_opt/results_discrete_current_V2_physics_twin/requirements/e30_t20_gp_bo_RW9_summary.json",
+        "sha256": "dc83db1b14978eb85feeade5d54ed68184350486a0f098585caeb1ed9f58fb86"
+      },
+      {
+        "path": "/data/battery_RW_NASA/Final_Aging_aware_charging_opt/results_discrete_current_V2_physics_twin/requirements/e30_t20_gp_bo_RW10_summary.json",
+        "sha256": "619b1dbd2475f791006f11fa4885113137c1a4cd7eec75981571be01e534831c"
+      },
+      {
+        "path": "/data/battery_RW_NASA/Final_Aging_aware_charging_opt/results_discrete_current_V2_physics_twin/requirements/e30_t20_gp_bo_RW11_summary.json",
+        "sha256": "281b6f7510999234236999bdc2c11fa809fc2966502844ac4bd08f6e3033b88b"
+      },
+      {
+        "path": "/data/battery_RW_NASA/Final_Aging_aware_charging_opt/results_discrete_current_V2_physics_twin/requirements/e30_t20_gp_bo_RW12_summary.json",
+        "sha256": "aa52f4d5e4c07666dae37fe76a55da37cfec656cfc44d17beeeaddee41ee26e2"
+      }
+    ]
+  }
+}

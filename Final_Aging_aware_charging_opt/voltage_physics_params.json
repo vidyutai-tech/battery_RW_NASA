@@ -1,0 +1,137 @@
+{
+  "equations": "Equivalent-circuit voltage physics for the physics-informed voltage twin.\n\nTerminal voltage (NASA RW sign: I > 0 discharges, I < 0 charges):\n\n    V_j  = OCV(SOC_j) \u2212 R0(age)\u00b7I_j \u2212 V1_j \u2212 V2_j + h_j                    (V1)\n    SOC_j = SOC_{j\u22121} \u2212 I_j\u00b7\u0394t / Q_available(age)                          (V2)\n    V1_j = a1\u00b7V1_{j\u22121} + R1(age)\u00b7(1 \u2212 a1)\u00b7I_j,   a1 = exp(\u2212\u0394t/\u03c41)          (V3)\n    V2_j = a2\u00b7V2_{j\u22121} + R2(age)\u00b7(1 \u2212 a2)\u00b7I_j,   a2 = exp(\u2212\u0394t/\u03c42)          (V3)\n    h_j  = ah_j\u00b7h_{j\u22121} + (1 \u2212 ah_j)\u00b7h\u221e(I_j),    ah_j = exp(\u2212\u03b3\u00b7|I_j|\u00b7\u0394t/Q) (V4)\n    R_k(age) = R_k,0\u00b7(1 + g_k\u00b7age)                                         (V5)\n\n(V1)\u2013(V3) are the second-order Thevenin model, integrated exactly with the\ncurrent held over each 1 s sample. (V4) is the one-state hysteresis model of\nG. L. Plett, J. Power Sources 134 (2004) 262\u2013276. The OCV curve here is a\n0.04 A *discharge* sweep, so the hysteresis voltage is measured from the\ndischarge branch: h\u221e = H on charge, 0 on discharge, and h holds at rest. Age\nis the twin's relative age (step index / last step index) and Q_available is\nthe latest reference-discharge capacity (``thermal.available_capacity_as``).",
+  "units": {
+    "R0": "ohm",
+    "R1": "ohm",
+    "tau1": "s",
+    "R2": "ohm",
+    "tau2": "s",
+    "H": "V",
+    "gam": "1 (per capacity throughput)",
+    "g0": "1 (per relative age)",
+    "g1": "1 (per relative age)",
+    "g2": "1 (per relative age)"
+  },
+  "tau_floor_s": 2.0,
+  "warm_s": 1800,
+  "rest_a": 0.005,
+  "identify": {
+    "iters": 600,
+    "lr": 0.03,
+    "seed": 0,
+    "batch": [
+      [
+        "pulsed",
+        6,
+        3600
+      ],
+      [
+        "refcharge",
+        8,
+        1800
+      ],
+      [
+        "rw",
+        24,
+        600
+      ]
+    ]
+  },
+  "source_cell": "RW9",
+  "split_rule": "rollout fine-tune blocks: test j%4==1, val j%4==3, else train; fitted on train only",
+  "cells": {
+    "RW9": {
+      "theta": {
+        "R0": 0.07926135510206223,
+        "R1": 0.025557607412338257,
+        "tau1": 34.45195007324219,
+        "R2": 0.03446799889206886,
+        "tau2": 435.1651306152344,
+        "H": 0.01123312022536993,
+        "gam": 42.06720733642578,
+        "g0": 1.0821092128753662,
+        "g1": 2.462891101837158,
+        "g2": 3.7479562759399414
+      },
+      "effective": {
+        "tau1_s": 36.45195007324219,
+        "tau2_s": 437.1651306152344
+      },
+      "fit_seconds": 108.40297102928162
+    },
+    "RW10": {
+      "theta": {
+        "R0": 0.08093853294849396,
+        "R1": 0.028300795704126358,
+        "tau1": 39.33190155029297,
+        "R2": 0.038027066737413406,
+        "tau2": 451.8461608886719,
+        "H": 0.012489382177591324,
+        "gam": 32.919151306152344,
+        "g0": 1.0020571947097778,
+        "g1": 2.000898599624634,
+        "g2": 2.532017230987549
+      },
+      "effective": {
+        "tau1_s": 41.33190155029297,
+        "tau2_s": 453.8461608886719
+      },
+      "fit_seconds": 106.15221905708313
+    },
+    "RW11": {
+      "theta": {
+        "R0": 0.08051390945911407,
+        "R1": 0.027439968660473824,
+        "tau1": 37.11330795288086,
+        "R2": 0.035214636474847794,
+        "tau2": 377.6812438964844,
+        "H": 0.012040935456752777,
+        "gam": 54.71271896362305,
+        "g0": 0.9917687177658081,
+        "g1": 1.732377290725708,
+        "g2": 2.4306349754333496
+      },
+      "effective": {
+        "tau1_s": 39.11330795288086,
+        "tau2_s": 379.6812438964844
+      },
+      "fit_seconds": 98.00151038169861
+    },
+    "RW12": {
+      "theta": {
+        "R0": 0.10412959009408951,
+        "R1": 0.02534402348101139,
+        "tau1": 28.887468338012695,
+        "R2": 0.028266116976737976,
+        "tau2": 317.2249755859375,
+        "H": 0.007487989030778408,
+        "gam": 115.05557250976562,
+        "g0": 0.5675732493400574,
+        "g1": 0.7735671997070312,
+        "g2": 2.0001611709594727
+      },
+      "effective": {
+        "tau1_s": 30.887468338012695,
+        "tau2_s": 319.2249755859375
+      },
+      "fit_seconds": 93.31475830078125
+    }
+  },
+  "provenance": {
+    "stage": "voltage_physics",
+    "project": "Final_Aging_aware_charging_opt",
+    "created_utc": "2026-12-10T11:26:57+00:00",
+    "git_commit": "54d06d8669e22b043691d974121d330b4615dd3f",
+    "host": "gpu-infer-4.cdis.local",
+    "packages": {
+      "python": "3.12.3",
+      "numpy": "1.26.4",
+      "scipy": "1.17.1",
+      "matplotlib": "3.10.9",
+      "torch": "2.12.0+cu130",
+      "skopt": "0.10.2"
+    },
+    "settings_sha256": "f727927ea2427152fda8daeb8c62e96fa5caf55fee8c80ab3031bfbc1620e691",
+    "inputs": []
+  }
+}

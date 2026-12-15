@@ -64,7 +64,7 @@ import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 import torch  # noqa: E402
 
-from config import CELLS, Paths, REPO_ROOT, result_path, write_json  # noqa: E402
+from config import CELLS, TRANSFORMER_CHECKPOINTS, Paths, REPO_ROOT, result_path, write_json  # noqa: E402
 from twin import FrozenBDT  # noqa: E402
 
 sys.path.insert(0, str(REPO_ROOT))
@@ -256,7 +256,7 @@ def main() -> int:
     fig, axs = plt.subplots(2, len(CELLS), figsize=(4.8 * len(CELLS), 8.0), squeeze=False)
     for col, cell in enumerate(CELLS):
         ax, ax2 = axs[0, col], axs[1, col]
-        bdt = FrozenBDT(paths.checkpoint(cell), device="auto")
+        bdt = FrozenBDT(TRANSFORMER_CHECKPOINTS[cell], device="auto")
         series = load_battery_series(paths.matlab_dir, cell, step_mode="rw_operational")
         st, sa = np.asarray(series.time_s, dtype=np.float64), np.asarray(series.age, dtype=np.float64)
         age_of = lambda t: np.interp(t, st, sa)  # noqa: E731

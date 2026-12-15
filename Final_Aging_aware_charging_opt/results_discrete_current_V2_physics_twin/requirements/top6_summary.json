@@ -1,0 +1,2401 @@
+[
+  {
+    "case": "e30_t20",
+    "label": "30% in 20 min",
+    "cell": "RW9",
+    "rank": 1,
+    "family": "cccv",
+    "effective_family": "cccv",
+    "levels_used": [
+      3.0
+    ],
+    "reward": 647.0545176954226,
+    "loss": -647.042751028756,
+    "duration_min": 11.766666666666667,
+    "q_total": 9.692588574736323e-05,
+    "peak_v": 4.1884846687316895,
+    "peak_t": 28.234154032636035,
+    "delta_soc": 0.280460707693204,
+    "params": {
+      "family_id": "cccv",
+      "i_cc": 3.0,
+      "v_cv": 4.2
+    }
+  },
+  {
+    "case": "e30_t20",
+    "label": "30% in 20 min",
+    "cell": "RW9",
+    "rank": 2,
+    "family": "cccv",
+    "effective_family": "cccv",
+    "levels_used": [
+      4.5,
+      3.0
+    ],
+    "reward": 639.8781051149858,
+    "loss": -639.8668217816526,
+    "duration_min": 11.283333333333333,
+    "q_total": 9.885082513759591e-05,
+    "peak_v": 4.199429512023926,
+    "peak_t": 28.40415056182682,
+    "delta_soc": 0.27926894831207144,
+    "params": {
+      "family_id": "cccv",
+      "i_cc": 4.5,
+      "v_cv": 4.2
+    }
+  },
+  {
+    "case": "e30_t20",
+    "label": "30% in 20 min",
+    "cell": "RW9",
+    "rank": 3,
+    "family": "two_step",
+    "effective_family": "two_step",
+    "levels_used": [
+      3.0,
+      2.0
+    ],
+    "reward": 629.5649377668888,
+    "loss": -629.5527877668887,
+    "duration_min": 12.15,
+    "q_total": 9.819283405202562e-05,
+    "peak_v": 4.181617259979248,
+    "peak_t": 27.985446231336912,
+    "delta_soc": 0.280460707693204,
+    "params": {
+      "family_id": "two_step",
+      "i1": 3.0,
+      "i2": 2.0,
+      "soc_switch": 0.45610093670998825
+    }
+  },
+  {
+    "case": "e30_t20",
+    "label": "30% in 20 min",
+    "cell": "RW9",
+    "rank": 4,
+    "family": "cccv",
+    "effective_family": "cccv",
+    "levels_used": [
+      3.0,
+      2.0
+    ],
+    "reward": 609.593939119903,
+    "loss": -609.581289119903,
+    "duration_min": 12.65,
+    "q_total": 9.966553117352418e-05,
+    "peak_v": 4.174812316894531,
+    "peak_t": 27.695459880803615,
+    "delta_soc": 0.28099037852926295,
+    "params": {
+      "family_id": "cccv",
+      "i_cc": 3.0,
+      "v_cv": 4.174841259404214
+    }
+  },
+  {
+    "case": "e30_t20",
+    "label": "30% in 20 min",
+    "cell": "RW9",
+    "rank": 5,
+    "family": "two_step",
+    "effective_family": "two_step",
+    "levels_used": [
+      4.5,
+      3.0,
+      2.0
+    ],
+    "reward": 608.8802450738824,
+    "loss": -608.8681950738824,
+    "duration_min": 12.05,
+    "q_total": 0.00010113886386978839,
+    "peak_v": 4.199429512023926,
+    "peak_t": 27.940010663860026,
+    "delta_soc": 0.28019587227517456,
+    "params": {
+      "family_id": "two_step",
+      "i1": 4.5,
+      "i2": 2.0,
+      "soc_switch": 0.438444167997657
+    }
+  },
+  {
+    "case": "e30_t20",
+    "label": "30% in 20 min",
+    "cell": "RW9",
+    "rank": 6,
+    "family": "cccv",
+    "effective_family": "cccv",
+    "levels_used": [
+      3.0,
+      2.0
+    ],
+    "reward": 607.278091985963,
+    "loss": -607.2653753192964,
+    "duration_min": 12.716666666666667,
+    "q_total": 9.98822189930412e-05,
+    "peak_v": 4.171061992645264,
+    "peak_t": 27.668913688569834,
+    "delta_soc": 0.2812552139472924,
+    "params": {
+      "family_id": "cccv",
+      "i_cc": 3.0,
+      "v_cv": 4.171185704610981
+    }
+  },
+  {
+    "case": "e30_t20",
+    "label": "30% in 20 min",
+    "cell": "RW10",
+    "rank": 1,
+    "family": "cccv",
+    "effective_family": "cccv",
+    "levels_used": [
+      3.0
+    ],
+    "reward": 655.5459043189321,
+    "loss": -655.534154318932,
+    "duration_min": 11.75,
+    "q_total": 9.425494639871933e-05,
+    "peak_v": 4.180748462677002,
+    "peak_t": 27.539488686310207,
+    "delta_soc": 0.2804242029290076,
+    "params": {
+      "family_id": "cccv",
+      "i_cc": 3.0,
+      "v_cv": 4.2
+    }
+  },
+  {
+    "case": "e30_t20",
+    "label": "30% in 20 min",
+    "cell": "RW10",
+    "rank": 2,
+    "family": "cccv",
+    "effective_family": "cccv",
+    "levels_used": [
+      4.5,
+      3.0
+    ],
+    "reward": 650.5117240130451,
+    "loss": -650.5004406797117,
+    "duration_min": 11.283333333333333,
+    "q_total": 9.597967576017638e-05,
+    "peak_v": 4.199639797210693,
+    "peak_t": 27.69511686475767,
+    "delta_soc": 0.2796286732753083,
+    "params": {
+      "family_id": "cccv",
+      "i_cc": 4.5,
+      "v_cv": 4.2
+    }
+  },
+  {
+    "case": "e30_t20",
+    "label": "30% in 20 min",
+    "cell": "RW10",
+    "rank": 3,
+    "family": "two_step",
+    "effective_family": "two_step",
+    "levels_used": [
+      3.0,
+      2.0
+    ],
+    "reward": 650.0720759913631,
+    "loss": -650.0602093246964,
+    "duration_min": 11.866666666666667,
+    "q_total": 9.461462681488316e-05,
+    "peak_v": 4.177438735961914,
+    "peak_t": 27.469985551604427,
+    "delta_soc": 0.2802916146533911,
+    "params": {
+      "family_id": "two_step",
+      "i1": 3.0,
+      "i2": 2.0,
+      "soc_switch": 0.4744100486552157
+    }
+  },
+  {
+    "case": "e30_t20",
+    "label": "30% in 20 min",
+    "cell": "RW10",
+    "rank": 4,
+    "family": "cccv",
+    "effective_family": "cccv",
+    "levels_used": [
+      3.0,
+      2.0
+    ],
+    "reward": 645.8033023266623,
+    "loss": -645.7913356599956,
+    "duration_min": 11.966666666666667,
+    "q_total": 9.4949738291311e-05,
+    "peak_v": 4.174674987792969,
+    "peak_t": 27.41895025961915,
+    "delta_soc": 0.2804242029290076,
+    "params": {
+      "family_id": "cccv",
+      "i_cc": 3.0,
+      "v_cv": 4.17498144334173
+    }
+  },
+  {
+    "case": "e30_t20",
+    "label": "30% in 20 min",
+    "cell": "RW10",
+    "rank": 5,
+    "family": "two_step",
+    "effective_family": "two_step",
+    "levels_used": [
+      3.0,
+      1.5
+    ],
+    "reward": 644.166927968501,
+    "loss": -644.1549279685009,
+    "duration_min": 12.0,
+    "q_total": 9.507540277506809e-05,
+    "peak_v": 4.177438735961914,
+    "peak_t": 27.46566729114392,
+    "delta_soc": 0.2804242029290076,
+    "params": {
+      "family_id": "two_step",
+      "i1": 3.0,
+      "i2": 1.5,
+      "soc_switch": 0.4744100486552157
+    }
+  },
+  {
+    "case": "e30_t20",
+    "label": "30% in 20 min",
+    "cell": "RW10",
+    "rank": 6,
+    "family": "two_step",
+    "effective_family": "two_step",
+    "levels_used": [
+      3.0,
+      2.0
+    ],
+    "reward": 638.7614852377551,
+    "loss": -638.7493519044218,
+    "duration_min": 12.133333333333333,
+    "q_total": 9.547140064852539e-05,
+    "peak_v": 4.171630382537842,
+    "peak_t": 27.3312256052106,
+    "delta_soc": 0.2805567912046242,
+    "params": {
+      "family_id": "two_step",
+      "i1": 3.0,
+      "i2": 2.0,
+      "soc_switch": 0.45500897333609225
+    }
+  },
+  {
+    "case": "e30_t20",
+    "label": "30% in 20 min",
+    "cell": "RW11",
+    "rank": 1,
+    "family": "cccv",
+    "effective_family": "cccv",
+    "levels_used": [
+      3.0,
+      2.0
+    ],
+    "reward": 621.5994317865195,
+    "loss": -621.5874317865196,
+    "duration_min": 12.0,
+    "q_total": 9.960465131289407e-05,
+    "peak_v": 4.199827194213867,
+    "peak_t": 28.602708045265274,
+    "delta_soc": 0.2788406671297451,
+    "params": {
+      "family_id": "cccv",
+      "i_cc": 3.0,
+      "v_cv": 4.2
+    }
+  },
+  {
+    "case": "e30_t20",
+    "label": "30% in 20 min",
+    "cell": "RW11",
+    "rank": 2,
+    "family": "cccv",
+    "effective_family": "cccv",
+    "levels_used": [
+      4.5,
+      3.0,
+      2.0
+    ],
+    "reward": 615.6727700210458,
+    "loss": -615.6611866877126,
+    "duration_min": 11.583333333333334,
+    "q_total": 0.0001013608359327089,
+    "peak_v": 4.1999125480651855,
+    "peak_t": 28.76395559109682,
+    "delta_soc": 0.27824371993560437,
+    "params": {
+      "family_id": "cccv",
+      "i_cc": 4.5,
+      "v_cv": 4.2
+    }
+  },
+  {
+    "case": "e30_t20",
+    "label": "30% in 20 min",
+    "cell": "RW11",
+    "rank": 3,
+    "family": "two_step",
+    "effective_family": "two_step",
+    "levels_used": [
+      3.0,
+      2.0
+    ],
+    "reward": 608.9462211705339,
+    "loss": -608.933921170534,
+    "duration_min": 12.3,
+    "q_total": 0.00010064109634475107,
+    "peak_v": 4.196453094482422,
+    "peak_t": 28.42277306105303,
+    "delta_soc": 0.2793712868578702,
+    "params": {
+      "family_id": "two_step",
+      "i1": 3.0,
+      "i2": 2.0,
+      "soc_switch": 0.44872046963034695
+    }
+  },
+  {
+    "case": "e30_t20",
+    "label": "30% in 20 min",
+    "cell": "RW11",
+    "rank": 4,
+    "family": "cccv",
+    "effective_family": "cccv",
+    "levels_used": [
+      3.0,
+      2.0
+    ],
+    "reward": 596.9444942226472,
+    "loss": -596.9318942226472,
+    "duration_min": 12.6,
+    "q_total": 0.00010151127426511944,
+    "peak_v": 4.191121578216553,
+    "peak_t": 28.240003569710275,
+    "delta_soc": 0.27963659672193275,
+    "params": {
+      "family_id": "cccv",
+      "i_cc": 3.0,
+      "v_cv": 4.19353488330211
+    }
+  },
+  {
+    "case": "e30_t20",
+    "label": "30% in 20 min",
+    "cell": "RW11",
+    "rank": 5,
+    "family": "two_step",
+    "effective_family": "two_step",
+    "levels_used": [
+      3.0,
+      2.0
+    ],
+    "reward": 588.2500379395859,
+    "loss": -588.2372046062526,
+    "duration_min": 12.833333333333334,
+    "q_total": 0.0001021284156628883,
+    "peak_v": 4.186371803283691,
+    "peak_t": 28.10784778371214,
+    "delta_soc": 0.2799019065859953,
+    "params": {
+      "family_id": "two_step",
+      "i1": 3.0,
+      "i2": 2.0,
+      "soc_switch": 0.4265160636901698
+    }
+  },
+  {
+    "case": "e30_t20",
+    "label": "30% in 20 min",
+    "cell": "RW11",
+    "rank": 6,
+    "family": "two_step",
+    "effective_family": "two_step",
+    "levels_used": [
+      4.5,
+      3.0,
+      1.5
+    ],
+    "reward": 581.8505876051397,
+    "loss": -581.8382376051397,
+    "duration_min": 12.35,
+    "q_total": 0.00010391783150849837,
+    "peak_v": 4.1999125480651855,
+    "peak_t": 28.592344847515083,
+    "delta_soc": 0.27877433966372944,
+    "params": {
+      "family_id": "two_step",
+      "i1": 4.5,
+      "i2": 1.5,
+      "soc_switch": 0.45278344004474125
+    }
+  },
+  {
+    "case": "e30_t20",
+    "label": "30% in 20 min",
+    "cell": "RW12",
+    "rank": 1,
+    "family": "cccv",
+    "effective_family": "cccv",
+    "levels_used": [
+      3.0,
+      2.0
+    ],
+    "reward": 524.8559265714704,
+    "loss": -524.842143238137,
+    "duration_min": 13.783333333333333,
+    "q_total": 0.00010885953778431663,
+    "peak_v": 4.199853420257568,
+    "peak_t": 28.302929170613528,
+    "delta_soc": 0.27967266326073476,
+    "params": {
+      "family_id": "cccv",
+      "i_cc": 3.0,
+      "v_cv": 4.2
+    }
+  },
+  {
+    "case": "e30_t20",
+    "label": "30% in 20 min",
+    "cell": "RW12",
+    "rank": 2,
+    "family": "two_step",
+    "effective_family": "two_step",
+    "levels_used": [
+      3.0,
+      2.0,
+      1.5
+    ],
+    "reward": 521.3378077280519,
+    "loss": -521.3239577280518,
+    "duration_min": 13.85,
+    "q_total": 0.00010913295275701202,
+    "peak_v": 4.199853420257568,
+    "peak_t": 28.296450918436687,
+    "delta_soc": 0.27960632724003726,
+    "params": {
+      "family_id": "two_step",
+      "i1": 3.0,
+      "i2": 1.5,
+      "soc_switch": 0.4744100486552157
+    }
+  },
+  {
+    "case": "e30_t20",
+    "label": "30% in 20 min",
+    "cell": "RW12",
+    "rank": 3,
+    "family": "two_step",
+    "effective_family": "two_step",
+    "levels_used": [
+      3.0,
+      2.0
+    ],
+    "reward": 517.288478952453,
+    "loss": -517.2743956191197,
+    "duration_min": 14.083333333333334,
+    "q_total": 0.00010917891918386015,
+    "peak_v": 4.18705415725708,
+    "peak_t": 28.147400071713786,
+    "delta_soc": 0.27993800734352486,
+    "params": {
+      "family_id": "two_step",
+      "i1": 3.0,
+      "i2": 2.0,
+      "soc_switch": 0.3664611045193084
+    }
+  },
+  {
+    "case": "e30_t20",
+    "label": "30% in 20 min",
+    "cell": "RW12",
+    "rank": 4,
+    "family": "two_step",
+    "effective_family": "two_step",
+    "levels_used": [
+      3.0,
+      2.0,
+      1.0
+    ],
+    "reward": 514.4056497960989,
+    "loss": -514.3916664627656,
+    "duration_min": 13.983333333333333,
+    "q_total": 0.0001096891413854357,
+    "peak_v": 4.199853420257568,
+    "peak_t": 28.296450918436687,
+    "delta_soc": 0.27953999121933976,
+    "params": {
+      "family_id": "two_step",
+      "i1": 4.5,
+      "i2": 1.0,
+      "soc_switch": 0.4732074351464244
+    }
+  },
+  {
+    "case": "e30_t20",
+    "label": "30% in 20 min",
+    "cell": "RW12",
+    "rank": 5,
+    "family": "two_step",
+    "effective_family": "two_step",
+    "levels_used": [
+      3.0,
+      2.0
+    ],
+    "reward": 510.7549631364802,
+    "loss": -510.74059646981357,
+    "duration_min": 14.366666666666667,
+    "q_total": 0.0001094989366406464,
+    "peak_v": 4.185779094696045,
+    "peak_t": 28.017853247198325,
+    "delta_soc": 0.28046869550910497,
+    "params": {
+      "family_id": "two_step",
+      "i1": 3.0,
+      "i2": 2.0,
+      "soc_switch": 0.34547352177632185
+    }
+  },
+  {
+    "case": "e30_t20",
+    "label": "30% in 20 min",
+    "cell": "RW12",
+    "rank": 6,
+    "family": "three_step",
+    "effective_family": "three_step",
+    "levels_used": [
+      3.0,
+      2.0,
+      1.5
+    ],
+    "reward": 504.67217680665055,
+    "loss": -504.6576934733172,
+    "duration_min": 14.483333333333333,
+    "q_total": 0.00010998997250837822,
+    "peak_v": 4.185779094696045,
+    "peak_t": 27.999382198543852,
+    "delta_soc": 0.28040235948840747,
+    "params": {
+      "family_id": "three_step",
+      "i1": 4.5,
+      "i2": 2.0,
+      "i3": 1.5,
+      "soc1": 0.3504195539746273,
+      "soc2": 0.4704195539746273
+    }
+  },
+  {
+    "case": "e40_t30",
+    "label": "40% in 30 min",
+    "cell": "RW9",
+    "rank": 1,
+    "family": "cccv",
+    "effective_family": "cccv",
+    "levels_used": [
+      3.0,
+      2.0
+    ],
+    "reward": 649.6921657039289,
+    "loss": -649.6748990372623,
+    "duration_min": 17.266666666666666,
+    "q_total": 0.00013072439823701759,
+    "peak_v": 4.197633266448975,
+    "peak_t": 28.446739215698717,
+    "delta_soc": 0.3730206862945022,
+    "params": {
+      "family_id": "cccv",
+      "i_cc": 3.0,
+      "v_cv": 4.2
+    }
+  },
+  {
+    "case": "e40_t30",
+    "label": "40% in 30 min",
+    "cell": "RW9",
+    "rank": 2,
+    "family": "cccv",
+    "effective_family": "cccv",
+    "levels_used": [
+      4.5,
+      3.0,
+      2.0
+    ],
+    "reward": 642.0799881182367,
+    "loss": -642.0633381182366,
+    "duration_min": 16.65,
+    "q_total": 0.00013289442613711154,
+    "peak_v": 4.199948310852051,
+    "peak_t": 28.70234585371319,
+    "delta_soc": 0.37209376233139907,
+    "params": {
+      "family_id": "cccv",
+      "i_cc": 4.5,
+      "v_cv": 4.2
+    }
+  },
+  {
+    "case": "e40_t30",
+    "label": "40% in 30 min",
+    "cell": "RW9",
+    "rank": 3,
+    "family": "three_step",
+    "effective_family": "two_step",
+    "levels_used": [
+      4.5,
+      3.0,
+      2.0
+    ],
+    "reward": 636.7027678692754,
+    "loss": -636.6859178692754,
+    "duration_min": 16.85,
+    "q_total": 0.00013322220847082768,
+    "peak_v": 4.199429512023926,
+    "peak_t": 28.58868272825126,
+    "delta_soc": 0.37235859774942853,
+    "params": {
+      "family_id": "three_step",
+      "i1": 4.5,
+      "i2": 3.0,
+      "i3": 2.0,
+      "soc1": 0.37180384088677315,
+      "soc2": 0.49180384088677315
+    }
+  },
+  {
+    "case": "e40_t30",
+    "label": "40% in 30 min",
+    "cell": "RW9",
+    "rank": 4,
+    "family": "two_step",
+    "effective_family": "two_step",
+    "levels_used": [
+      3.0,
+      2.0,
+      1.0
+    ],
+    "reward": 633.3960395843998,
+    "loss": -633.3784062510664,
+    "duration_min": 17.633333333333333,
+    "q_total": 0.00013208198540802497,
+    "peak_v": 4.197633266448975,
+    "peak_t": 28.446739215698717,
+    "delta_soc": 0.3731531040035169,
+    "params": {
+      "family_id": "two_step",
+      "i1": 3.0,
+      "i2": 1.0,
+      "soc_switch": 0.5658800648736209
+    }
+  },
+  {
+    "case": "e40_t30",
+    "label": "40% in 30 min",
+    "cell": "RW9",
+    "rank": 5,
+    "family": "two_step",
+    "effective_family": "two_step",
+    "levels_used": [
+      4.5,
+      3.0,
+      2.0,
+      1.0
+    ],
+    "reward": 624.0382099832599,
+    "loss": -624.0211433165932,
+    "duration_min": 17.066666666666666,
+    "q_total": 0.00013430815954807186,
+    "peak_v": 4.199948310852051,
+    "peak_t": 28.70234585371319,
+    "delta_soc": 0.37209376233139907,
+    "params": {
+      "family_id": "two_step",
+      "i1": 4.5,
+      "i2": 1.0,
+      "soc_switch": 0.5639650425668812
+    }
+  },
+  {
+    "case": "e40_t30",
+    "label": "40% in 30 min",
+    "cell": "RW9",
+    "rank": 6,
+    "family": "two_step",
+    "effective_family": "two_step",
+    "levels_used": [
+      3.0,
+      2.0,
+      1.5
+    ],
+    "reward": 622.3385010574553,
+    "loss": -622.3205843907887,
+    "duration_min": 17.916666666666668,
+    "q_total": 0.00013298603943691308,
+    "peak_v": 4.197633266448975,
+    "peak_t": 28.446739215698717,
+    "delta_soc": 0.3734179394215464,
+    "params": {
+      "family_id": "two_step",
+      "i1": 3.0,
+      "i2": 1.5,
+      "soc_switch": 0.5384407116669266
+    }
+  },
+  {
+    "case": "e40_t30",
+    "label": "40% in 30 min",
+    "cell": "RW10",
+    "rank": 1,
+    "family": "cccv",
+    "effective_family": "cccv",
+    "levels_used": [
+      3.0,
+      2.0
+    ],
+    "reward": 674.3305658156291,
+    "loss": -674.3135158156291,
+    "duration_min": 17.05,
+    "q_total": 0.00012601758042895658,
+    "peak_v": 4.199942588806152,
+    "peak_t": 27.856815107627142,
+    "delta_soc": 0.37323599586059414,
+    "params": {
+      "family_id": "cccv",
+      "i_cc": 3.0,
+      "v_cv": 4.2
+    }
+  },
+  {
+    "case": "e40_t30",
+    "label": "40% in 30 min",
+    "cell": "RW10",
+    "rank": 2,
+    "family": "cccv",
+    "effective_family": "cccv",
+    "levels_used": [
+      4.5,
+      3.0,
+      2.0
+    ],
+    "reward": 666.6203913022805,
+    "loss": -666.6038579689472,
+    "duration_min": 16.533333333333335,
+    "q_total": 0.00012801251119372038,
+    "peak_v": 4.1996564865112305,
+    "peak_t": 28.02354977875325,
+    "delta_soc": 0.3724404662068947,
+    "params": {
+      "family_id": "cccv",
+      "i_cc": 4.5,
+      "v_cv": 4.2
+    }
+  },
+  {
+    "case": "e40_t30",
+    "label": "40% in 30 min",
+    "cell": "RW10",
+    "rank": 3,
+    "family": "two_step",
+    "effective_family": "two_step",
+    "levels_used": [
+      4.5,
+      3.0,
+      2.0,
+      1.0
+    ],
+    "reward": 664.1562273321896,
+    "loss": -664.1396439988563,
+    "duration_min": 16.583333333333332,
+    "q_total": 0.00012813269014525953,
+    "peak_v": 4.1996564865112305,
+    "peak_t": 28.02354977875325,
+    "delta_soc": 0.37217528965566166,
+    "params": {
+      "family_id": "two_step",
+      "i1": 4.5,
+      "i2": 1.0,
+      "soc_switch": 0.5639650425668812
+    }
+  },
+  {
+    "case": "e40_t30",
+    "label": "40% in 30 min",
+    "cell": "RW10",
+    "rank": 4,
+    "family": "cccv",
+    "effective_family": "cccv",
+    "levels_used": [
+      3.0,
+      2.0
+    ],
+    "reward": 652.290960355454,
+    "loss": -652.2731270221207,
+    "duration_min": 17.833333333333332,
+    "q_total": 0.0001273849732593291,
+    "peak_v": 4.175314903259277,
+    "peak_t": 27.513372969412412,
+    "delta_soc": 0.37403152551429336,
+    "params": {
+      "family_id": "cccv",
+      "i_cc": 3.0,
+      "v_cv": 4.175605086374179
+    }
+  },
+  {
+    "case": "e40_t30",
+    "label": "40% in 30 min",
+    "cell": "RW10",
+    "rank": 5,
+    "family": "cccv",
+    "effective_family": "cccv",
+    "levels_used": [
+      3.0,
+      2.0
+    ],
+    "reward": 644.3267585073182,
+    "loss": -644.3086085073182,
+    "duration_min": 18.15,
+    "q_total": 0.0001278474151293485,
+    "peak_v": 4.169710159301758,
+    "peak_t": 27.398780663648818,
+    "delta_soc": 0.374429290341143,
+    "params": {
+      "family_id": "cccv",
+      "i_cc": 3.0,
+      "v_cv": 4.169925367708713
+    }
+  },
+  {
+    "case": "e40_t30",
+    "label": "40% in 30 min",
+    "cell": "RW10",
+    "rank": 6,
+    "family": "two_step",
+    "effective_family": "two_step",
+    "levels_used": [
+      3.0,
+      2.0,
+      1.5
+    ],
+    "reward": 643.0305796549451,
+    "loss": -643.0127629882784,
+    "duration_min": 17.816666666666666,
+    "q_total": 0.0001284815961102394,
+    "peak_v": 4.199942588806152,
+    "peak_t": 27.856815107627142,
+    "delta_soc": 0.3735011724118272,
+    "params": {
+      "family_id": "two_step",
+      "i1": 3.0,
+      "i2": 1.5,
+      "soc_switch": 0.535792589703268
+    }
+  },
+  {
+    "case": "e40_t30",
+    "label": "40% in 30 min",
+    "cell": "RW11",
+    "rank": 1,
+    "family": "cccv",
+    "effective_family": "cccv",
+    "levels_used": [
+      3.0,
+      2.0
+    ],
+    "reward": 610.4964693090486,
+    "loss": -610.4786026423819,
+    "duration_min": 17.866666666666667,
+    "q_total": 0.00013504068255587064,
+    "peak_v": 4.199827194213867,
+    "peak_t": 28.708713549087662,
+    "delta_soc": 0.3722297392797644,
+    "params": {
+      "family_id": "cccv",
+      "i_cc": 3.0,
+      "v_cv": 4.2
+    }
+  },
+  {
+    "case": "e40_t30",
+    "label": "40% in 30 min",
+    "cell": "RW11",
+    "rank": 2,
+    "family": "cccv",
+    "effective_family": "cccv",
+    "levels_used": [
+      4.5,
+      3.0,
+      2.0
+    ],
+    "reward": 601.2170026070046,
+    "loss": -601.1995692736713,
+    "duration_min": 17.433333333333334,
+    "q_total": 0.00013700095294184544,
+    "peak_v": 4.1999125480651855,
+    "peak_t": 28.81760298777125,
+    "delta_soc": 0.3713674822215611,
+    "params": {
+      "family_id": "cccv",
+      "i_cc": 4.5,
+      "v_cv": 4.2
+    }
+  },
+  {
+    "case": "e40_t30",
+    "label": "40% in 30 min",
+    "cell": "RW11",
+    "rank": 3,
+    "family": "two_step",
+    "effective_family": "two_step",
+    "levels_used": [
+      3.0,
+      2.0,
+      1.0
+    ],
+    "reward": 595.3897194296309,
+    "loss": -595.3715360962975,
+    "duration_min": 18.183333333333334,
+    "q_total": 0.00013627926709719332,
+    "peak_v": 4.199827194213867,
+    "peak_t": 28.700402251851532,
+    "delta_soc": 0.3720970843477331,
+    "params": {
+      "family_id": "two_step",
+      "i1": 3.0,
+      "i2": 1.0,
+      "soc_switch": 0.5658800648736209
+    }
+  },
+  {
+    "case": "e40_t30",
+    "label": "40% in 30 min",
+    "cell": "RW11",
+    "rank": 4,
+    "family": "three_step",
+    "effective_family": "three_step",
+    "levels_used": [
+      3.0,
+      2.0,
+      1.5
+    ],
+    "reward": 591.7905344157583,
+    "loss": -591.7719844157583,
+    "duration_min": 18.55,
+    "q_total": 0.00013611834559734665,
+    "peak_v": 4.196272850036621,
+    "peak_t": 28.443124321701298,
+    "delta_soc": 0.3726940315418738,
+    "params": {
+      "family_id": "three_step",
+      "i1": 3.0,
+      "i2": 2.0,
+      "i3": 1.5,
+      "soc1": 0.43053284250637114,
+      "soc2": 0.5658800648736209
+    }
+  },
+  {
+    "case": "e40_t30",
+    "label": "40% in 30 min",
+    "cell": "RW11",
+    "rank": 5,
+    "family": "two_step",
+    "effective_family": "two_step",
+    "levels_used": [
+      4.5,
+      3.0,
+      2.0,
+      1.0
+    ],
+    "reward": 588.9628043804142,
+    "loss": -588.9451043804143,
+    "duration_min": 17.7,
+    "q_total": 0.0001380117253590295,
+    "peak_v": 4.1999125480651855,
+    "peak_t": 28.813319224781047,
+    "delta_soc": 0.3713674822215611,
+    "params": {
+      "family_id": "two_step",
+      "i1": 4.5,
+      "i2": 1.0,
+      "soc_switch": 0.5639650425668812
+    }
+  },
+  {
+    "case": "e40_t30",
+    "label": "40% in 30 min",
+    "cell": "RW11",
+    "rank": 6,
+    "family": "two_step",
+    "effective_family": "two_step",
+    "levels_used": [
+      3.0,
+      2.0
+    ],
+    "reward": 582.6927622452463,
+    "loss": -582.673528911913,
+    "duration_min": 19.233333333333334,
+    "q_total": 0.00013616185016439606,
+    "peak_v": 4.176191806793213,
+    "peak_t": 28.152083746144957,
+    "delta_soc": 0.3738215984641397,
+    "params": {
+      "family_id": "two_step",
+      "i1": 3.0,
+      "i2": 2.0,
+      "soc_switch": 0.4006704684444976
+    }
+  },
+  {
+    "case": "e40_t30",
+    "label": "40% in 30 min",
+    "cell": "RW12",
+    "rank": 1,
+    "family": "cccv",
+    "effective_family": "cccv",
+    "levels_used": [
+      3.0,
+      2.0
+    ],
+    "reward": 535.2351291721252,
+    "loss": -535.2154958387919,
+    "duration_min": 19.633333333333333,
+    "q_total": 0.00014221571321362272,
+    "peak_v": 4.199853420257568,
+    "peak_t": 28.50515741800831,
+    "delta_soc": 0.3728084363200496,
+    "params": {
+      "family_id": "cccv",
+      "i_cc": 3.0,
+      "v_cv": 4.2
+    }
+  },
+  {
+    "case": "e40_t30",
+    "label": "40% in 30 min",
+    "cell": "RW12",
+    "rank": 2,
+    "family": "three_step",
+    "effective_family": "two_step",
+    "levels_used": [
+      3.0,
+      2.0,
+      1.5
+    ],
+    "reward": 534.2793902568228,
+    "loss": -534.2597402568229,
+    "duration_min": 19.65,
+    "q_total": 0.00014228399660544242,
+    "peak_v": 4.199853420257568,
+    "peak_t": 28.50287040932027,
+    "delta_soc": 0.3727421002993521,
+    "params": {
+      "family_id": "three_step",
+      "i1": 3.0,
+      "i2": 2.0,
+      "i3": 1.5,
+      "soc1": 0.4245806715415654,
+      "soc2": 0.5658800648736209
+    }
+  },
+  {
+    "case": "e40_t30",
+    "label": "40% in 30 min",
+    "cell": "RW12",
+    "rank": 3,
+    "family": "two_step",
+    "effective_family": "two_step",
+    "levels_used": [
+      3.0,
+      2.0,
+      1.0
+    ],
+    "reward": 532.4926187107707,
+    "loss": -532.4729353774374,
+    "duration_min": 19.683333333333334,
+    "q_total": 0.00014242609027408074,
+    "peak_v": 4.199853420257568,
+    "peak_t": 28.50287040932027,
+    "delta_soc": 0.3726757642786546,
+    "params": {
+      "family_id": "two_step",
+      "i1": 4.5,
+      "i2": 1.0,
+      "soc_switch": 0.5639650425668812
+    }
+  },
+  {
+    "case": "e40_t30",
+    "label": "40% in 30 min",
+    "cell": "RW12",
+    "rank": 4,
+    "family": "two_step",
+    "effective_family": "two_step",
+    "levels_used": [
+      3.0,
+      2.0
+    ],
+    "reward": 526.50151175272,
+    "loss": -526.4810284193867,
+    "duration_min": 20.483333333333334,
+    "q_total": 0.00014186279554301786,
+    "peak_v": 4.185779094696045,
+    "peak_t": 28.242740908377304,
+    "delta_soc": 0.37386981265120994,
+    "params": {
+      "family_id": "two_step",
+      "i1": 4.5,
+      "i2": 2.0,
+      "soc_switch": 0.33804465770499154
+    }
+  },
+  {
+    "case": "e40_t30",
+    "label": "40% in 30 min",
+    "cell": "RW12",
+    "rank": 5,
+    "family": "cccv",
+    "effective_family": "cccv",
+    "levels_used": [
+      2.0
+    ],
+    "reward": 525.5218417129646,
+    "loss": -525.4981083796313,
+    "duration_min": 23.733333333333334,
+    "q_total": 0.00013646841638164162,
+    "peak_v": 4.154857635498047,
+    "peak_t": 27.711805208142348,
+    "delta_soc": 0.377849973893061,
+    "params": {
+      "family_id": "cccv",
+      "i_cc": 2.0,
+      "v_cv": 4.2
+    }
+  },
+  {
+    "case": "e40_t30",
+    "label": "40% in 30 min",
+    "cell": "RW12",
+    "rank": 6,
+    "family": "two_step",
+    "effective_family": "two_step",
+    "levels_used": [
+      3.0,
+      2.0
+    ],
+    "reward": 524.2786273076472,
+    "loss": -524.2578773076472,
+    "duration_min": 20.75,
+    "q_total": 0.00014166782133042988,
+    "peak_v": 4.185779094696045,
+    "peak_t": 28.16818833165285,
+    "delta_soc": 0.37413515673400005,
+    "params": {
+      "family_id": "two_step",
+      "i1": 4.5,
+      "i2": 2.0,
+      "soc_switch": 0.32
+    }
+  },
+  {
+    "case": "e50_t30",
+    "label": "50% in 30 min",
+    "cell": "RW9",
+    "rank": 1,
+    "family": "cccv",
+    "effective_family": "cccv",
+    "levels_used": [
+      3.0,
+      2.0
+    ],
+    "reward": 648.0844768921024,
+    "loss": -648.0613768921024,
+    "duration_min": 23.1,
+    "q_total": 0.0001646388271467552,
+    "peak_v": 4.197208404541016,
+    "peak_t": 28.447713568444023,
+    "delta_soc": 0.46558066489580047,
+    "params": {
+      "family_id": "cccv",
+      "i_cc": 3.0,
+      "v_cv": 4.197342667980843
+    }
+  },
+  {
+    "case": "e50_t30",
+    "label": "50% in 30 min",
+    "cell": "RW9",
+    "rank": 2,
+    "family": "cccv",
+    "effective_family": "cccv",
+    "levels_used": [
+      3.0,
+      2.0
+    ],
+    "reward": 648.0435834590618,
+    "loss": -648.0204834590618,
+    "duration_min": 23.1,
+    "q_total": 0.00016468841884083218,
+    "peak_v": 4.197633266448975,
+    "peak_t": 28.450900821425677,
+    "delta_soc": 0.4657130826048152,
+    "params": {
+      "family_id": "cccv",
+      "i_cc": 3.0,
+      "v_cv": 4.2
+    }
+  },
+  {
+    "case": "e50_t30",
+    "label": "50% in 30 min",
+    "cell": "RW9",
+    "rank": 3,
+    "family": "two_step",
+    "effective_family": "two_step",
+    "levels_used": [
+      3.0,
+      2.0,
+      1.5
+    ],
+    "reward": 645.5820610978948,
+    "loss": -645.5589110978948,
+    "duration_min": 23.15,
+    "q_total": 0.00016486924348846016,
+    "peak_v": 4.197633266448975,
+    "peak_t": 28.44765232993859,
+    "delta_soc": 0.46558066489580047,
+    "params": {
+      "family_id": "two_step",
+      "i1": 3.0,
+      "i2": 1.5,
+      "soc_switch": 0.6573500810920261
+    }
+  },
+  {
+    "case": "e50_t30",
+    "label": "50% in 30 min",
+    "cell": "RW9",
+    "rank": 4,
+    "family": "two_step",
+    "effective_family": "two_step",
+    "levels_used": [
+      3.0,
+      2.0,
+      1.0
+    ],
+    "reward": 640.8621315461223,
+    "loss": -640.8388815461224,
+    "duration_min": 23.25,
+    "q_total": 0.00016524825055922853,
+    "peak_v": 4.197633266448975,
+    "peak_t": 28.44765232993859,
+    "delta_soc": 0.46544824718678574,
+    "params": {
+      "family_id": "two_step",
+      "i1": 3.0,
+      "i2": 1.0,
+      "soc_switch": 0.6573500810920261
+    }
+  },
+  {
+    "case": "e50_t30",
+    "label": "50% in 30 min",
+    "cell": "RW9",
+    "rank": 5,
+    "family": "two_step",
+    "effective_family": "two_step",
+    "levels_used": [
+      3.0,
+      2.0
+    ],
+    "reward": 637.738112810198,
+    "loss": -637.714262810198,
+    "duration_min": 23.85,
+    "q_total": 0.00016474498162640736,
+    "peak_v": 4.181617259979248,
+    "peak_t": 28.197019422071314,
+    "delta_soc": 0.46637517114988886,
+    "params": {
+      "family_id": "two_step",
+      "i1": 3.0,
+      "i2": 2.0,
+      "soc_switch": 0.4562436543502727
+    }
+  },
+  {
+    "case": "e50_t30",
+    "label": "50% in 30 min",
+    "cell": "RW9",
+    "rank": 6,
+    "family": "cccv",
+    "effective_family": "cccv",
+    "levels_used": [
+      4.5,
+      3.0,
+      2.0
+    ],
+    "reward": 636.4483418048783,
+    "loss": -636.4258751382116,
+    "duration_min": 22.466666666666665,
+    "q_total": 0.00016715370933857363,
+    "peak_v": 4.199948310852051,
+    "peak_t": 28.70234585371319,
+    "delta_soc": 0.4645213232236826,
+    "params": {
+      "family_id": "cccv",
+      "i_cc": 4.5,
+      "v_cv": 4.2
+    }
+  },
+  {
+    "case": "e50_t30",
+    "label": "50% in 30 min",
+    "cell": "RW10",
+    "rank": 1,
+    "family": "cccv",
+    "effective_family": "cccv",
+    "levels_used": [
+      3.0,
+      2.0
+    ],
+    "reward": 679.2162161253524,
+    "loss": -679.1933494586857,
+    "duration_min": 22.866666666666667,
+    "q_total": 0.00015868961834790692,
+    "peak_v": 4.199942588806152,
+    "peak_t": 27.938518191856442,
+    "delta_soc": 0.46578261224094736,
+    "params": {
+      "family_id": "cccv",
+      "i_cc": 3.0,
+      "v_cv": 4.2
+    }
+  },
+  {
+    "case": "e50_t30",
+    "label": "50% in 30 min",
+    "cell": "RW10",
+    "rank": 2,
+    "family": "two_step",
+    "effective_family": "two_step",
+    "levels_used": [
+      3.0,
+      2.0,
+      1.5
+    ],
+    "reward": 678.4853022281012,
+    "loss": -678.4624188947679,
+    "duration_min": 22.883333333333333,
+    "q_total": 0.00015875249176697937,
+    "peak_v": 4.199942588806152,
+    "peak_t": 27.93705880212956,
+    "delta_soc": 0.46578261224094736,
+    "params": {
+      "family_id": "two_step",
+      "i1": 3.0,
+      "i2": 1.5,
+      "soc_switch": 0.6573500810920261
+    }
+  },
+  {
+    "case": "e50_t30",
+    "label": "50% in 30 min",
+    "cell": "RW10",
+    "rank": 3,
+    "family": "three_step",
+    "effective_family": "two_step",
+    "levels_used": [
+      3.0,
+      2.0,
+      1.0
+    ],
+    "reward": 677.5384027094498,
+    "loss": -677.5155027094497,
+    "duration_min": 22.9,
+    "q_total": 0.00015879997850933237,
+    "peak_v": 4.199942588806152,
+    "peak_t": 27.93705880212956,
+    "delta_soc": 0.4656500239653309,
+    "params": {
+      "family_id": "three_step",
+      "i1": 3.0,
+      "i2": 2.0,
+      "i3": 1.0,
+      "soc1": 0.5373500810920261,
+      "soc2": 0.6573500810920261
+    }
+  },
+  {
+    "case": "e50_t30",
+    "label": "50% in 30 min",
+    "cell": "RW10",
+    "rank": 4,
+    "family": "cccv",
+    "effective_family": "cccv",
+    "levels_used": [
+      3.0,
+      2.0
+    ],
+    "reward": 674.9987344006648,
+    "loss": -674.9756344006648,
+    "duration_min": 23.1,
+    "q_total": 0.00015881302750326656,
+    "peak_v": 4.189461708068848,
+    "peak_t": 27.86873348437915,
+    "delta_soc": 0.46591520051656393,
+    "params": {
+      "family_id": "cccv",
+      "i_cc": 3.0,
+      "v_cv": 4.189491422953845
+    }
+  },
+  {
+    "case": "e50_t30",
+    "label": "50% in 30 min",
+    "cell": "RW10",
+    "rank": 5,
+    "family": "cccv",
+    "effective_family": "cccv",
+    "levels_used": [
+      3.0,
+      2.0
+    ],
+    "reward": 674.4180775638043,
+    "loss": -674.394944230471,
+    "duration_min": 23.133333333333333,
+    "q_total": 0.00015886580728266257,
+    "peak_v": 4.188742637634277,
+    "peak_t": 27.860910217131124,
+    "delta_soc": 0.4660477887921805,
+    "params": {
+      "family_id": "cccv",
+      "i_cc": 3.0,
+      "v_cv": 4.188910456610256
+    }
+  },
+  {
+    "case": "e50_t30",
+    "label": "50% in 30 min",
+    "cell": "RW10",
+    "rank": 6,
+    "family": "cccv",
+    "effective_family": "cccv",
+    "levels_used": [
+      3.0,
+      2.0
+    ],
+    "reward": 673.8389592335348,
+    "loss": -673.8157925668681,
+    "duration_min": 23.166666666666668,
+    "q_total": 0.00015887423045661292,
+    "peak_v": 4.187251091003418,
+    "peak_t": 27.850336984526834,
+    "delta_soc": 0.4660477887921805,
+    "params": {
+      "family_id": "cccv",
+      "i_cc": 3.0,
+      "v_cv": 4.187473790348897
+    }
+  },
+  {
+    "case": "e50_t30",
+    "label": "50% in 30 min",
+    "cell": "RW11",
+    "rank": 1,
+    "family": "cccv",
+    "effective_family": "cccv",
+    "levels_used": [
+      3.0,
+      2.0
+    ],
+    "reward": 608.5045251254717,
+    "loss": -608.4808751254717,
+    "duration_min": 23.65,
+    "q_total": 0.00016938971018851145,
+    "peak_v": 4.199827194213867,
+    "peak_t": 28.87477327543107,
+    "delta_soc": 0.4642922621094709,
+    "params": {
+      "family_id": "cccv",
+      "i_cc": 3.0,
+      "v_cv": 4.2
+    }
+  },
+  {
+    "case": "e50_t30",
+    "label": "50% in 30 min",
+    "cell": "RW11",
+    "rank": 2,
+    "family": "three_step",
+    "effective_family": "two_step",
+    "levels_used": [
+      3.0,
+      2.0,
+      1.5
+    ],
+    "reward": 606.8105823366684,
+    "loss": -606.7868990033351,
+    "duration_min": 23.683333333333334,
+    "q_total": 0.00016952534738676507,
+    "peak_v": 4.199827194213867,
+    "peak_t": 28.87098439508052,
+    "delta_soc": 0.46422593464345524,
+    "params": {
+      "family_id": "three_step",
+      "i1": 3.0,
+      "i2": 2.0,
+      "i3": 1.5,
+      "soc1": 0.5373500810920261,
+      "soc2": 0.6573500810920261
+    }
+  },
+  {
+    "case": "e50_t30",
+    "label": "50% in 30 min",
+    "cell": "RW11",
+    "rank": 3,
+    "family": "cccv",
+    "effective_family": "cccv",
+    "levels_used": [
+      3.0,
+      2.0
+    ],
+    "reward": 602.4637664241363,
+    "loss": -602.4395497574696,
+    "duration_min": 24.216666666666665,
+    "q_total": 0.0001693083450017859,
+    "peak_v": 4.196272850036621,
+    "peak_t": 28.69903275584062,
+    "delta_soc": 0.46508819170165855,
+    "params": {
+      "family_id": "cccv",
+      "i_cc": 3.0,
+      "v_cv": 4.19627524633639
+    }
+  },
+  {
+    "case": "e50_t30",
+    "label": "50% in 30 min",
+    "cell": "RW11",
+    "rank": 4,
+    "family": "cccv",
+    "effective_family": "cccv",
+    "levels_used": [
+      3.0,
+      2.0
+    ],
+    "reward": 601.6713252262481,
+    "loss": -601.647025226248,
+    "duration_min": 24.3,
+    "q_total": 0.00016920138540196198,
+    "peak_v": 4.189321041107178,
+    "peak_t": 28.67310047906598,
+    "delta_soc": 0.46495553676962736,
+    "params": {
+      "family_id": "cccv",
+      "i_cc": 3.0,
+      "v_cv": 4.189449730125599
+    }
+  },
+  {
+    "case": "e50_t30",
+    "label": "50% in 30 min",
+    "cell": "RW11",
+    "rank": 5,
+    "family": "three_step",
+    "effective_family": "three_step",
+    "levels_used": [
+      3.0,
+      2.0,
+      1.5
+    ],
+    "reward": 598.4606893839748,
+    "loss": -598.4366060506414,
+    "duration_min": 24.083333333333332,
+    "q_total": 0.0001699573080733284,
+    "peak_v": 4.196453094482422,
+    "peak_t": 28.763723489591985,
+    "delta_soc": 0.464623899439549,
+    "params": {
+      "family_id": "three_step",
+      "i1": 3.0,
+      "i2": 2.0,
+      "i3": 1.5,
+      "soc1": 0.4442396086471164,
+      "soc2": 0.6573500810920261
+    }
+  },
+  {
+    "case": "e50_t30",
+    "label": "50% in 30 min",
+    "cell": "RW11",
+    "rank": 6,
+    "family": "cccv",
+    "effective_family": "cccv",
+    "levels_used": [
+      4.5,
+      3.0,
+      2.0
+    ],
+    "reward": 596.4029276749096,
+    "loss": -596.3796943415763,
+    "duration_min": 23.233333333333334,
+    "q_total": 0.0001716593577498529,
+    "peak_v": 4.1999125480651855,
+    "peak_t": 28.950486764181917,
+    "delta_soc": 0.46369531491533017,
+    "params": {
+      "family_id": "cccv",
+      "i_cc": 4.5,
+      "v_cv": 4.2
+    }
+  },
+  {
+    "case": "e50_t30",
+    "label": "50% in 30 min",
+    "cell": "RW12",
+    "rank": 1,
+    "family": "cccv",
+    "effective_family": "cccv",
+    "levels_used": [
+      2.0
+    ],
+    "reward": 571.7323511620132,
+    "loss": -571.7028344953465,
+    "duration_min": 29.516666666666666,
+    "q_total": 0.000165773438256672,
+    "peak_v": 4.195002555847168,
+    "peak_t": 28.21550953958988,
+    "delta_soc": 0.46992437062121567,
+    "params": {
+      "family_id": "cccv",
+      "i_cc": 2.0,
+      "v_cv": 4.2
+    }
+  },
+  {
+    "case": "e50_t30",
+    "label": "50% in 30 min",
+    "cell": "RW12",
+    "rank": 2,
+    "family": "two_step",
+    "effective_family": "two_step",
+    "levels_used": [
+      2.0,
+      1.5
+    ],
+    "reward": 564.6459416215424,
+    "loss": -564.6162416215424,
+    "duration_min": 29.7,
+    "q_total": 0.00016642381583726747,
+    "peak_v": 4.191375732421875,
+    "peak_t": 28.17538472379131,
+    "delta_soc": 0.47005704266261067,
+    "params": {
+      "family_id": "two_step",
+      "i1": 2.0,
+      "i2": 1.5,
+      "soc_switch": 0.6573500810920261
+    }
+  },
+  {
+    "case": "e50_t30",
+    "label": "50% in 30 min",
+    "cell": "RW12",
+    "rank": 3,
+    "family": "cccv",
+    "effective_family": "cccv",
+    "levels_used": [
+      3.0,
+      2.0
+    ],
+    "reward": 545.5069875346587,
+    "loss": -545.4815542013254,
+    "duration_min": 25.433333333333334,
+    "q_total": 0.00017548474637561938,
+    "peak_v": 4.199853420257568,
+    "peak_t": 28.734260154672967,
+    "delta_soc": 0.4651481771309944,
+    "params": {
+      "family_id": "cccv",
+      "i_cc": 3.0,
+      "v_cv": 4.2
+    }
+  },
+  {
+    "case": "e50_t30",
+    "label": "50% in 30 min",
+    "cell": "RW12",
+    "rank": 4,
+    "family": "cccv",
+    "effective_family": "cccv",
+    "levels_used": [
+      3.0,
+      2.0
+    ],
+    "reward": 545.5044550210062,
+    "loss": -545.4789883543394,
+    "duration_min": 25.466666666666665,
+    "q_total": 0.00017537493805912057,
+    "peak_v": 4.196650505065918,
+    "peak_t": 28.72581473947805,
+    "delta_soc": 0.4650155050895994,
+    "params": {
+      "family_id": "cccv",
+      "i_cc": 3.0,
+      "v_cv": 4.197259961754816
+    }
+  },
+  {
+    "case": "e50_t30",
+    "label": "50% in 30 min",
+    "cell": "RW12",
+    "rank": 5,
+    "family": "two_step",
+    "effective_family": "two_step",
+    "levels_used": [
+      3.0,
+      2.0
+    ],
+    "reward": 542.5882690709598,
+    "loss": -542.5617190709597,
+    "duration_min": 26.55,
+    "q_total": 0.00017412848348805123,
+    "peak_v": 4.193779945373535,
+    "peak_t": 28.511600956781955,
+    "delta_soc": 0.4664748975449447,
+    "params": {
+      "family_id": "two_step",
+      "i1": 4.5,
+      "i2": 2.0,
+      "soc_switch": 0.32
+    }
+  },
+  {
+    "case": "e50_t30",
+    "label": "50% in 30 min",
+    "cell": "RW12",
+    "rank": 6,
+    "family": "two_step",
+    "effective_family": "two_step",
+    "levels_used": [
+      3.0,
+      2.0,
+      1.5
+    ],
+    "reward": 539.5288403720848,
+    "loss": -539.5032903720848,
+    "duration_min": 25.55,
+    "q_total": 0.00017602916342130447,
+    "peak_v": 4.199853420257568,
+    "peak_t": 28.71785016068815,
+    "delta_soc": 0.46508184111029677,
+    "params": {
+      "family_id": "two_step",
+      "i1": 4.5,
+      "i2": 1.5,
+      "soc_switch": 0.6573500810920261
+    }
+  },
+  {
+    "case": "e60_t45",
+    "label": "60% in 45 min",
+    "cell": "RW9",
+    "rank": 1,
+    "family": "cccv",
+    "effective_family": "cccv",
+    "levels_used": [
+      2.0,
+      1.5
+    ],
+    "reward": 620.6628283262792,
+    "loss": -620.6261783262792,
+    "duration_min": 36.65,
+    "q_total": 0.0001912466023300244,
+    "peak_v": 4.199606418609619,
+    "peak_t": 27.57275956261788,
+    "delta_soc": 0.5643642758207912,
+    "params": {
+      "family_id": "cccv",
+      "i_cc": 2.0,
+      "v_cv": 4.2
+    }
+  },
+  {
+    "case": "e60_t45",
+    "label": "60% in 45 min",
+    "cell": "RW9",
+    "rank": 2,
+    "family": "cccv",
+    "effective_family": "cccv",
+    "levels_used": [
+      2.0,
+      1.5
+    ],
+    "reward": 618.666871986039,
+    "loss": -618.6301553193724,
+    "duration_min": 36.71666666666667,
+    "q_total": 0.00019142295647587307,
+    "peak_v": 4.1987385749816895,
+    "peak_t": 27.55803016415509,
+    "delta_soc": 0.5644304846752985,
+    "params": {
+      "family_id": "cccv",
+      "i_cc": 2.0,
+      "v_cv": 4.198750897111575
+    }
+  },
+  {
+    "case": "e60_t45",
+    "label": "60% in 45 min",
+    "cell": "RW9",
+    "rank": 3,
+    "family": "cccv",
+    "effective_family": "cccv",
+    "levels_used": [
+      2.0,
+      1.5
+    ],
+    "reward": 618.0729895311646,
+    "loss": -618.0362561978312,
+    "duration_min": 36.733333333333334,
+    "q_total": 0.0001914521247211399,
+    "peak_v": 4.198597431182861,
+    "peak_t": 27.55262784611045,
+    "delta_soc": 0.5643642758207912,
+    "params": {
+      "family_id": "cccv",
+      "i_cc": 2.0,
+      "v_cv": 4.198651047809575
+    }
+  },
+  {
+    "case": "e60_t45",
+    "label": "60% in 45 min",
+    "cell": "RW9",
+    "rank": 4,
+    "family": "cccv",
+    "effective_family": "cccv",
+    "levels_used": [
+      2.0,
+      1.5
+    ],
+    "reward": 615.1698694676451,
+    "loss": -615.1330361343117,
+    "duration_min": 36.833333333333336,
+    "q_total": 0.00019171578753085047,
+    "peak_v": 4.196142673492432,
+    "peak_t": 27.530880192635166,
+    "delta_soc": 0.5644966935298059,
+    "params": {
+      "family_id": "cccv",
+      "i_cc": 2.0,
+      "v_cv": 4.196316652319679
+    }
+  },
+  {
+    "case": "e60_t45",
+    "label": "60% in 45 min",
+    "cell": "RW9",
+    "rank": 5,
+    "family": "cccv",
+    "effective_family": "cccv",
+    "levels_used": [
+      2.0,
+      1.5
+    ],
+    "reward": 607.9004974743406,
+    "loss": -607.8634141410072,
+    "duration_min": 37.083333333333336,
+    "q_total": 0.00019231117191907072,
+    "peak_v": 4.191022872924805,
+    "peak_t": 27.47132862152553,
+    "delta_soc": 0.5646291112388206,
+    "params": {
+      "family_id": "cccv",
+      "i_cc": 2.0,
+      "v_cv": 4.191069314465166
+    }
+  },
+  {
+    "case": "e60_t45",
+    "label": "60% in 45 min",
+    "cell": "RW9",
+    "rank": 6,
+    "family": "cccv",
+    "effective_family": "cccv",
+    "levels_used": [
+      3.0,
+      2.0,
+      1.5
+    ],
+    "reward": 601.8237245310988,
+    "loss": -601.7936911977655,
+    "duration_min": 30.033333333333335,
+    "q_total": 0.00020310777184255206,
+    "peak_v": 4.199927806854248,
+    "peak_t": 28.4954233709889,
+    "delta_soc": 0.5576109726610399,
+    "params": {
+      "family_id": "cccv",
+      "i_cc": 3.0,
+      "v_cv": 4.2
+    }
+  },
+  {
+    "case": "e60_t45",
+    "label": "60% in 45 min",
+    "cell": "RW10",
+    "rank": 1,
+    "family": "cccv",
+    "effective_family": "cccv",
+    "levels_used": [
+      3.0,
+      2.0,
+      1.5
+    ],
+    "reward": 650.6501326464956,
+    "loss": -650.6206159798289,
+    "duration_min": 29.516666666666666,
+    "q_total": 0.00019499281549641842,
+    "peak_v": 4.199942588806152,
+    "peak_t": 28.039877698879884,
+    "delta_soc": 0.5576662872432181,
+    "params": {
+      "family_id": "cccv",
+      "i_cc": 3.0,
+      "v_cv": 4.2
+    }
+  },
+  {
+    "case": "e60_t45",
+    "label": "60% in 45 min",
+    "cell": "RW10",
+    "rank": 2,
+    "family": "three_step",
+    "effective_family": "two_step",
+    "levels_used": [
+      3.0,
+      2.0,
+      1.5
+    ],
+    "reward": 649.124941150362,
+    "loss": -649.0952578170287,
+    "duration_min": 29.683333333333334,
+    "q_total": 0.00019497661756093243,
+    "peak_v": 4.199902534484863,
+    "peak_t": 27.99614520657097,
+    "delta_soc": 0.5579314637944512,
+    "params": {
+      "family_id": "three_step",
+      "i1": 3.0,
+      "i2": 2.0,
+      "i3": 1.5,
+      "soc1": 0.4889383363222751,
+      "soc2": 0.7454440259439872
+    }
+  },
+  {
+    "case": "e60_t45",
+    "label": "60% in 45 min",
+    "cell": "RW10",
+    "rank": 3,
+    "family": "two_step",
+    "effective_family": "two_step",
+    "levels_used": [
+      3.0,
+      2.0,
+      1.5
+    ],
+    "reward": 647.6339932321604,
+    "loss": -647.6043932321604,
+    "duration_min": 29.6,
+    "q_total": 0.0001953071895287843,
+    "peak_v": 4.199942588806152,
+    "peak_t": 28.032739028637224,
+    "delta_soc": 0.5578651696566428,
+    "params": {
+      "family_id": "two_step",
+      "i1": 3.0,
+      "i2": 1.5,
+      "soc_switch": 0.7099515487785677
+    }
+  },
+  {
+    "case": "e60_t45",
+    "label": "60% in 45 min",
+    "cell": "RW10",
+    "rank": 4,
+    "family": "cccv",
+    "effective_family": "cccv",
+    "levels_used": [
+      3.0,
+      2.0,
+      1.5
+    ],
+    "reward": 641.5629443200227,
+    "loss": -641.5330609866893,
+    "duration_min": 29.883333333333333,
+    "q_total": 0.00019563846829710686,
+    "peak_v": 4.195955753326416,
+    "peak_t": 27.972911952251906,
+    "delta_soc": 0.5579977579322595,
+    "params": {
+      "family_id": "cccv",
+      "i_cc": 3.0,
+      "v_cv": 4.1960819837951195
+    }
+  },
+  {
+    "case": "e60_t45",
+    "label": "60% in 45 min",
+    "cell": "RW10",
+    "rank": 5,
+    "family": "cccv",
+    "effective_family": "cccv",
+    "levels_used": [
+      4.5,
+      3.0,
+      2.0,
+      1.5
+    ],
+    "reward": 637.9617774168112,
+    "loss": -637.9327440834778,
+    "duration_min": 29.033333333333335,
+    "q_total": 0.00019733902352795692,
+    "peak_v": 4.199999809265137,
+    "peak_t": 28.10865820746063,
+    "delta_soc": 0.5569370517273271,
+    "params": {
+      "family_id": "cccv",
+      "i_cc": 4.5,
+      "v_cv": 4.2
+    }
+  },
+  {
+    "case": "e60_t45",
+    "label": "60% in 45 min",
+    "cell": "RW10",
+    "rank": 6,
+    "family": "cccv",
+    "effective_family": "cccv",
+    "levels_used": [
+      2.0,
+      1.5
+    ],
+    "reward": 636.5262418326728,
+    "loss": -636.4897084993395,
+    "duration_min": 36.53333333333333,
+    "q_total": 0.00018675133940386767,
+    "peak_v": 4.198376655578613,
+    "peak_t": 27.211775583080307,
+    "delta_soc": 0.5643619951618539,
+    "params": {
+      "family_id": "cccv",
+      "i_cc": 2.0,
+      "v_cv": 4.2
+    }
+  },
+  {
+    "case": "e60_t45",
+    "label": "60% in 45 min",
+    "cell": "RW11",
+    "rank": 1,
+    "family": "cccv",
+    "effective_family": "cccv",
+    "levels_used": [
+      2.0,
+      1.5
+    ],
+    "reward": 585.1549664781198,
+    "loss": -585.1180998114531,
+    "duration_min": 36.86666666666667,
+    "q_total": 0.0001964556713561354,
+    "peak_v": 4.1999640464782715,
+    "peak_t": 28.02697393766332,
+    "delta_soc": 0.5627222216766787,
+    "params": {
+      "family_id": "cccv",
+      "i_cc": 2.0,
+      "v_cv": 4.2
+    }
+  },
+  {
+    "case": "e60_t45",
+    "label": "60% in 45 min",
+    "cell": "RW11",
+    "rank": 2,
+    "family": "cccv",
+    "effective_family": "cccv",
+    "levels_used": [
+      2.0,
+      1.5
+    ],
+    "reward": 580.0380902999399,
+    "loss": -580.0010402999399,
+    "duration_min": 37.05,
+    "q_total": 0.00019689771256087255,
+    "peak_v": 4.19671106338501,
+    "peak_t": 27.980752131974356,
+    "delta_soc": 0.5629212040747258,
+    "params": {
+      "family_id": "cccv",
+      "i_cc": 2.0,
+      "v_cv": 4.196877564452111
+    }
+  },
+  {
+    "case": "e60_t45",
+    "label": "60% in 45 min",
+    "cell": "RW11",
+    "rank": 3,
+    "family": "cccv",
+    "effective_family": "cccv",
+    "levels_used": [
+      2.0,
+      1.5
+    ],
+    "reward": 575.3843764195849,
+    "loss": -575.3471597529182,
+    "duration_min": 37.21666666666667,
+    "q_total": 0.00019724013005960136,
+    "peak_v": 4.191155433654785,
+    "peak_t": 27.9329448800424,
+    "delta_soc": 0.5629212040747258,
+    "params": {
+      "family_id": "cccv",
+      "i_cc": 2.0,
+      "v_cv": 4.191712410150508
+    }
+  },
+  {
+    "case": "e60_t45",
+    "label": "60% in 45 min",
+    "cell": "RW11",
+    "rank": 4,
+    "family": "two_step",
+    "effective_family": "two_step",
+    "levels_used": [
+      2.0,
+      1.5,
+      1.0
+    ],
+    "reward": 564.6780157385506,
+    "loss": -564.6405990718839,
+    "duration_min": 37.416666666666664,
+    "q_total": 0.00019831258109271604,
+    "peak_v": 4.1999640464782715,
+    "peak_t": 28.02697393766332,
+    "delta_soc": 0.56285487660871,
+    "params": {
+      "family_id": "two_step",
+      "i1": 2.0,
+      "i2": 1.0,
+      "soc_switch": 0.7488200973104313
+    }
+  },
+  {
+    "case": "e60_t45",
+    "label": "60% in 45 min",
+    "cell": "RW11",
+    "rank": 5,
+    "family": "cccv",
+    "effective_family": "cccv",
+    "levels_used": [
+      2.0,
+      1.5,
+      1.0
+    ],
+    "reward": 561.4889246617398,
+    "loss": -561.4511746617399,
+    "duration_min": 37.75,
+    "q_total": 0.0001983394075812205,
+    "peak_v": 4.181008815765381,
+    "peak_t": 27.798440422150776,
+    "delta_soc": 0.5633191688708195,
+    "params": {
+      "family_id": "cccv",
+      "i_cc": 2.0,
+      "v_cv": 4.181076659108227
+    }
+  },
+  {
+    "case": "e60_t45",
+    "label": "60% in 45 min",
+    "cell": "RW11",
+    "rank": 6,
+    "family": "two_step",
+    "effective_family": "two_step",
+    "levels_used": [
+      3.0,
+      2.0,
+      1.5
+    ],
+    "reward": 558.9205593369364,
+    "loss": -558.8866760036032,
+    "duration_min": 33.88333333333333,
+    "q_total": 0.00020406921397440192,
+    "peak_v": 4.19980525970459,
+    "peak_t": 28.277091171068616,
+    "delta_soc": 0.5598038131719907,
+    "params": {
+      "family_id": "two_step",
+      "i1": 3.0,
+      "i2": 2.0,
+      "soc_switch": 0.3230301736919444
+    }
+  },
+  {
+    "case": "e60_t45",
+    "label": "60% in 45 min",
+    "cell": "RW12",
+    "rank": 1,
+    "family": "cccv",
+    "effective_family": "cccv",
+    "levels_used": [
+      2.0,
+      1.5
+    ],
+    "reward": 548.8958902764612,
+    "loss": -548.8587236097945,
+    "duration_min": 37.166666666666664,
+    "q_total": 0.00020165613218915758,
+    "peak_v": 4.196748733520508,
+    "peak_t": 28.23689510130631,
+    "delta_soc": 0.5623967834735555,
+    "params": {
+      "family_id": "cccv",
+      "i_cc": 2.0,
+      "v_cv": 4.2
+    }
+  },
+  {
+    "case": "e60_t45",
+    "label": "60% in 45 min",
+    "cell": "RW12",
+    "rank": 2,
+    "family": "cccv",
+    "effective_family": "cccv",
+    "levels_used": [
+      2.0,
+      1.5
+    ],
+    "reward": 548.8446724587343,
+    "loss": -548.8075057920677,
+    "duration_min": 37.166666666666664,
+    "q_total": 0.00020164084922462197,
+    "peak_v": 4.196683883666992,
+    "peak_t": 28.235641140867187,
+    "delta_soc": 0.5623304474528579,
+    "params": {
+      "family_id": "cccv",
+      "i_cc": 2.0,
+      "v_cv": 4.196698743412757
+    }
+  },
+  {
+    "case": "e60_t45",
+    "label": "60% in 45 min",
+    "cell": "RW12",
+    "rank": 3,
+    "family": "cccv",
+    "effective_family": "cccv",
+    "levels_used": [
+      2.0,
+      1.5
+    ],
+    "reward": 548.5025315300305,
+    "loss": -548.4653481966972,
+    "duration_min": 37.18333333333333,
+    "q_total": 0.0002017028983052165,
+    "peak_v": 4.196469306945801,
+    "peak_t": 28.23438473287231,
+    "delta_soc": 0.5624631194942529,
+    "params": {
+      "family_id": "cccv",
+      "i_cc": 2.0,
+      "v_cv": 4.196531703069683
+    }
+  },
+  {
+    "case": "e60_t45",
+    "label": "60% in 45 min",
+    "cell": "RW12",
+    "rank": 4,
+    "family": "cccv",
+    "effective_family": "cccv",
+    "levels_used": [
+      2.0,
+      1.5
+    ],
+    "reward": 548.451931131535,
+    "loss": -548.4147477982017,
+    "duration_min": 37.18333333333333,
+    "q_total": 0.00020168753301811677,
+    "peak_v": 4.196288108825684,
+    "peak_t": 28.233130130983177,
+    "delta_soc": 0.5623967834735555,
+    "params": {
+      "family_id": "cccv",
+      "i_cc": 2.0,
+      "v_cv": 4.1964511990886715
+    }
+  },
+  {
+    "case": "e60_t45",
+    "label": "60% in 45 min",
+    "cell": "RW12",
+    "rank": 5,
+    "family": "cccv",
+    "effective_family": "cccv",
+    "levels_used": [
+      2.0,
+      1.5
+    ],
+    "reward": 548.0176882187351,
+    "loss": -547.9804882187351,
+    "duration_min": 37.2,
+    "q_total": 0.00020171764395497904,
+    "peak_v": 4.195796966552734,
+    "peak_t": 28.229367743066042,
+    "delta_soc": 0.5623967834735555,
+    "params": {
+      "family_id": "cccv",
+      "i_cc": 2.0,
+      "v_cv": 4.196149000640674
+    }
+  },
+  {
+    "case": "e60_t45",
+    "label": "60% in 45 min",
+    "cell": "RW12",
+    "rank": 6,
+    "family": "cccv",
+    "effective_family": "cccv",
+    "levels_used": [
+      2.0,
+      1.5
+    ],
+    "reward": 541.4116632662418,
+    "loss": -541.3741965995752,
+    "duration_min": 37.46666666666667,
+    "q_total": 0.00020219882079658093,
+    "peak_v": 4.191094875335693,
+    "peak_t": 28.170170127988698,
+    "delta_soc": 0.5625294555149505,
+    "params": {
+      "family_id": "cccv",
+      "i_cc": 2.0,
+      "v_cv": 4.191098632742798
+    }
+  }
+]
