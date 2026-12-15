@@ -1,0 +1,74 @@
+{
+  "arch": {
+    "d_model": 64,
+    "nhead": 4,
+    "num_layers": 1,
+    "dropout": 0.1
+  },
+  "train": {
+    "steps": 4000,
+    "batch": 64,
+    "lr": 0.001,
+    "lr_min": 1e-05,
+    "weight_decay": 0.0001,
+    "eval_every": 200,
+    "patience": 8
+  },
+  "transfer": {
+    "steps": 1500,
+    "batch": 32,
+    "lr": 0.0003,
+    "lr_min": 1e-05,
+    "weight_decay": 0.0001,
+    "eval_every": 50,
+    "patience": 6
+  },
+  "cells": {
+    "RW9": {
+      "rmse_c": 0.5197018384933472,
+      "mae_c": 0.31578564643859863,
+      "phys_rmse_c": 0.6024267077445984,
+      "phys_mae_c": 0.42084765434265137,
+      "n": 28
+    },
+    "RW10": {
+      "rmse_c": 0.4604244828224182,
+      "mae_c": 0.3301488757133484,
+      "phys_rmse_c": 0.5618911981582642,
+      "phys_mae_c": 0.4281138777732849,
+      "n": 28
+    },
+    "RW11": {
+      "rmse_c": 0.29301512241363525,
+      "mae_c": 0.1977134793996811,
+      "phys_rmse_c": 0.40450945496559143,
+      "phys_mae_c": 0.31063538789749146,
+      "n": 30
+    },
+    "RW12": {
+      "rmse_c": 0.29737576842308044,
+      "mae_c": 0.2106049507856369,
+      "phys_rmse_c": 0.3271133303642273,
+      "phys_mae_c": 0.24259062111377716,
+      "n": 31
+    }
+  },
+  "method": "Temperature residual Transformer with cross-cell transfer learning.\n\nAdds a small Transformer on top of the frozen lumped thermal model in\n``thermal.py``. The physics model still supplies the base temperature; the\nnetwork predicts only the residual\n\n    T_hat = T_physics + residual(I, V \u2212 Uocv, SOC, T_physics \u2212 T0, age).",
+  "provenance": {
+    "stage": "thermal_transformer",
+    "project": "Final_Aging_aware_charging_opt",
+    "created_utc": "2026-12-15T05:36:41+00:00",
+    "git_commit": "2487068e25304f02479f13a2f358e0385be78d6e",
+    "host": "gpu-infer-4.cdis.local",
+    "packages": {
+      "python": "3.12.3",
+      "numpy": "1.26.4",
+      "scipy": "1.17.1",
+      "matplotlib": "3.10.9",
+      "torch": "2.12.0+cu130",
+      "skopt": "0.10.2"
+    },
+    "settings_sha256": "f727927ea2427152fda8daeb8c62e96fa5caf55fee8c80ab3031bfbc1620e691",
+    "inputs": []
+  }
+}

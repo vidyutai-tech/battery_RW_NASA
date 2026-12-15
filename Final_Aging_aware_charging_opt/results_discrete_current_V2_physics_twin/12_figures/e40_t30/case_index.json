@@ -4,6 +4,7 @@
   "energy_fraction": 0.4,
   "max_duration_min": 30.0,
   "shape": "stage3",
+  "temperature": "physics_plus_transformer_residual",
   "per_cell": {
     "RW9": {
       "rows": [
@@ -30,9 +31,10 @@
           "label": "GP-BO (shown)",
           "profile": "Three-stage charging, 4.5 \u2192 3.0 \u2192 2.0 A",
           "reward": 636.7027678692754,
-          "q_total": 0.00013322220847082768,
+          "q_total": 0.00013322258900428372,
           "duration_min": 16.85,
-          "peak_t": 28.58868272825126,
+          "peak_t": 28.128385543823242,
+          "peak_t_lumped": 28.588712913423233,
           "ah_throughput": 0.7811111111111111,
           "feasible": true,
           "params": {
@@ -43,15 +45,16 @@
             "soc1": 0.37180384088677315,
             "soc2": 0.49180384088677315
           },
-          "index_at_n": 83.90455827047938
+          "index_at_n": 83.90451229575686
         },
         {
           "label": "GP-BO (best)",
           "profile": "Two-stage charging, 3.0 \u2192 2.0 A",
           "reward": 649.6921657039289,
-          "q_total": 0.00013072439823701759,
+          "q_total": 0.00013072574355641942,
           "duration_min": 17.266666666666666,
-          "peak_t": 28.446739215698717,
+          "peak_t": 28.007022857666016,
+          "peak_t_lumped": 28.44701375641172,
           "ah_throughput": 0.7825,
           "feasible": true,
           "params": {
@@ -59,15 +62,16 @@
             "i_cc": 3.0,
             "v_cv": 4.2
           },
-          "index_at_n": 84.20633497521322
+          "index_at_n": 84.20617243842383
         },
         {
           "label": "Random",
           "profile": "Three-stage charging, 4.5 \u2192 3.0 \u2192 2.0 A",
           "reward": 642.0799881182367,
-          "q_total": 0.00013289442613711154,
+          "q_total": 0.000132894959017544,
           "duration_min": 16.65,
-          "peak_t": 28.70234585371319,
+          "peak_t": 28.260194778442383,
+          "peak_t_lumped": 28.702385693561933,
           "ah_throughput": 0.7805555555555556,
           "feasible": true,
           "params": {
@@ -76,7 +80,7 @@
             "i2": 3.0,
             "soc_switch": 0.47531368343449004
           },
-          "index_at_n": 83.94415978671944
+          "index_at_n": 83.94409540596756
         }
       ],
       "gpbo_selection": "best feasible three-stage charging trial (shape shared by all cells where feasible)",
@@ -107,9 +111,10 @@
           "label": "GP-BO (shown)",
           "profile": "Three-stage charging, 3.0 \u2192 2.0 \u2192 1.5 A",
           "reward": 643.0305796549451,
-          "q_total": 0.0001284815961102394,
-          "duration_min": 17.816666666666666,
-          "peak_t": 27.856815107627142,
+          "q_total": 0.0001284356932650755,
+          "duration_min": 17.8,
+          "peak_t": 27.032745361328125,
+          "peak_t_lumped": 27.860589923290053,
           "ah_throughput": 0.7825,
           "feasible": true,
           "params": {
@@ -118,31 +123,33 @@
             "i2": 1.5,
             "soc_switch": 0.535792589703268
           },
-          "index_at_n": 84.30491570371098
+          "index_at_n": 84.3105231140024
         },
         {
           "label": "GP-BO (best)",
           "profile": "Two-stage charging, 3.0 \u2192 2.0 A",
           "reward": 674.3305658156291,
-          "q_total": 0.00012601758042895658,
-          "duration_min": 17.05,
-          "peak_t": 27.856815107627142,
-          "ah_throughput": 0.7819444444444444,
+          "q_total": 0.00012594970416525398,
+          "duration_min": 17.033333333333335,
+          "peak_t": 27.005203247070312,
+          "peak_t_lumped": 27.860589923290053,
+          "ah_throughput": 0.7816666666666666,
           "feasible": true,
           "params": {
             "family_id": "cccv",
             "i_cc": 3.0,
             "v_cv": 4.2
           },
-          "index_at_n": 84.60591549664575
+          "index_at_n": 84.61420714084058
         },
         {
           "label": "Random",
           "profile": "Three-stage charging, 4.5 \u2192 3.0 \u2192 2.0 A",
           "reward": 666.6203913022805,
-          "q_total": 0.00012801251119372038,
+          "q_total": 0.00012800664749121338,
           "duration_min": 16.533333333333335,
-          "peak_t": 28.02354977875325,
+          "peak_t": 27.19084930419922,
+          "peak_t_lumped": 28.022507296731792,
           "ah_throughput": 0.7802777777777777,
           "feasible": true,
           "params": {
@@ -151,7 +158,7 @@
             "i2": 3.0,
             "soc_switch": 0.47531368343449004
           },
-          "index_at_n": 84.36221828656934
+          "index_at_n": 84.36293458608556
         }
       ],
       "gpbo_selection": "best feasible three-stage charging trial (shape shared by all cells where feasible)",
@@ -182,9 +189,10 @@
           "label": "GP-BO (shown)",
           "profile": "Three-stage charging, 3.0 \u2192 2.0 \u2192 1.0 A",
           "reward": 595.3897194296309,
-          "q_total": 0.00013627926709719332,
+          "q_total": 0.0001362838644676256,
           "duration_min": 18.183333333333334,
-          "peak_t": 28.700402251851532,
+          "peak_t": 28.189037322998047,
+          "peak_t_lumped": 28.701246433627976,
           "ah_throughput": 0.7791666666666667,
           "feasible": true,
           "params": {
@@ -193,15 +201,16 @@
             "i2": 1.0,
             "soc_switch": 0.5658800648736209
           },
-          "index_at_n": 83.62521427457702
+          "index_at_n": 83.62466187245943
         },
         {
           "label": "GP-BO (best)",
           "profile": "Two-stage charging, 3.0 \u2192 2.0 A",
           "reward": 610.4964693090486,
-          "q_total": 0.00013504068255587064,
+          "q_total": 0.00013504519007190172,
           "duration_min": 17.866666666666667,
-          "peak_t": 28.708713549087662,
+          "peak_t": 28.20260238647461,
+          "peak_t_lumped": 28.70956094057371,
           "ah_throughput": 0.7794444444444445,
           "feasible": true,
           "params": {
@@ -209,15 +218,16 @@
             "i_cc": 3.0,
             "v_cv": 4.2
           },
-          "index_at_n": 83.77403776694668
+          "index_at_n": 83.7734961613838
         },
         {
           "label": "Random",
           "profile": "Three-stage charging, 4.5 \u2192 3.0 \u2192 2.0 A",
           "reward": 601.2170026070046,
-          "q_total": 0.00013700095294184544,
+          "q_total": 0.000137004303333458,
           "duration_min": 17.433333333333334,
-          "peak_t": 28.81760298777125,
+          "peak_t": 28.27632713317871,
+          "peak_t_lumped": 28.818175932260274,
           "ah_throughput": 0.7776388888888889,
           "feasible": true,
           "params": {
@@ -226,7 +236,7 @@
             "i2": 3.0,
             "soc_switch": 0.47531368343449004
           },
-          "index_at_n": 83.53849931551564
+          "index_at_n": 83.5380967455142
         }
       ],
       "gpbo_selection": "best feasible three-stage charging trial (shape shared by all cells where feasible)",
@@ -257,9 +267,10 @@
           "label": "GP-BO (shown)",
           "profile": "Three-stage charging, 3.0 \u2192 2.0 \u2192 1.5 A",
           "reward": 534.2793902568228,
-          "q_total": 0.00014228399660544242,
+          "q_total": 0.0001422798755055167,
           "duration_min": 19.65,
-          "peak_t": 28.50287040932027,
+          "peak_t": 28.532608032226562,
+          "peak_t_lumped": 28.502226832796655,
           "ah_throughput": 0.7804166666666666,
           "feasible": true,
           "params": {
@@ -270,15 +281,16 @@
             "soc1": 0.4245806715415654,
             "soc2": 0.5658800648736209
           },
-          "index_at_n": 83.00115233979163
+          "index_at_n": 83.00164469277229
         },
         {
           "label": "GP-BO (best)",
           "profile": "Two-stage charging, 3.0 \u2192 2.0 A",
           "reward": 535.2351291721252,
-          "q_total": 0.00014221571321362272,
+          "q_total": 0.00014221159570690936,
           "duration_min": 19.633333333333333,
-          "peak_t": 28.50515741800831,
+          "peak_t": 28.470258712768555,
+          "peak_t_lumped": 28.5045138620432,
           "ah_throughput": 0.7805555555555556,
           "feasible": true,
           "params": {
@@ -286,15 +298,16 @@
             "i_cc": 3.0,
             "v_cv": 4.2
           },
-          "index_at_n": 83.00931024231727
+          "index_at_n": 83.00980216601235
         },
         {
           "label": "Random",
           "profile": "Three-stage charging, 3.0 \u2192 2.0 \u2192 1.0 A",
           "reward": 532.4926187107707,
-          "q_total": 0.00014242609027408074,
+          "q_total": 0.00014242196188665084,
           "duration_min": 19.683333333333334,
-          "peak_t": 28.50287040932027,
+          "peak_t": 28.591129302978516,
+          "peak_t_lumped": 28.502226832796655,
           "ah_throughput": 0.7802777777777777,
           "feasible": true,
           "params": {
@@ -305,18 +318,48 @@
             "soc1": 0.4413835128014668,
             "soc2": 0.5648852067923861
           },
-          "index_at_n": 82.98417623085254
+          "index_at_n": 82.98466945448048
         }
       ],
       "gpbo_selection": "best feasible three-stage charging trial (shape shared by all cells where feasible)",
       "random_selection": "best feasible three-stage charging trial (shape shared by all cells where feasible)"
     }
   },
+  "peak_temperature": [
+    {
+      "cell": "RW9",
+      "peak_t_lumped_c": 28.588712913423233,
+      "peak_t_transformer_c": 28.128385543823242,
+      "lumped_vs_physics_rmse_c": 5.42404658680293e-07,
+      "selection": "best feasible three-stage charging trial (shape shared by all cells where feasible)"
+    },
+    {
+      "cell": "RW10",
+      "peak_t_lumped_c": 27.860589923290053,
+      "peak_t_transformer_c": 27.032745361328125,
+      "lumped_vs_physics_rmse_c": 5.501101132522605e-07,
+      "selection": "best feasible three-stage charging trial (shape shared by all cells where feasible)"
+    },
+    {
+      "cell": "RW11",
+      "peak_t_lumped_c": 28.701246433627976,
+      "peak_t_transformer_c": 28.189037322998047,
+      "lumped_vs_physics_rmse_c": 5.523987027269321e-07,
+      "selection": "best feasible three-stage charging trial (shape shared by all cells where feasible)"
+    },
+    {
+      "cell": "RW12",
+      "peak_t_lumped_c": 28.502226832796655,
+      "peak_t_transformer_c": 28.532608032226562,
+      "lumped_vs_physics_rmse_c": 5.462200531570451e-07,
+      "selection": "best feasible three-stage charging trial (shape shared by all cells where feasible)"
+    }
+  ],
   "provenance": {
-    "stage": "case_figures",
+    "stage": "thermal_transformer_posters",
     "project": "Final_Aging_aware_charging_opt",
-    "created_utc": "2026-12-10T14:38:20+00:00",
-    "git_commit": "54d06d8669e22b043691d974121d330b4615dd3f",
+    "created_utc": "2026-12-15T07:13:03+00:00",
+    "git_commit": "2487068e25304f02479f13a2f358e0385be78d6e",
     "host": "gpu-infer-4.cdis.local",
     "packages": {
       "python": "3.12.3",
@@ -328,6 +371,26 @@
     },
     "settings_sha256": "f727927ea2427152fda8daeb8c62e96fa5caf55fee8c80ab3031bfbc1620e691",
     "inputs": [
+      {
+        "path": "/data/battery_RW_NASA/Final_Aging_aware_charging_opt/thermal_params.json",
+        "sha256": "e4c1e1ed5654fb582234a9498ac7482724aa265a54519534030627d0799e7390"
+      },
+      {
+        "path": "/data/battery_RW_NASA/Final_Aging_aware_charging_opt/twins_thermal_tl_v1/thermal_tl_RW9.pt",
+        "sha256": "3bd0c70bda000a125f5e99d3d6ec14b241b72e5fe1eedac8d53d2ca088802148"
+      },
+      {
+        "path": "/data/battery_RW_NASA/Final_Aging_aware_charging_opt/twins_thermal_tl_v1/thermal_tl_RW10.pt",
+        "sha256": "fa1964e9484131522612718559a6ee24dd0d7e38c631f94e88169b2007f8ee34"
+      },
+      {
+        "path": "/data/battery_RW_NASA/Final_Aging_aware_charging_opt/twins_thermal_tl_v1/thermal_tl_RW11.pt",
+        "sha256": "0f1d76edf945a7a3777f6249f19f8a1e20b25d2099d7b66526f10ac36c909bdf"
+      },
+      {
+        "path": "/data/battery_RW_NASA/Final_Aging_aware_charging_opt/twins_thermal_tl_v1/thermal_tl_RW12.pt",
+        "sha256": "fd6f0df96aa56d5ca6905c5504a29c23e0b4a38cdbbdac5a67e9281e3e0d05af"
+      },
       {
         "path": "/data/battery_RW_NASA/Final_Aging_aware_charging_opt/results_discrete_current_V2_physics_twin/requirements/e40_t30_gp_bo_RW9_summary.json",
         "sha256": "237131f1b3bdaf5698e43ab32710b72e6e599276571bc6d93e34dc7fdf50d33e"

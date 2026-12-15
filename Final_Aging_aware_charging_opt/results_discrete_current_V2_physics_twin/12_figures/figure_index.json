@@ -217,8 +217,8 @@
   "provenance": {
     "stage": "12_figures",
     "project": "Final_Aging_aware_charging_opt",
-    "created_utc": "2026-12-10T14:36:53+00:00",
-    "git_commit": "54d06d8669e22b043691d974121d330b4615dd3f",
+    "created_utc": "2026-12-15T07:09:37+00:00",
+    "git_commit": "2487068e25304f02479f13a2f358e0385be78d6e",
     "host": "gpu-infer-4.cdis.local",
     "packages": {
       "python": "3.12.3",
