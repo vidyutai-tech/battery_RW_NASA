@@ -1,0 +1,188 @@
+{
+  "voltage_model": "twins_physics_v1/pi_twin_*.pt (phase 2, not retrained)",
+  "temperature_model": "lumped thermal + twins_thermal_tl_v1/thermal_tl_*.pt",
+  "temperature_driven_by": "predicted voltage and Coulomb-counted SOC",
+  "split": "test (session block j % 4 == 1)",
+  "window": "149 s after the anchor (one causal twin window)",
+  "selection": "steady charge (mean I < -0.8 A, at least 85% of samples below -0.3 A, voltage rise >= 15 mV). Two ages closest to 0.295 and 0.558 and at least 0.10 apart. The plotted window is the median voltage-MAPE window at that age, not the best window.",
+  "mape": "mean(|pred-meas|/|meas|) * 100 on the raw samples. Display smoothing is not in the MAPE.",
+  "cells": {
+    "RW9": {
+      "n_test_charging_windows": 6306,
+      "all_windows_voltage_mape_pct": {
+        "median": 0.15818720752752746,
+        "mean": 0.2726378046922499
+      },
+      "all_windows_temperature_mape_pct": {
+        "median": 0.8630040370662486,
+        "mean": 1.0277325198916525
+      },
+      "plotted": [
+        {
+          "cell": "RW9",
+          "split": "test",
+          "anchor_index": 4036896,
+          "session_kind": "refcharge",
+          "relative_age": 0.29301705956459045,
+          "n_windows_at_this_age": 19,
+          "window_s": 149,
+          "i_mean_a": -1.9999999919993765,
+          "t_env_c": 28.63332748413086,
+          "voltage_mape_pct": 0.09785304686940324,
+          "temperature_mape_pct": 0.5755106632569567,
+          "voltage_mae_mv": 4.093464588958945,
+          "temperature_mae_c": 0.1748538433305369
+        },
+        {
+          "cell": "RW9",
+          "split": "test",
+          "anchor_index": 7296454,
+          "session_kind": "refcharge",
+          "relative_age": 0.5176840424537659,
+          "n_windows_at_this_age": 7,
+          "window_s": 149,
+          "i_mean_a": -2.0001342184591615,
+          "t_env_c": 28.34567642211914,
+          "voltage_mape_pct": 0.07494647148391745,
+          "temperature_mape_pct": 0.5961810108074553,
+          "voltage_mae_mv": 3.1321032735325347,
+          "temperature_mae_c": 0.20303634029106807
+        }
+      ],
+      "figure": "/data/battery_RW_NASA/Final_Aging_aware_charging_opt/voltage_twin/twins_physics_v1/digital_twin_validation/RW9_test_validation.png"
+    },
+    "RW10": {
+      "n_test_charging_windows": 6408,
+      "all_windows_voltage_mape_pct": {
+        "median": 0.16867699562923844,
+        "mean": 0.2609265317603209
+      },
+      "all_windows_temperature_mape_pct": {
+        "median": 0.9876062046286707,
+        "mean": 1.1352202197422563
+      },
+      "plotted": [
+        {
+          "cell": "RW10",
+          "split": "test",
+          "anchor_index": 3984189,
+          "session_kind": "rw",
+          "relative_age": 0.29536083340644836,
+          "n_windows_at_this_age": 38,
+          "window_s": 149,
+          "i_mean_a": -1.4998724772626122,
+          "t_env_c": 27.89324951171875,
+          "voltage_mape_pct": 0.12322503044920387,
+          "temperature_mape_pct": 0.10609564599291879,
+          "voltage_mae_mv": 4.975466120163067,
+          "temperature_mae_c": 0.03566485923408662
+        },
+        {
+          "cell": "RW10",
+          "split": "test",
+          "anchor_index": 7356005,
+          "session_kind": "refcharge",
+          "relative_age": 0.5267693400382996,
+          "n_windows_at_this_age": 7,
+          "window_s": 149,
+          "i_mean_a": -1.996973149728455,
+          "t_env_c": 27.602571487426758,
+          "voltage_mape_pct": 0.19618436168309877,
+          "temperature_mape_pct": 1.1732805203313066,
+          "voltage_mae_mv": 8.212316756280476,
+          "temperature_mae_c": 0.42375472408013054
+        }
+      ],
+      "figure": "/data/battery_RW_NASA/Final_Aging_aware_charging_opt/voltage_twin/twins_physics_v1/digital_twin_validation/RW10_test_validation.png"
+    },
+    "RW11": {
+      "n_test_charging_windows": 6602,
+      "all_windows_voltage_mape_pct": {
+        "median": 0.32652396059954547,
+        "mean": 0.39606132624239626
+      },
+      "all_windows_temperature_mape_pct": {
+        "median": 0.9228417326713557,
+        "mean": 1.2171973352311432
+      },
+      "plotted": [
+        {
+          "cell": "RW11",
+          "split": "test",
+          "anchor_index": 4000712,
+          "session_kind": "rw",
+          "relative_age": 0.2946849763393402,
+          "n_windows_at_this_age": 18,
+          "window_s": 149,
+          "i_mean_a": -2.250060399906747,
+          "t_env_c": 18.87811279296875,
+          "voltage_mape_pct": 0.321423795530358,
+          "temperature_mape_pct": 0.4662151432844387,
+          "voltage_mae_mv": 13.16743569086062,
+          "temperature_mae_c": 0.10915450281744836
+        },
+        {
+          "cell": "RW11",
+          "split": "test",
+          "anchor_index": 7374261,
+          "session_kind": "refcharge",
+          "relative_age": 0.5278732776641846,
+          "n_windows_at_this_age": 7,
+          "window_s": 149,
+          "i_mean_a": -2.0004295198709374,
+          "t_env_c": 18.145326614379883,
+          "voltage_mape_pct": 0.4264220771135084,
+          "temperature_mape_pct": 1.083319162109645,
+          "voltage_mae_mv": 17.368068631063373,
+          "temperature_mae_c": 0.2625028367010539
+        }
+      ],
+      "figure": "/data/battery_RW_NASA/Final_Aging_aware_charging_opt/voltage_twin/twins_physics_v1/digital_twin_validation/RW11_test_validation.png"
+    },
+    "RW12": {
+      "n_test_charging_windows": 7010,
+      "all_windows_voltage_mape_pct": {
+        "median": 0.1983658301508222,
+        "mean": 0.2953284892114941
+      },
+      "all_windows_temperature_mape_pct": {
+        "median": 0.7241915178003548,
+        "mean": 0.9922652565283795
+      },
+      "plotted": [
+        {
+          "cell": "RW12",
+          "split": "test",
+          "anchor_index": 3669692,
+          "session_kind": "rw",
+          "relative_age": 0.29503145813941956,
+          "n_windows_at_this_age": 29,
+          "window_s": 149,
+          "i_mean_a": -2.2499194737248773,
+          "t_env_c": 19.149131774902344,
+          "voltage_mape_pct": 0.2673065048067195,
+          "temperature_mape_pct": 0.41075407398348024,
+          "voltage_mae_mv": 10.877503644700017,
+          "temperature_mae_c": 0.10409036418735582
+        },
+        {
+          "cell": "RW12",
+          "split": "test",
+          "anchor_index": 6729973,
+          "session_kind": "refcharge",
+          "relative_age": 0.49884557723999023,
+          "n_windows_at_this_age": 18,
+          "window_s": 149,
+          "i_mean_a": -1.9997986403087642,
+          "t_env_c": 19.090009689331055,
+          "voltage_mape_pct": 0.2122614963911781,
+          "temperature_mape_pct": 0.5087872654125308,
+          "voltage_mae_mv": 8.75723601987698,
+          "temperature_mae_c": 0.13548556590240274
+        }
+      ],
+      "figure": "/data/battery_RW_NASA/Final_Aging_aware_charging_opt/voltage_twin/twins_physics_v1/digital_twin_validation/RW12_test_validation.png"
+    }
+  },
+  "temperature_ambient": "end of the last rest of at least 30 min before the window"
+}

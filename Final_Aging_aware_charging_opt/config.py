@@ -25,7 +25,8 @@ from typing import Any, Dict, List, Optional, Tuple
 
 PACKAGE_DIR = Path(__file__).resolve().parent
 REPO_ROOT = PACKAGE_DIR.parent
-RESULTS_DIR = PACKAGE_DIR / "results_discrete_current"
+GPBO_DIR = PACKAGE_DIR / "gpbo_search"
+RESULTS_DIR = GPBO_DIR / "results_discrete_current_V2_physics_twin"
 OCV_NPZ = PACKAGE_DIR / "ocv_curves.npz"
 
 CELLS = ["RW9", "RW10", "RW11", "RW12"]
@@ -78,7 +79,9 @@ TRANSFORMER_CHECKPOINTS = {
     "RW12": REPO_ROOT / "outputs/finetune_two_stage_RW12/registry/finetune_RW12_frac0.60.pt",
 }
 # Physics-informed voltage twins (twin_physics.py): RW9 source, RW10–RW12 transferred.
-PHYSICS_TWIN_CHECKPOINTS = {c: PACKAGE_DIR / "twins_physics_v1" / f"pi_twin_{c}.pt" for c in CELLS}
+PHYSICS_TWIN_CHECKPOINTS = {
+    c: PACKAGE_DIR / "voltage_twin" / "twins_physics_v1" / f"pi_twin_{c}.pt" for c in CELLS
+}
 # The twins the charging simulator uses.
 CHECKPOINTS = dict(PHYSICS_TWIN_CHECKPOINTS)
 
@@ -275,11 +278,14 @@ OPT = OptimizationSpec(
 
 
 def set_results_dir(path: str | Path) -> Path:
-    """Point later writes at ``path``. Relative paths sit inside this package."""
+    """Point later writes at ``path``. Relative paths sit in ``gpbo_search/``."""
     global RESULTS_DIR
     dest = Path(path)
     if not dest.is_absolute():
-        dest = PACKAGE_DIR / dest
+        if dest.parts and dest.parts[0] == "gpbo_search":
+            dest = PACKAGE_DIR / dest
+        else:
+            dest = GPBO_DIR / dest
     dest.mkdir(parents=True, exist_ok=True)
     RESULTS_DIR = dest
     return RESULTS_DIR

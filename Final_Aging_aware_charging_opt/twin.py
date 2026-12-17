@@ -172,7 +172,7 @@ def load_bdt(checkpoint: str | Path, device: str = "auto"):
     """Simulator twin for ``checkpoint``: ``FrozenBDT`` or ``twin_physics.PhysicsTwinBDT``."""
     ckpt = torch.load(Path(checkpoint), map_location="cpu", weights_only=False)
     if ckpt.get("physics_twin"):
-        from twin_physics import PhysicsTwinBDT
+        from voltage_twin.twin_physics import PhysicsTwinBDT
         return PhysicsTwinBDT(checkpoint, device=device)
     return FrozenBDT(checkpoint, device=device)
 

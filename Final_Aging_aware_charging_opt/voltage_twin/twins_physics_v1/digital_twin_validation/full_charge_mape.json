@@ -1,0 +1,163 @@
+{
+  "what": "full held-out reference-charge sessions, not short age windows",
+  "ambient": "temperature at the end of the last rest of at least 30 min before the charge",
+  "mape": "mean(|pred-meas|/|meas|)*100 on every raw 1 s sample of the session",
+  "cells": {
+    "RW9": {
+      "figure": "/data/battery_RW_NASA/Final_Aging_aware_charging_opt/voltage_twin/twins_physics_v1/digital_twin_validation/RW9_full_reference_charge.png",
+      "pooled_over_all_test_reference_charges": {
+        "n_sessions": 16,
+        "n_samples": 272594,
+        "mape_v": 0.6680467601767646,
+        "mape_t": 3.243572810194327
+      },
+      "plotted_entire_sessions": [
+        {
+          "anchor": 817729,
+          "n": 13201,
+          "t_env_c": 22.303747177124023,
+          "age": 0.05332065373659134,
+          "minutes": 220.01666666666668,
+          "mape_v": 0.7195102643548452,
+          "mape_t": 3.2823089643181196,
+          "mape_v_charge": 1.0187689369726338,
+          "mape_t_charge": 4.061995119447313,
+          "mae_v_mv": 30.094044938718504,
+          "mae_t_c": 0.7999187218367209,
+          "n_charge": 9049
+        },
+        {
+          "anchor": 9678421,
+          "n": 18627,
+          "t_env_c": 30.91179656982422,
+          "age": 0.7305792570114136,
+          "minutes": 310.45,
+          "mape_v": 0.5912985296410456,
+          "mape_t": 1.522328851923018,
+          "mape_v_charge": 0.5557256452154032,
+          "mape_t_charge": 1.3406849638467544,
+          "mae_v_mv": 24.833883225210634,
+          "mae_t_c": 0.48150189666412185,
+          "n_charge": 9119
+        }
+      ]
+    },
+    "RW10": {
+      "figure": "/data/battery_RW_NASA/Final_Aging_aware_charging_opt/voltage_twin/twins_physics_v1/digital_twin_validation/RW10_full_reference_charge.png",
+      "pooled_over_all_test_reference_charges": {
+        "n_sessions": 16,
+        "n_samples": 273040,
+        "mape_v": 0.7893567723960538,
+        "mape_t": 2.946602820942122
+      },
+      "plotted_entire_sessions": [
+        {
+          "anchor": 816989,
+          "n": 13233,
+          "t_env_c": 22.43702507019043,
+          "age": 0.05464865639805794,
+          "minutes": 220.55,
+          "mape_v": 0.8628674003613785,
+          "mape_t": 2.250814708951119,
+          "mape_v_charge": 1.239422511119036,
+          "mape_t_charge": 2.955971696394274,
+          "mae_v_mv": 36.154637844449205,
+          "mae_t_c": 0.5205334879810971,
+          "n_charge": 9019
+        },
+        {
+          "anchor": 9777497,
+          "n": 16615,
+          "t_env_c": 32.29398727416992,
+          "age": 0.7450210452079773,
+          "minutes": 276.9166666666667,
+          "mape_v": 0.3849416460125173,
+          "mape_t": 2.3639416579842374,
+          "mape_v_charge": 0.29411529699980715,
+          "mape_t_charge": 1.2188306900597325,
+          "mae_v_mv": 16.166455237003753,
+          "mae_t_c": 0.7447009062214569,
+          "n_charge": 9329
+        }
+      ]
+    },
+    "RW11": {
+      "figure": "/data/battery_RW_NASA/Final_Aging_aware_charging_opt/voltage_twin/twins_physics_v1/digital_twin_validation/RW11_full_reference_charge.png",
+      "pooled_over_all_test_reference_charges": {
+        "n_sessions": 16,
+        "n_samples": 282357,
+        "mape_v": 0.7516792605697727,
+        "mape_t": 2.2653203238223116
+      },
+      "plotted_entire_sessions": [
+        {
+          "anchor": 843553,
+          "n": 12115,
+          "t_env_c": 19.405378341674805,
+          "age": 0.05536256358027458,
+          "minutes": 201.91666666666666,
+          "mape_v": 0.4689471437473067,
+          "mape_t": 2.6909836573384527,
+          "mape_v_charge": 0.6443732707433046,
+          "mape_t_charge": 3.3096266534627787,
+          "mae_v_mv": 19.60124483395843,
+          "mae_t_c": 0.5544564941821883,
+          "n_charge": 8589
+        },
+        {
+          "anchor": 9834824,
+          "n": 20086,
+          "t_env_c": 20.200761795043945,
+          "age": 0.7490584254264832,
+          "minutes": 334.76666666666665,
+          "mape_v": 0.8172456259484281,
+          "mape_t": 5.708346907972436,
+          "mape_v_charge": 0.6824502285411576,
+          "mape_t_charge": 4.445997778026382,
+          "mae_v_mv": 34.32322253533287,
+          "mae_t_c": 1.2516458787303706,
+          "n_charge": 9410
+        }
+      ]
+    },
+    "RW12": {
+      "figure": "/data/battery_RW_NASA/Final_Aging_aware_charging_opt/voltage_twin/twins_physics_v1/digital_twin_validation/RW12_full_reference_charge.png",
+      "pooled_over_all_test_reference_charges": {
+        "n_sessions": 20,
+        "n_samples": 334740,
+        "mape_v": 0.5746756702196187,
+        "mape_t": 2.667319343124983
+      },
+      "plotted_entire_sessions": [
+        {
+          "anchor": 706502,
+          "n": 12144,
+          "t_env_c": 19.797842025756836,
+          "age": 0.05503036081790924,
+          "minutes": 202.4,
+          "mape_v": 0.7072003765817559,
+          "mape_t": 4.861281261169275,
+          "mape_v_charge": 0.9484505886464489,
+          "mape_t_charge": 5.016003451476822,
+          "mae_v_mv": 29.65717325882792,
+          "mae_t_c": 1.0925645774846335,
+          "n_charge": 8529
+        },
+        {
+          "anchor": 12326423,
+          "n": 19731,
+          "t_env_c": 22.5662899017334,
+          "age": 0.9651492834091187,
+          "minutes": 328.85,
+          "mape_v": 0.3597516343092119,
+          "mape_t": 1.3201946108544436,
+          "mape_v_charge": 0.5740100141599025,
+          "mape_t_charge": 0.7130368006236278,
+          "mae_v_mv": 15.108776058695632,
+          "mae_t_c": 0.2976387162740471,
+          "n_charge": 9279
+        }
+      ]
+    }
+  }
+}

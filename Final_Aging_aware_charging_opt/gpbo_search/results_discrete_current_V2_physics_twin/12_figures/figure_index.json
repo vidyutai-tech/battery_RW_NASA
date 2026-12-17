@@ -1,0 +1,267 @@
+{
+  "cells": [
+    "RW9",
+    "RW10",
+    "RW11",
+    "RW12"
+  ],
+  "n_cycles": 600,
+  "paper_rows": [
+    {
+      "cell": "RW9",
+      "family": "CCCV, 3.0/2.0 A",
+      "duration_min": 17.266666666666666,
+      "reward": 649.6921657039289,
+      "time_vs_halfc": 64.78585995921142,
+      "deg_vs_halfc": 21.031674876066095,
+      "time_vs_random": 0.0,
+      "deg_vs_random": 0.0
+    },
+    {
+      "cell": "RW10",
+      "family": "CCCV, 3.0/2.0 A",
+      "duration_min": 17.05,
+      "reward": 674.3305658156291,
+      "time_vs_halfc": 65.23955147808358,
+      "deg_vs_halfc": 23.029577483228746,
+      "time_vs_random": 0.0,
+      "deg_vs_random": 0.0
+    },
+    {
+      "cell": "RW11",
+      "family": "CCCV, 3.0/2.0 A",
+      "duration_min": 17.866666666666667,
+      "reward": 610.4964693090486,
+      "time_vs_halfc": 63.51259360108917,
+      "deg_vs_halfc": 18.87018883473338,
+      "time_vs_random": 0.0,
+      "deg_vs_random": 0.0
+    },
+    {
+      "cell": "RW12",
+      "family": "CCCV, 3.0/2.0 A",
+      "duration_min": 19.633333333333333,
+      "reward": 535.306953275689,
+      "time_vs_halfc": 59.891045284303715,
+      "deg_vs_halfc": 15.078689314299064,
+      "time_vs_random": 0.0,
+      "deg_vs_random": 0.037830250767995156
+    }
+  ],
+  "per_cell": {
+    "RW9": {
+      "cell": "RW9",
+      "random_winner": {
+        "family": "cccv",
+        "reward": 649.6921657039289,
+        "q_total": 0.00013072439823701759,
+        "duration_min": 17.266666666666666,
+        "peak_t": 28.446739215698717,
+        "feasible": true
+      },
+      "gp_bo_winner": {
+        "family": "cccv",
+        "reward": 649.6921657039289,
+        "q_total": 0.00013072439823701759,
+        "duration_min": 17.266666666666666,
+        "peak_t": 28.446739215698717,
+        "feasible": true
+      },
+      "gp_bo_health": {
+        "family": "cccv",
+        "reward": 649.6921657039289,
+        "q_total": 0.00013072439823701759,
+        "duration_min": 17.266666666666666,
+        "peak_t": 28.446739215698717,
+        "feasible": true
+      },
+      "retention_pct_at_600": {
+        "CCCV 1.0 A": 80.0,
+        "CCCV 2.0 A": 84.17689895851832,
+        "CCCV 4.5 A": 83.94415978671944,
+        "Random": 84.20633497521322,
+        "GP-BO (min Q)": 84.20633497521322,
+        "GP-BO (max R)": 84.20633497521322
+      },
+      "n_cycles": 600,
+      "lifetime_mode": "session_Q_index_affine",
+      "lifetime_anchor": "CCCV 1.0 A",
+      "lifetime_anchor_feasible": true,
+      "lifetime_note": "Index: cumulative session Q_loss, scaled so CCCV 1.0 A reaches 80% at 600 cycles (an assumed anchor, not a fitted capacity fade)",
+      "lifetime_scale": 201.3608430890249
+    },
+    "RW10": {
+      "cell": "RW10",
+      "random_winner": {
+        "family": "cccv",
+        "reward": 674.3305658156291,
+        "q_total": 0.00012601758042895658,
+        "duration_min": 17.05,
+        "peak_t": 27.856815107627142,
+        "feasible": true
+      },
+      "gp_bo_winner": {
+        "family": "cccv",
+        "reward": 674.3305658156291,
+        "q_total": 0.00012601758042895658,
+        "duration_min": 17.05,
+        "peak_t": 27.856815107627142,
+        "feasible": true
+      },
+      "gp_bo_health": {
+        "family": "cccv",
+        "reward": 674.3305658156291,
+        "q_total": 0.00012601758042895658,
+        "duration_min": 17.05,
+        "peak_t": 27.856815107627142,
+        "feasible": true
+      },
+      "retention_pct_at_600": {
+        "CCCV 1.0 A": 80.0,
+        "CCCV 2.0 A": 84.32086838742613,
+        "CCCV 4.5 A": 84.36221828656934,
+        "Random": 84.60591549664575,
+        "GP-BO (min Q)": 84.60591549664575,
+        "GP-BO (max R)": 84.60591549664575
+      },
+      "n_cycles": 600,
+      "lifetime_mode": "session_Q_index_affine",
+      "lifetime_anchor": "CCCV 1.0 A",
+      "lifetime_anchor_feasible": true,
+      "lifetime_note": "Index: cumulative session Q_loss, scaled so CCCV 1.0 A reaches 80% at 600 cycles (an assumed anchor, not a fitted capacity fade)",
+      "lifetime_scale": 203.59704906455215
+    },
+    "RW11": {
+      "cell": "RW11",
+      "random_winner": {
+        "family": "cccv",
+        "reward": 610.4964693090486,
+        "q_total": 0.00013504068255587064,
+        "duration_min": 17.866666666666667,
+        "peak_t": 28.708713549087662,
+        "feasible": true
+      },
+      "gp_bo_winner": {
+        "family": "cccv",
+        "reward": 610.4964693090486,
+        "q_total": 0.00013504068255587064,
+        "duration_min": 17.866666666666667,
+        "peak_t": 28.708713549087662,
+        "feasible": true
+      },
+      "gp_bo_health": {
+        "family": "cccv",
+        "reward": 544.6110809118409,
+        "q_total": 0.0001331132002970527,
+        "duration_min": 23.783333333333335,
+        "peak_t": 27.321688960939944,
+        "feasible": true
+      },
+      "retention_pct_at_600": {
+        "CCCV 1.0 A": 80.0,
+        "CCCV 2.0 A": 84.00563652477672,
+        "CCCV 4.5 A": 83.53849931551564,
+        "Random": 83.77403776694668,
+        "GP-BO (min Q)": 84.00563652477672,
+        "GP-BO (max R)": 83.77403776694668
+      },
+      "n_cycles": 600,
+      "lifetime_mode": "session_Q_index_affine",
+      "lifetime_anchor": "CCCV 1.0 A",
+      "lifetime_anchor_feasible": true,
+      "lifetime_note": "Index: cumulative session Q_loss, scaled so CCCV 1.0 A reaches 80% at 600 cycles (an assumed anchor, not a fitted capacity fade)",
+      "lifetime_scale": 200.26017253899428
+    },
+    "RW12": {
+      "cell": "RW12",
+      "random_winner": {
+        "family": "cccv",
+        "reward": 535.2351291721252,
+        "q_total": 0.00014221571321362272,
+        "duration_min": 19.633333333333333,
+        "peak_t": 28.50515741800831,
+        "feasible": true
+      },
+      "gp_bo_winner": {
+        "family": "cccv",
+        "reward": 535.306953275689,
+        "q_total": 0.0001421619126526825,
+        "duration_min": 19.633333333333333,
+        "peak_t": 28.501893886345396,
+        "feasible": true
+      },
+      "gp_bo_health": {
+        "family": "cccv",
+        "reward": 525.5218417129646,
+        "q_total": 0.00013646841638164162,
+        "duration_min": 23.733333333333334,
+        "peak_t": 27.711805208142348,
+        "feasible": true
+      },
+      "retention_pct_at_600": {
+        "CCCV 1.0 A": 80.0,
+        "CCCV 2.0 A": 83.6959470084728,
+        "CCCV 4.5 A": 83.00931024231727,
+        "Random": 83.00931024231727,
+        "GP-BO (min Q)": 83.6959470084728,
+        "GP-BO (max R)": 83.01573786285982
+      },
+      "n_cycles": 600,
+      "lifetime_mode": "session_Q_index_affine",
+      "lifetime_anchor": "CCCV 1.0 A",
+      "lifetime_anchor_feasible": true,
+      "lifetime_note": "Index: cumulative session Q_loss, scaled so CCCV 1.0 A reaches 80% at 600 cycles (an assumed anchor, not a fitted capacity fade)",
+      "lifetime_scale": 199.11875855988052
+    }
+  },
+  "provenance": {
+    "stage": "12_figures",
+    "project": "Final_Aging_aware_charging_opt",
+    "created_utc": "2026-12-15T07:09:37+00:00",
+    "git_commit": "2487068e25304f02479f13a2f358e0385be78d6e",
+    "host": "gpu-infer-4.cdis.local",
+    "packages": {
+      "python": "3.12.3",
+      "numpy": "1.26.4",
+      "scipy": "1.17.1",
+      "matplotlib": "3.10.9",
+      "torch": "2.12.0+cu130",
+      "skopt": "0.10.2"
+    },
+    "settings_sha256": "f727927ea2427152fda8daeb8c62e96fa5caf55fee8c80ab3031bfbc1620e691",
+    "inputs": [
+      {
+        "path": "/data/battery_RW_NASA/Final_Aging_aware_charging_opt/gpbo_search/results_discrete_current_V2_physics_twin/random_search_RW9_summary.json",
+        "sha256": "c3782957d05888ebf4f5ec92056fa440875db4f6c9727dc995e5a72c9b3d2c23"
+      },
+      {
+        "path": "/data/battery_RW_NASA/Final_Aging_aware_charging_opt/gpbo_search/results_discrete_current_V2_physics_twin/random_search_RW10_summary.json",
+        "sha256": "e348994763eb1679c9ff6d6b4ed7139d60427911487b4e7566ef090c1b32d573"
+      },
+      {
+        "path": "/data/battery_RW_NASA/Final_Aging_aware_charging_opt/gpbo_search/results_discrete_current_V2_physics_twin/random_search_RW11_summary.json",
+        "sha256": "e7e1aaf2496662e4049d6f9e25cd677afe8582abd2bc3bd270c5d32a33ebf625"
+      },
+      {
+        "path": "/data/battery_RW_NASA/Final_Aging_aware_charging_opt/gpbo_search/results_discrete_current_V2_physics_twin/random_search_RW12_summary.json",
+        "sha256": "003529f1b22c8d8cb2fcc6939db84def140ace9491a3e7a9a508564c0d4213ce"
+      },
+      {
+        "path": "/data/battery_RW_NASA/Final_Aging_aware_charging_opt/gpbo_search/results_discrete_current_V2_physics_twin/gp_bo_RW9_summary.json",
+        "sha256": "daabdf4398f0afdd395603c2174cce6ea4d46653fc7ef96ac65c0c9b98792dbf"
+      },
+      {
+        "path": "/data/battery_RW_NASA/Final_Aging_aware_charging_opt/gpbo_search/results_discrete_current_V2_physics_twin/gp_bo_RW10_summary.json",
+        "sha256": "a80d4d066c91f23fa70dc1860d6b6ff337921da5f4b7357770fcce17d184c99a"
+      },
+      {
+        "path": "/data/battery_RW_NASA/Final_Aging_aware_charging_opt/gpbo_search/results_discrete_current_V2_physics_twin/gp_bo_RW11_summary.json",
+        "sha256": "87981e8100da77de89b75a9fcb636be3e035187f93d682299f579bd3abfd8f6e"
+      },
+      {
+        "path": "/data/battery_RW_NASA/Final_Aging_aware_charging_opt/gpbo_search/results_discrete_current_V2_physics_twin/gp_bo_RW12_summary.json",
+        "sha256": "860579b8f0466421a15542248b68292b89eb27b46e6bfb3188f3de777539c478"
+      }
+    ]
+  }
+}
